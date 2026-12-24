@@ -442,7 +442,7 @@ def scent_panels() -> str:
         hidden = "" if i == 0 else " hidden"
         sub = esc(e["name_en"]) if e["name_en"].strip().lower() == e["compound"].strip().lower() else f'{esc(e["name_en"])} <span>·</span> {esc(e["compound"])}'
         out.append(
-            f'<article class="sd-panel" id="sd-{e["id"]}" data-panel="{e["id"]}" role="tabpanel"{hidden}>'
+            f'<article class="sd-panel sd-panel--{e["stage"]}" id="sd-{e["id"]}" data-panel="{e["id"]}" data-stage="{e["stage"]}" role="tabpanel"{hidden}>'
             f'<div class="sd-top"><span class="sd-mark" aria-hidden="true">{e["mark"]}</span>'
             f'<span class="sd-stage">{esc(st["name"])} · {esc(st["name_ko"])}</span>'
             f'<span class="sd-idx">{i + 1:02d} / {total:02d}</span></div>'
@@ -467,7 +467,7 @@ def scent_dictionary() -> str:
         st = SCENT_STAGES[e["stage"]]
         chems = ", ".join(e["compounds"])
         out.append(
-            f'<article class="dict-item" id="element-{e["id"]}">'
+            f'<article class="dict-item dict-item--{e["stage"]}" id="element-{e["id"]}">'
             f'<div class="dict-top"><span class="dict-sym">{esc(e["symbol"])}</span>'
             f'<span class="dict-mark" aria-hidden="true">{e["mark"]}</span>'
             f'<span class="dict-stage">{esc(st["name_ko"])} · {esc(st["name"])}</span></div>'
@@ -553,18 +553,38 @@ def build_home():
   <span class="reg reg--br" aria-hidden="true"></span>
   <div class="hero-watermark" aria-hidden="true">LÖYLY</div>
   <div class="wrap hero-in">
-    <p class="kicker kicker--light"><span class="rule"></span>LÖYLY CLUB · SAUNA &amp; SCENT RESEARCH · V1.0</p>
-    <h1 class="hero-title">
-      <span class="heavy">SAUNA &amp; SCENT</span>
-      <span class="thin">RESEARCH JOURNAL</span>
-    </h1>
-    <p class="hero-ko">사우나의 열과 숲의 향을, 하나의 향기 언어로 기록합니다.</p>
-    <p class="hero-lede">뢰일리 클럽은 세계의 사우나와 온천, 그리고 그 공간을 채운 향을 연구·기록하는 <strong>사우나 × 향기 연구 웹 저널</strong>입니다.
-      핀란드어 ‘뢰일리(löyly)’는 사우나 돌에 물을 부을 때 피어오르는 증기 — 사우나가 내는 목소리입니다.
-      직접 찾아 기록한 저널과 6개국 {ALL_TOTAL}곳의 사우나 지도, 그리고 사우나·숲의 향을 분류한 <strong>향기 원소표</strong>를 함께 실었습니다.</p>
-    <div class="hero-cta">
-      <a class="btn btn--white" href="#scent-table">향기 원소표 보기 <span class="arr" aria-hidden="true">↓</span></a>
-      <a class="btn btn--outline-light" href="#journal">저널 읽기 <span class="arr" aria-hidden="true">↓</span></a>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="kicker kicker--light"><span class="rule"></span>LÖYLY CLUB · SAUNA &amp; SCENT RESEARCH · V1.0</p>
+        <h1 class="hero-title">
+          <span class="heavy">SAUNA &amp; <span class="em">SCENT</span></span>
+          <span class="thin">RESEARCH JOURNAL</span>
+        </h1>
+        <p class="hero-ko">사우나의 열과 숲의 향을,<br>하나의 향기 언어로 기록합니다.</p>
+        <p class="hero-lede">뢰일리 클럽은 세계의 사우나와 온천, 그리고 그 공간을 채운 향을 연구·기록하는 <strong>사우나 × 향기 연구 웹 저널</strong>입니다.
+          핀란드어 ‘뢰일리(löyly)’는 사우나 돌에 물을 부을 때 피어오르는 증기 — 사우나가 내는 목소리입니다.
+          직접 찾아 기록한 저널과 6개국 {ALL_TOTAL}곳의 사우나 지도, 그리고 사우나·숲의 향을 분류한 <strong>향기 원소표</strong>를 함께 실었습니다.</p>
+        <div class="hero-cta">
+          <a class="btn btn--ember" href="#scent-table">향기 원소표 보기 <span class="arr" aria-hidden="true">↓</span></a>
+          <a class="btn btn--outline-light" href="#journal">저널 읽기 <span class="arr" aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <aside class="hero-feat-wrap" aria-label="이번 호 저널">
+        <a class="hero-feat" href="journal/{latest["id"]}/">
+          <div class="hf-media">
+            <img src="assets/{latest["hero"]}" alt="{attr(alt_from_cap(latest["heroCap"], latest["title"]))}" fetchpriority="high" decoding="async" width="1000" height="667">
+            <span class="hf-tag">FEATURED JOURNAL · {latest["no"]:02d}</span>
+          </div>
+          <div class="hf-body">
+            <span class="hf-no">{latest["no"]:02d}</span>
+            <div class="hf-text">
+              <p class="hf-kicker">{esc(latest["country"])} · {esc(latest["place"])}</p>
+              <p class="hf-title">{esc(latest["title"])}</p>
+            </div>
+            <span class="hf-go" aria-hidden="true">→</span>
+          </div>
+        </a>
+      </aside>
     </div>
     <div class="hero-meta">
       <div class="hm"><b>화 · 금</b><span>사우나 저널 연재</span></div>
@@ -622,7 +642,7 @@ def build_home():
         <p>사우나 · 온천 · 숲에서 맡는 향기 요소 {len(SCENT_ELEMENTS)}종을 휘발 단계로 정리했습니다.
           타일을 누르면 <strong>식물·환경 원천</strong>, <strong>대표 휘발성 성분</strong>, <strong>향의 결</strong>, 어울리는 <strong>사우나·온천 맥락</strong>이 열립니다.</p>
         <ul class="legend" aria-label="휘발 단계 범례">
-          {''.join(f'<li><i aria-hidden="true">{s["mark"]}</i>{esc(s["name"])} <span>{esc(s["name_ko"])}</span></li>' for s in SCENT["stages"])}
+          {''.join(f'<li class="lg lg--{s["key"]}"><i aria-hidden="true">{s["mark"]}</i>{esc(s["name"])} <span>{esc(s["name_ko"])}</span></li>' for s in SCENT["stages"])}
         </ul>
       </div>
     </div>
@@ -631,7 +651,7 @@ def build_home():
       <div class="scent-grid" role="listbox" aria-label="사우나 · 숲 향기 원소표 — 타일을 눌러 원소를 살펴보세요">
         {scent_tiles()}
       </div>
-      <aside class="scent-detail" id="scentDetail" aria-label="향기 원소 상세">
+      <aside class="scent-detail" id="scentDetail" data-stage="{SCENT_ELEMENTS[0]['stage']}" aria-label="향기 원소 상세">
         {scent_panels()}
       </aside>
     </div>
@@ -737,8 +757,11 @@ def build_home():
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    panels.forEach(function(p){ p.hidden = p.getAttribute('data-panel') !== id; });
-    if (scroll && window.matchMedia('(max-width: 1040px)').matches) {
+    var stage = '';
+    panels.forEach(function(p){ var on = p.getAttribute('data-panel') === id; p.hidden = !on; if (on) stage = p.getAttribute('data-stage') || ''; });
+    var d0 = document.getElementById('scentDetail');
+    if (d0 && stage) d0.setAttribute('data-stage', stage);
+    if (scroll && window.matchMedia('(max-width: 1200px)').matches) {
       var d = document.getElementById('scentDetail');
       if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }

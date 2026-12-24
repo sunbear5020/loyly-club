@@ -1,0 +1,11 @@
+# 뢰일리 클럽 | LÖYLY CLUB — robots.txt
+# 네이버 서치어드바이저(Yeti)와 일반 검색 로봇 모두에게 전체 공개합니다.
+
+User-agent: *
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
+Sitemap: https://sunbear5020.github.io/loyly-club/sitemap.xml
+RSS: https://sunbear5020.github.io/loyly-club/rss.xml

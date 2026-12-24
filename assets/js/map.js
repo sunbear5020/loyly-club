@@ -1,0 +1,489 @@
+/* 뢰일리 클럽 — 사우나 지도 (한국·일본·중국·대만·아이슬란드·뉴질랜드)
+   미니앱의 SVG 벡터 지도·핀 투영·흩어 놓기(spread)와 데이터를 그대로 이어받았습니다. */
+(function () {
+  'use strict';
+  var D = window.LOYLY;
+  if (!D) return;
+
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var ASSETS = document.body.getAttribute('data-assets') || '../assets/';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function won(n) { return Number(n).toLocaleString('ko-KR'); }
+  function asset(p) { return ASSETS + p; }
+
+  var WHO = { solo: '혼자', couple: '커플', family: '가족·단체' };
+  var DRESS = { swim: '수영복 필수', gown: '사우나복·가운', nude: '전통탕(나체)', check: '복장 안내 확인 전' };
+  var CONF = { ok: '확인', guide: '안내', none: '확인 전', demo: '예시' };
+  var KIND_LABEL = { sauna: '사우나', forest: '휴양림', onsen: '온천', hotel: '스파 호텔', spring: '온천' };
+  var GROUP_LABEL = { all: '전체', sauna: '프라이빗 사우나', forest: '자연휴양림', onsen: '온천', hotel: '스파 호텔' };
+  var OV_KIND = { onsen: '온천', sauna: '사우나', spa: '스파호텔' };
+  var CCNAME = { kr: '한국', jp: '일본', cn: '중국', tw: '대만', isl: '아이슬란드', nz: '뉴질랜드' };
+
+  function kakaoMap(p) {
+    return p.lat && p.lng
+      ? 'https://map.kakao.com/link/map/' + encodeURIComponent(p.name) + ',' + p.lat + ',' + p.lng
+      : 'https://map.kakao.com/link/search/' + encodeURIComponent(p.name);
+  }
+  function kakaoTo(p) {
+    return p.lat && p.lng
+      ? 'https://map.kakao.com/link/to/' + encodeURIComponent(p.name) + ',' + p.lat + ',' + p.lng
+      : 'https://map.kakao.com/link/search/' + encodeURIComponent(p.name);
+  }
+  function gSearchUrl(p) { return 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng; }
+  function gDirUrl(p) { return 'https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng; }
+
+  function durLine(p) {
+    if (p.durLabel) return p.durLabel;
+    if (p.stay) return '1박';
+    if (!p.mins) return '이용 시간 확인';
+    return p.mins + '분';
+  }
+  function priceLine(p) {
+    if (!p.price) return '요금 확인 전';
+    if (p.unit === '1인') return won(p.price) + '원 / 1인 · ' + durLine(p);
+    if (p.unit === '1박') return won(p.price) + '원~ / 1박';
+    return won(p.price) + '원 / 1팀 · ' + durLine(p);
+  }
+
+  /* ---------------- state ---------------- */
+  var state = { region: 'kr', kf: 'all', jp: 'all', sel: null };
+
+  /* ---------------- Korea geometry ---------------- */
+  var KM = D.korea.map, SEO = D.korea.seo;
+  function proj(lat, lng) {
+    return [KM.pad + ((lng - KM.minlon) * KM.k) * KM.S, KM.pad + (KM.maxlat - lat) * KM.S];
+  }
+  function inSeoul(s) {
+    return s.lat >= SEO.minlat && s.lat <= SEO.maxlat && s.lng >= SEO.minlon && s.lng <= SEO.maxlon;
+  }
+  function projS(lat, lng) {
+    var W = 180, H = 146, pd = 9;
+    return [pd + ((lng - SEO.minlon) / (SEO.maxlon - SEO.minlon)) * (W - pd * 2),
+            pd + ((SEO.maxlat - lat) / (SEO.maxlat - SEO.minlat)) * (H - pd * 2)];
+  }
+  function spread(pts, MIN) {
+    for (var it = 0; it < 320; it++) {
+      var moved = false;
+      for (var i = 0; i < pts.length; i++) {
+        for (var j = i + 1; j < pts.length; j++) {
+          var dx = pts[j].x - pts[i].x, dy = pts[j].y - pts[i].y;
+          var d = Math.sqrt(dx * dx + dy * dy);
+          if (d < MIN) {
+            if (d < 0.01) { var ang = ((i * 67 + j * 131) % 360) * Math.PI / 180; dx = Math.cos(ang); dy = Math.sin(ang); d = 1; }
+            var push = (MIN - d) / 2 + 0.12;
+            var ux = dx / d, uy = dy / d;
+            pts[i].x -= ux * push; pts[i].y -= uy * push;
+            pts[j].x += ux * push; pts[j].y += uy * push;
+            moved = true;
+          }
+        }
+      }
+      if (!moved) break;
+    }
+    return pts;
+  }
+
+  function hasGeo(e) {
+    return e && e.lat != null && e.lng != null && !(Number(e.lat) === 0 && Number(e.lng) === 0);
+  }
+
+  function kAll() {
+    var out = [];
+    D.places.forEach(function (p) {
+      var e = {};
+      for (var k in p) e[k] = p[k];
+      e.kind = p.cat; e.group = p.cat; e.type = 'place';
+      out.push(e);
+    });
+    D.springs.forEach(function (s) {
+      var e = {};
+      for (var k in s) e[k] = s[k];
+      e.kind = 'spring'; e.group = 'onsen'; e.type = 'spring';
+      out.push(e);
+    });
+    return out;
+  }
+  var KALL = kAll();
+  function kFiltered() {
+    return KALL.filter(function (e) { return state.kf === 'all' || e.group === state.kf; });
+  }
+  function kSpots() {
+    var vis = kFiltered();
+    var main = [], metro = [], rest = [];
+    vis.forEach(function (e) {
+      if (!hasGeo(e)) { rest.push(e); return; }
+      if (inSeoul(e)) {
+        var xy = projS(e.lat, e.lng);
+        metro.push({ e: e, x: xy[0], y: xy[1] });
+      } else {
+        var xy2 = proj(e.lat, e.lng);
+        main.push({ e: e, x: xy2[0], y: xy2[1] });
+      }
+    });
+    spread(main, 13);
+    spread(metro, 15);
+    return { main: main, metro: metro, rest: rest };
+  }
+
+  /* ---------------- pins ---------------- */
+  function pinShape(kind) {
+    if (kind === 'sauna') return '<rect class="dot" x="-2.9" y="-2.9" width="5.8" height="5.8" rx="1.1"/>';
+    if (kind === 'forest') return '<path class="dot" d="M0 -3.9 L3.4 2.7 L-3.4 2.7 Z"/>';
+    if (kind === 'hotel') return '<rect class="dot" x="-2.5" y="-2.5" width="5" height="5" transform="rotate(45)"/>';
+    return '<circle class="dot" r="2.9"/>';
+  }
+  function pinHTML(e, x, y, right) {
+    x = +x; y = +y;
+    var on = state.sel === e.id;
+    var lx = right ? -8 : 8;
+    return '<g class="pin pin--' + e.kind + (on ? ' is-on' : '') + '" data-id="' + esc(e.id) + '" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" tabindex="0" role="button" aria-label="' + esc(e.name) + '">'
+      + '<circle class="halo" r="' + (on ? 8.2 : 5.8) + '"/>'
+      + '<circle class="hit" r="6.5"/>'
+      + pinShape(e.kind)
+      + (on ? '<text class="plabel" x="' + lx + '" y="2.7" text-anchor="' + (right ? 'end' : 'start') + '">' + esc(e.name) + '</text>' : '')
+      + '</g>';
+  }
+
+  /* ---------------- cards ---------------- */
+  function placeCard(e) {
+    var rows = '';
+    rows += '<dt>요금</dt><dd>' + esc(priceLine(e)) + '</dd>';
+    if (e.cap) rows += '<dt>규모</dt><dd>' + esc(e.cap) + '</dd>';
+    (e.specs || []).slice(0, 3).forEach(function (s) {
+      rows += '<dt>' + esc(s.k) + '</dt><dd>' + esc(s.v) + '<span class="confd">' + (CONF[s.c] || '') + '</span></dd>';
+    });
+    (e.hl || []).slice(0, 2).forEach(function (h) {
+      rows += '<dt>특장</dt><dd>' + esc(h.k) + ' — ' + esc(h.d) + '</dd>';
+    });
+    if (e.dress) rows += '<dt>복장</dt><dd>' + esc(DRESS[e.dress] || '') + '</dd>';
+    var src = [e.imgSrc, e.source ? '자료 · ' + e.source : ''].filter(Boolean).join(' · ');
+    return '<div class="spot-photo"><img src="' + asset(e.img) + '" alt="' + esc(e.imgAlt || (e.name + ' 사진')) + '" loading="lazy" decoding="async"></div>'
+      + '<div class="spot-body">'
+      + '<div class="spot-k">' + esc(e.region) + ' · ' + esc(e.catLabel || KIND_LABEL[e.kind]) + '</div>'
+      + '<h3 class="spot-name">' + esc(e.name) + '</h3>'
+      + '<div class="spot-area">' + esc(e.area) + (hasGeo(e) ? '' : ' · 지도 좌표 확인 전(목록에만 표시)') + '</div>'
+      + '<dl class="spot-dl">' + rows + '</dl>'
+      + (e.why ? '<p class="spot-cap" style="font-size:12.5px;color:var(--ink2);margin-top:14px">' + esc(e.why) + '</p>' : '')
+      + '<div class="spot-acts">'
+      + '<a class="linkout linkout--main" href="' + kakaoTo(e) + '" target="_blank" rel="noopener">카카오맵 길찾기 ↗</a>'
+      + '<a class="linkout" href="' + kakaoMap(e) + '" target="_blank" rel="noopener">카카오맵에서 보기 ↗</a>'
+      + (e.bookUrl ? '<a class="linkout" href="' + esc(e.bookUrl) + '" target="_blank" rel="noopener">공식 안내 ↗</a>' : '')
+      + '</div>'
+      + (src ? '<p class="spot-cap">' + esc(src) + '</p>' : '')
+      + '</div>';
+  }
+
+  function springCard(e) {
+    return '<div class="spot-body">'
+      + '<div class="spot-k">' + esc(e.region) + ' · 온천지구</div>'
+      + '<h3 class="spot-name">' + esc(e.name) + '</h3>'
+      + '<div class="spot-area">' + esc(e.area) + '</div>'
+      + '<dl class="spot-dl">'
+      + '<dt>온천수</dt><dd>' + esc(e.water) + '<span class="confd">' + (CONF[e.c] || '') + '</span></dd>'
+      + '<dt>시설</dt><dd>' + esc(e.fac) + '</dd>'
+      + '<dt>복장</dt><dd>' + esc(e.dress === 'nude' ? '전통탕(나체)' : '수영복') + '</dd>'
+      + '<dt>한 줄</dt><dd>' + esc(e.note) + '</dd>'
+      + '</dl>'
+      + '<div class="spot-acts">'
+      + '<a class="linkout linkout--main" href="' + kakaoTo(e) + '" target="_blank" rel="noopener">카카오맵 길찾기 ↗</a>'
+      + '<a class="linkout" href="' + kakaoMap(e) + '" target="_blank" rel="noopener">카카오맵에서 보기 ↗</a>'
+      + '</div>'
+      + '</div>';
+  }
+
+  function overseasCard(p) {
+    function row(k, v) { return v ? '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>' : ''; }
+    return '<div class="spot-photo"><img src="' + asset(p.img) + '" alt="' + esc(p.name + ' 사진') + '" loading="lazy" decoding="async"></div>'
+      + '<div class="spot-body">'
+      + '<div class="spot-k">' + esc(p.region) + ' · ' + (OV_KIND[p.kind] || '온천') + '</div>'
+      + '<h3 class="spot-name">' + esc(p.name) + '</h3>'
+      + '<div class="spot-area">' + esc(p.local || '') + ' · ' + esc(p.area || '') + '</div>'
+      + '<dl class="spot-dl">'
+      + row('물·시설', p.water) + row('특징', p.feature) + row('시간', p.hours) + row('요금', p.fee)
+      + row('주소', p.address) + row('메모', p.note) + row('출처', p.src)
+      + '</dl>'
+      + '<div class="spot-acts">'
+      + '<a class="linkout linkout--main" href="' + gDirUrl(p) + '" target="_blank" rel="noopener">구글맵 길찾기 ↗</a>'
+      + '<a class="linkout" href="' + gSearchUrl(p) + '" target="_blank" rel="noopener">구글맵 위치 보기 ↗</a>'
+      + (p.official ? '<a class="linkout" href="' + esc(p.official) + '" target="_blank" rel="noopener">공식 안내 ↗</a>' : '')
+      + '</div>'
+      + (p.caption ? '<p class="spot-cap">' + esc(p.caption) + '</p>' : '')
+      + '</div>';
+  }
+
+  /* ---------------- Korea render ---------------- */
+  function renderKorea() {
+    var g = kSpots();
+    var pts = g.main.concat(g.metro);
+    var listEntries = pts.map(function (pt) { return pt.e; }).concat(g.rest);
+    if (!listEntries.some(function (e) { return e.id === state.sel; })) {
+      state.sel = listEntries.length ? listEntries[0].id : null;
+    }
+    var pinsEl = $('#kpins');
+    pinsEl.innerHTML = g.main.map(function (pt) { return pinHTML(pt.e, pt.x, pt.y, pt.x > 250); }).join('')
+      + (g.metro.length ? '<g class="cluster" aria-hidden="true"><circle cx="130.6" cy="78.4" r="5"/><text x="123" y="70.5" text-anchor="end">수도권 ' + g.metro.length + '</text></g>' : '');
+    var seoulEl = $('#kseoulpins');
+    if (seoulEl) seoulEl.innerHTML = g.metro.map(function (pt) { return pinHTML(pt.e, pt.x, pt.y, pt.x > 112); }).join('');
+    var ins = $('#insetKr');
+    if (ins) ins.hidden = (g.metro.length === 0);
+    var kmap = $('#kmap');
+    if (kmap) kmap.setAttribute('aria-label', '대한민국 사우나·온천 지도 — ' + (GROUP_LABEL[state.kf] || '전체') + ' ' + pts.length + '곳');
+
+    var sel = listEntries.filter(function (e) { return e.id === state.sel; })[0] || null;
+    if (sel) {
+      $('#spotCard').innerHTML = sel.type === 'spring' ? springCard(sel) : placeCard(sel);
+    }
+    renderList(listEntries);
+    var title = $('#listTitle');
+    if (title) title.innerHTML = '한국 · ' + (GROUP_LABEL[state.kf] || '전체') + ' <span>' + listEntries.length + '곳</span>';
+    var note = $('#mapNote');
+    if (note) note.textContent = '핀은 시설 소재지의 대략적 위치이며, 가까운 곳은 조금씩 어긋나게 찍었습니다. 핀을 누르면 설명과 카카오맵 길찾기가 열립니다.'
+      + (g.rest.length ? ' 좌표가 공개되지 않은 ' + g.rest.length + '곳은 핀 대신 아래 목록에서만 소개합니다.' : '');
+  }
+
+  function renderList(entries) {
+    var list = $('#spotList');
+    if (!list) return;
+    list.innerHTML = entries.map(function (e, i) {
+      var sub = e.type === 'spring' ? '온천 · ' + e.region : (KIND_LABEL[e.kind] || '') + ' · ' + e.region;
+      return '<button type="button" class="spot-item' + (e.id === state.sel ? ' is-on' : '') + '" data-id="' + esc(e.id) + '">'
+        + '<span class="no">' + pad(i + 1) + '</span>'
+        + '<span class="nm">' + esc(e.name) + '</span>'
+        + '<span class="rg">' + esc(sub) + '</span></button>';
+    }).join('');
+    var cur = list.querySelector('.is-on');
+    if (cur && cur.scrollIntoView) {
+      try { cur.scrollIntoView({ block: 'nearest' }); } catch (err) {}
+    }
+  }
+
+  /* ---------------- overseas ---------------- */
+  function ovSpots(cc) {
+    var M = D.overseasMaps[cc], I = M.inset;
+    var pts = [], ins = [], all = [];
+    D.overseas.filter(function (o) {
+      return o.country === cc && (cc !== 'jp' || state.jp === 'all' || o.kind === state.jp);
+    }).forEach(function (o) {
+      var t = { kind: o.kind, id: o.id, name: o.name, region: o.region, area: o.area, lat: o.lat, lng: o.lng, ref: o, type: 'overseas' };
+      if (I && o.lat >= I.minlat && o.lat <= I.maxlat && o.lng >= I.minlon && o.lng <= I.maxlon) {
+        t.x = I.pad + (o.lng - I.minlon) * I.coslat * I.scale;
+        t.y = I.pad + (I.maxlat - o.lat) * I.scale;
+        ins.push(t);
+      } else {
+        t.x = M.pad + (o.lng - M.minlon) * M.coslat * M.scale;
+        t.y = M.pad + (M.maxlat - o.lat) * M.scale;
+        pts.push(t);
+      }
+      all.push(t);
+    });
+    spread(pts, 14);
+    if (ins.length) spread(ins, 12.5);
+    return { M: M, pts: pts, inset: ins, all: all };
+  }
+
+  function renderOverseas() {
+    var cc = state.region;
+    var g = ovSpots(cc);
+    var M = g.M, I = M.inset;
+    var svg = $('#omap');
+    svg.setAttribute('viewBox', '0 0 ' + M.width + ' ' + M.height);
+    svg.setAttribute('aria-label', CCNAME[cc] + ' 온천·사우나 지도 — ' + g.all.length + '곳');
+    $('#oland').innerHTML = M.paths.map(function (d) { return '<path class="land" d="' + d + '"/>'; }).join('');
+
+    var cl = '';
+    if (I && g.inset.length) {
+      var x0 = M.pad + (I.minlon - M.minlon) * M.coslat * M.scale;
+      var x1 = M.pad + (I.maxlon - M.minlon) * M.coslat * M.scale;
+      var y0 = M.pad + (M.maxlat - I.maxlat) * M.scale;
+      var y1 = M.pad + (M.maxlat - I.minlat) * M.scale;
+      cl = '<rect class="jbox" x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + (x1 - x0).toFixed(1) + '" height="' + (y1 - y0).toFixed(1) + '" rx="1.6"/>'
+        + '<text class="jbox-label" x="' + (x1 + 10).toFixed(1) + '" y="' + ((y0 + y1) / 2 + 2.1).toFixed(1) + '">' + esc(I.short) + ' ' + g.inset.length + ' →</text>';
+    }
+    $('#ocluster').innerHTML = cl;
+
+    if (!g.all.some(function (pt) { return pt.id === state.sel; })) {
+      state.sel = g.all.length ? g.all[0].id : null;
+    }
+    $('#opins').innerHTML = g.pts.map(function (pt) { return pinHTML(pt, pt.x, pt.y, pt.x > M.width - 96); }).join('');
+
+    var ji = $('#insetOv'), jm = $('#osvg-in');
+    if (ji && jm) {
+      if (I && g.inset.length) {
+        var labs = (I.labels || []).map(function (l) {
+          return '<text class="inset-city" x="' + l.x + '" y="' + l.y + '" text-anchor="middle">' + esc(l.t) + '</text>';
+        }).join('');
+        jm.setAttribute('viewBox', '0 0 ' + I.width + ' ' + I.height);
+        jm.setAttribute('aria-label', CCNAME[cc] + ' 확대도(' + I.cap + ')');
+        jm.innerHTML = '<rect class="inset-bg" x="0" y="0" width="' + I.width + '" height="' + I.height + '" rx="2"/>' + labs
+          + '<text class="inset-sea" x="' + (I.width - 6) + '" y="' + (I.height - 5) + '" text-anchor="end">' + esc(I.corner || '') + '</text>'
+          + '<g id="opinsInset">' + g.inset.map(function (pt) { return pinHTML(pt, pt.x, pt.y, pt.x > I.width * 0.62); }).join('') + '</g>';
+        var cap = ji.querySelector('.inset-cap');
+        if (cap) cap.textContent = I.cap + ' ' + g.inset.length + '곳';
+        ji.hidden = false;
+      } else {
+        ji.hidden = true;
+      }
+    }
+
+    var sel = null;
+    g.all.forEach(function (pt) { if (pt.id === state.sel) sel = pt.ref; });
+    if (sel) $('#spotCard').innerHTML = overseasCard(sel);
+    renderList(g.all.map(function (pt) { return pt.ref; }).map(function (p) {
+      var e = {}; for (var k in p) e[k] = p[k];
+      e.type = 'overseas'; e.kind = p.kind; return e;
+    }));
+    var title = $('#listTitle');
+    if (title) {
+      var sub = cc === 'jp' && state.jp !== 'all' ? ' · ' + (OV_KIND[state.jp] || '') : '';
+      title.innerHTML = CCNAME[cc] + sub + ' <span>' + g.all.length + '곳</span>';
+    }
+    var note = $('#mapNote');
+    if (note) note.textContent = CCNAME[cc] + ' 지도 · 핀은 시설의 대략적 위치이며, 가까운 곳은 조금씩 어긋나게 찍었습니다. 핀을 누르면 설명과 구글맵 길찾기가 열립니다.';
+  }
+
+  /* ---------------- switching ---------------- */
+  function setRegion(r) {
+    state.region = r;
+    $$('#regionTabs .rtab').forEach(function (b) {
+      var on = b.getAttribute('data-region') === r;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var kr = r === 'kr';
+    $('#kmapWrap').hidden = !kr;
+    $('#ovMapWrap').hidden = kr;
+    $('#insetKr').hidden = kr ? $('#insetKr').hidden : true;
+    if (kr) { $('#insetOv').hidden = true; }
+    $('#kFilters').hidden = !kr;
+    $('#jpFilters').hidden = r !== 'jp';
+    $('#legendKr').hidden = !kr;
+    $('#legendOv').hidden = kr;
+    $('#kNoteLegend') && ($('#kNoteLegend').hidden = !kr);
+    state.sel = null;
+    if (kr) { state.kf = 'all'; state.jp = 'all'; syncChips(); renderKorea(); }
+    else {
+      if (r === 'jp') state.jp = 'all';
+      syncChips();
+      if (kr && $('#insetKr')) $('#insetKr').hidden = false;
+      renderOverseas();
+      $('#insetKr').hidden = true;
+    }
+  }
+
+  function syncChips() {
+    $$('#kFilters .chip').forEach(function (c) { c.classList.toggle('is-on', c.getAttribute('data-kf') === state.kf); });
+    $$('#jpFilters .chip').forEach(function (c) { c.classList.toggle('is-on', c.getAttribute('data-jp') === state.jp); });
+  }
+
+  function select(id) {
+    state.sel = id;
+    if (state.region === 'kr') renderKorea(); else renderOverseas();
+  }
+
+  function goTo(id, opts) {
+    opts = opts || {};
+    var k = KALL.filter(function (e) { return e.id === id; })[0];
+    if (k) {
+      state.kf = 'all'; state.region = 'kr';
+      // 탭·칩 UI 갱신을 위해 setRegion 을 거치되 선택은 유지
+      applyRegionUI('kr');
+      state.sel = id; syncChips(); renderKorea();
+    } else {
+      var o = D.overseas.filter(function (x) { return x.id === id; })[0];
+      if (!o) return;
+      state.jp = 'all';
+      applyRegionUI(o.country);
+      state.sel = id; syncChips(); renderOverseas();
+    }
+    if (opts.scroll !== false) {
+      var shell = $('.map-shell');
+      if (shell) shell.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function applyRegionUI(r) {
+    state.region = r;
+    $$('#regionTabs .rtab').forEach(function (b) {
+      var on = b.getAttribute('data-region') === r;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var kr = r === 'kr';
+    $('#kmapWrap').hidden = !kr;
+    $('#ovMapWrap').hidden = kr;
+    $('#kFilters').hidden = !kr;
+    $('#jpFilters').hidden = r !== 'jp';
+    $('#legendKr').hidden = !kr;
+    $('#legendOv').hidden = kr;
+    if (kr) $('#insetOv').hidden = true;
+  }
+
+  /* ---------------- events ---------------- */
+  var tabs = $('#regionTabs');
+  if (tabs) tabs.addEventListener('click', function (e) {
+    var b = e.target.closest('.rtab');
+    if (b) setRegion(b.getAttribute('data-region'));
+  });
+  var kf = $('#kFilters');
+  if (kf) kf.addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    state.kf = b.getAttribute('data-kf');
+    state.sel = null;
+    syncChips(); renderKorea();
+  });
+  var jf = $('#jpFilters');
+  if (jf) jf.addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    state.jp = b.getAttribute('data-jp');
+    state.sel = null;
+    syncChips(); renderOverseas();
+  });
+  var listEl = $('#spotList');
+  if (listEl) listEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-id]');
+    if (b) select(b.getAttribute('data-id'));
+  });
+  function pinClick(container) {
+    if (!container) return;
+    container.addEventListener('click', function (e) {
+      var g = e.target.closest('[data-id]');
+      if (g) select(g.getAttribute('data-id'));
+    });
+    container.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var g = e.target.closest('[data-id]');
+      if (g) { e.preventDefault(); select(g.getAttribute('data-id')); }
+    });
+  }
+  pinClick($('#kmap'));
+  pinClick($('#kseoul'));
+  pinClick($('#omap'));
+  pinClick($('#osvg-in'));
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-goto]');
+    if (b) { e.preventDefault(); goTo(b.getAttribute('data-goto')); }
+  });
+
+  /* ---------------- boot ---------------- */
+  var params = new URLSearchParams(location.search);
+  var startRegion = params.get('region');
+  var startId = params.get('place');
+  if (startId) {
+    goTo(startId, { scroll: false });
+  } else if (startRegion && (startRegion === 'kr' || D.overseasMaps[startRegion])) {
+    setRegion(startRegion);
+  } else {
+    setRegion('kr');
+  }
+  if (location.hash && location.hash.indexOf('#place-') === 0) {
+    goTo(decodeURIComponent(location.hash.slice(7)), { scroll: false });
+  }
+})();

@@ -27,7 +27,7 @@
 <link rel="icon" type="image/png" href="assets/brand/favicon.png">
 <link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/barlow-condensed-it300.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=4c80f787b9">
+<link rel="stylesheet" href="assets/css/site.css?v=385800cb14">
 <!-- naver-site-verification: 여기에 서치어드바이저 토큰 추가 -->
 <!-- 네이버 서치어드바이저 소유확인: 위 주석 대신 발급받은 <meta name="naver-site-verification" content="..."> 태그를 붙여넣으세요 -->
 <link rel="alternate" type="application/json" title="LÖYLY SCENT TABLE data" href="https://sunbear5020.github.io/loyly-club/data/scent_elements.json">
@@ -40,12 +40,15 @@
 <header class="site-head">
   <div class="wrap head-in">
     <a class="brand" href="./" aria-label="뢰일리 클럽 홈"><span class="brand-box"><span class="brand-main">LÖYLY</span><span class="brand-lab">LAB</span></span><span class="brand-ko">뢰일리 클럽</span></a>
-    <nav class="site-nav" aria-label="주요 메뉴">
-      <a class="" href="./#scent-table"><span class="en">SCENT TABLE</span><span class="ko">향기 원소표</span></a>
-      <a class="" href="./#journal"><span class="en">JOURNAL</span><span class="ko">사우나 저널</span></a>
-      <a class="" href="map/"><span class="en">MAP</span><span class="ko">사우나 지도</span></a>
-      <a class="" href="about/"><span class="en">ABOUT</span><span class="ko">소개</span></a>
-    </nav>
+    <div class="head-r">
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="" href="./#scent-table"><span class="en">SCENT TABLE</span><span class="ko">향기 원소표</span></a>
+        <a class="" href="./#journal"><span class="en">JOURNAL</span><span class="ko">사우나 저널</span></a>
+        <a class="" href="map/"><span class="en">MAP</span><span class="ko">사우나 지도</span></a>
+        <a class="" href="about/"><span class="en">ABOUT</span><span class="ko">소개</span></a>
+      </nav>
+      <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="false" aria-label="배경 음악 켜기"><span class="st-ico" aria-hidden="true">♪</span><span class="st-txt">SOUND OFF</span></button>
+    </div>
   </div>
 </header>
 <main id="main">
@@ -77,8 +80,11 @@
       <aside class="hero-feat-wrap" aria-label="이번 호 저널">
         <a class="hero-feat" href="journal/sompasauna/">
           <div class="hf-media">
-            <img src="assets/images/journal/sompasauna/hero.jpg" alt="2021년 12월, 옛 자리 헤르만닌란타의 솜파사우나. 눈을 이고 선 기린 조각상 사이로 사우나의 연기가 오르고, 그 뒤로 반타안카우풍긴란티의 겨울 물빛이 짙게 누워 있다." fetchpriority="high" decoding="async" width="1000" height="667">
+            <video class="hf-video" autoplay muted loop playsinline preload="metadata" poster="assets/images/journal/sompasauna/hero.jpg" width="1280" height="720" aria-hidden="true" tabindex="-1">
+              <source src="assets/video/intro.mp4" type="video/mp4">
+            </video>
             <span class="hf-tag">FEATURED JOURNAL · 08</span>
+            <span class="hf-caption"><span class="hf-dot" aria-hidden="true"></span>INTRO FILM · 00:15 · MUTED</span>
           </div>
           <div class="hf-body">
             <span class="hf-no">08</span>
@@ -282,6 +288,44 @@
     <span>사진 출처는 각 사진 아래에 표기 · <a href="mailto:bkim5020@gnu.ac.kr">bkim5020@gnu.ac.kr</a></span>
   </div>
 </footer>
+<audio id="bgm" src="assets/audio/bgm.mp3" loop preload="none"></audio>
+<script>
+(function(){
+  var audio = document.getElementById('bgm');
+  var btn = document.getElementById('soundToggle');
+  if (!audio || !btn) return;
+  var txt = btn.querySelector('.st-txt');
+  var KEY = 'loyly_sound';
+  var pref = null;
+  try { pref = localStorage.getItem(KEY); } catch (e) {}
+  function setUI(on) {
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? '배경 음악 끄기' : '배경 음악 켜기');
+    if (txt) txt.textContent = on ? 'SOUND ON' : 'SOUND OFF';
+  }
+  function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  function start() {
+    audio.volume = 0.38;
+    try {
+      var p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        return p.then(function(){ setUI(true); }).catch(function(){ setUI(false); });
+      }
+    } catch (e) {}
+    setUI(!audio.paused);
+    return null;
+  }
+  setUI(false);
+  if (pref === 'on') start();  /* 재방문: 자동 재생 시도 — 막히면 조용히 대기(OFF) 표시 */
+  btn.addEventListener('click', function(){
+    if (audio.paused) { save('on'); start(); }
+    else { audio.pause(); save('off'); setUI(false); }
+  });
+  audio.addEventListener('play', function(){ setUI(true); });
+  audio.addEventListener('pause', function(){ setUI(false); });
+})();
+</script>
 <script>
 (function(){
   var btns = Array.prototype.slice.call(document.querySelectorAll('.scent-grid .el'));

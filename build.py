@@ -287,6 +287,46 @@ def brand_box(prefix: str, dark: bool = False) -> str:
     )
 
 
+SOUND_SCRIPT = """<audio id="bgm" src="{prefix}assets/audio/bgm.mp3" loop preload="none"></audio>
+<script>
+(function(){
+  var audio = document.getElementById('bgm');
+  var btn = document.getElementById('soundToggle');
+  if (!audio || !btn) return;
+  var txt = btn.querySelector('.st-txt');
+  var KEY = 'loyly_sound';
+  var pref = null;
+  try { pref = localStorage.getItem(KEY); } catch (e) {}
+  function setUI(on) {
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? '배경 음악 끄기' : '배경 음악 켜기');
+    if (txt) txt.textContent = on ? 'SOUND ON' : 'SOUND OFF';
+  }
+  function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  function start() {
+    audio.volume = 0.38;
+    try {
+      var p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        return p.then(function(){ setUI(true); }).catch(function(){ setUI(false); });
+      }
+    } catch (e) {}
+    setUI(!audio.paused);
+    return null;
+  }
+  setUI(false);
+  if (pref === 'on') start();  /* 재방문: 자동 재생 시도 — 막히면 조용히 대기(OFF) 표시 */
+  btn.addEventListener('click', function(){
+    if (audio.paused) { save('on'); start(); }
+    else { audio.pause(); save('off'); setUI(false); }
+  });
+  audio.addEventListener('play', function(){ setUI(true); });
+  audio.addEventListener('pause', function(){ setUI(false); });
+})();
+</script>"""
+
+
 def header(prefix: str, active: str = "") -> str:
     home = prefix if prefix else "./"
 
@@ -297,12 +337,15 @@ def header(prefix: str, active: str = "") -> str:
 <header class="site-head">
   <div class="wrap head-in">
     {brand_box(prefix)}
-    <nav class="site-nav" aria-label="주요 메뉴">
-      <a class="{cls('scent').strip()}" href="{home}#scent-table"><span class="en">SCENT TABLE</span><span class="ko">향기 원소표</span></a>
-      <a class="{cls('journal').strip()}" href="{home}#journal"><span class="en">JOURNAL</span><span class="ko">사우나 저널</span></a>
-      <a class="{cls('map').strip()}" href="{prefix}map/"><span class="en">MAP</span><span class="ko">사우나 지도</span></a>
-      <a class="{cls('about').strip()}" href="{prefix}about/"><span class="en">ABOUT</span><span class="ko">소개</span></a>
-    </nav>
+    <div class="head-r">
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="{cls('scent').strip()}" href="{home}#scent-table"><span class="en">SCENT TABLE</span><span class="ko">향기 원소표</span></a>
+        <a class="{cls('journal').strip()}" href="{home}#journal"><span class="en">JOURNAL</span><span class="ko">사우나 저널</span></a>
+        <a class="{cls('map').strip()}" href="{prefix}map/"><span class="en">MAP</span><span class="ko">사우나 지도</span></a>
+        <a class="{cls('about').strip()}" href="{prefix}about/"><span class="en">ABOUT</span><span class="ko">소개</span></a>
+      </nav>
+      <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="false" aria-label="배경 음악 켜기"><span class="st-ico" aria-hidden="true">♪</span><span class="st-txt">SOUND OFF</span></button>
+    </div>
   </div>
 </header>"""
 
@@ -354,6 +397,7 @@ def page_shell(*, prefix: str, active: str, head_html: str, body: str, extra_scr
 {body}
 </main>
 {footer(prefix)}
+{SOUND_SCRIPT.replace('{prefix}', prefix)}
 {extra_scripts}
 </body>
 </html>
@@ -572,8 +616,11 @@ def build_home():
       <aside class="hero-feat-wrap" aria-label="이번 호 저널">
         <a class="hero-feat" href="journal/{latest["id"]}/">
           <div class="hf-media">
-            <img src="assets/{latest["hero"]}" alt="{attr(alt_from_cap(latest["heroCap"], latest["title"]))}" fetchpriority="high" decoding="async" width="1000" height="667">
+            <video class="hf-video" autoplay muted loop playsinline preload="metadata" poster="assets/{latest["hero"]}" width="1280" height="720" aria-hidden="true" tabindex="-1">
+              <source src="assets/video/intro.mp4" type="video/mp4">
+            </video>
             <span class="hf-tag">FEATURED JOURNAL · {latest["no"]:02d}</span>
+            <span class="hf-caption"><span class="hf-dot" aria-hidden="true"></span>INTRO FILM · 00:15 · MUTED</span>
           </div>
           <div class="hf-body">
             <span class="hf-no">{latest["no"]:02d}</span>

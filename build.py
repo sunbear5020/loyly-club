@@ -44,6 +44,9 @@ PLACES = json.loads((DATA / "places.json").read_text(encoding="utf-8"))
 SPRINGS = json.loads((DATA / "springs.json").read_text(encoding="utf-8"))
 OVERSEAS = json.loads((DATA / "overseas.json").read_text(encoding="utf-8"))
 MAPDATA = json.loads((DATA / "map.json").read_text(encoding="utf-8"))
+SCENT = json.loads((DATA / "scent_elements.json").read_text(encoding="utf-8"))
+SCENT_STAGES = {s["key"]: s for s in SCENT["stages"]}
+SCENT_ELEMENTS = SCENT["elements"]
 
 JOURNALS.sort(key=lambda j: j["no"])
 LATEST = JOURNALS[-1]
@@ -244,7 +247,7 @@ def head(
         f'<link rel="canonical" href="{attr(canonical)}">',
         '<meta name="robots" content="index,follow,max-image-preview:large">',
         f'<meta name="author" content="{attr(AUTHOR)}">',
-        '<meta name="theme-color" content="#F5F4F0">',
+        '<meta name="theme-color" content="#0F0F0E">',
         '<meta property="og:type" content="' + og_type + '">',
         '<meta property="og:locale" content="ko_KR">',
         f'<meta property="og:site_name" content="{attr(SITE_NAME)}">',
@@ -260,6 +263,8 @@ def head(
         f'<meta name="twitter:image" content="{attr(og_img_abs)}">',
         f'<link rel="alternate" type="application/rss+xml" title="{attr(NAME_KO)} 사우나 저널 RSS" href="{absurl("rss.xml")}">',
         f'<link rel="icon" type="image/png" href="{prefix}assets/brand/favicon.png">',
+        f'<link rel="preload" href="{prefix}assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>',
+        f'<link rel="preload" href="{prefix}assets/fonts/barlow-condensed-it300.woff2" as="font" type="font/woff2" crossorigin>',
         f'<link rel="stylesheet" href="{prefix}assets/css/site.css?v={CSS_V}">',
     ]
     if article_meta:
@@ -272,6 +277,16 @@ def head(
     return "\n".join(lines)
 
 
+def brand_box(prefix: str, dark: bool = False) -> str:
+    home = prefix if prefix else "./"
+    return (
+        f'<a class="brand" href="{home}" aria-label="{attr(NAME_KO)} 홈">'
+        f'<span class="brand-box{" brand-box--dark" if dark else ""}">'
+        f'<span class="brand-main">LÖYLY</span><span class="brand-lab">LAB</span>'
+        f'</span><span class="brand-ko">{NAME_KO}</span></a>'
+    )
+
+
 def header(prefix: str, active: str = "") -> str:
     home = prefix if prefix else "./"
 
@@ -281,13 +296,12 @@ def header(prefix: str, active: str = "") -> str:
     return f"""<a class="skip" href="#main">본문 바로가기</a>
 <header class="site-head">
   <div class="wrap head-in">
-    <a class="brand" href="{home}" aria-label="{attr(NAME_KO)} 홈">
-      {MARK}<span class="brand-word">LÖYLY CLUB</span><span class="brand-ko">{NAME_KO}</span>
-    </a>
+    {brand_box(prefix)}
     <nav class="site-nav" aria-label="주요 메뉴">
-      <a class="{cls('journal').strip()}" href="{home}#journal">사우나 저널</a>
-      <a class="{cls('map').strip()}" href="{prefix}map/">사우나 지도</a>
-      <a class="{cls('about').strip()}" href="{prefix}about/">소개</a>
+      <a class="{cls('scent').strip()}" href="{home}#scent-table"><span class="en">SCENT TABLE</span><span class="ko">향기 원소표</span></a>
+      <a class="{cls('journal').strip()}" href="{home}#journal"><span class="en">JOURNAL</span><span class="ko">사우나 저널</span></a>
+      <a class="{cls('map').strip()}" href="{prefix}map/"><span class="en">MAP</span><span class="ko">사우나 지도</span></a>
+      <a class="{cls('about').strip()}" href="{prefix}about/"><span class="en">ABOUT</span><span class="ko">소개</span></a>
     </nav>
   </div>
 </header>"""
@@ -298,22 +312,28 @@ def footer(prefix: str) -> str:
     return f"""<footer class="site-foot">
   <div class="wrap foot-main">
     <div class="foot-brand">
-      <a class="brand" href="{home}" aria-label="{attr(NAME_KO)} 홈">
-        {MARK}<span class="brand-word">LÖYLY CLUB</span><span class="brand-ko">{NAME_KO}</span>
-      </a>
-      <p class="foot-desc"><strong>프라이빗 사우나와 핀란드식 사우나, 온천을 기록하는 사우나 저널.</strong><br>
-      뢰일리(löyly)는 사우나 돌에 물을 부을 때 피어오르는 증기입니다. 그 증기를 따라 국내외의 사우나와 온천을 찾아갑니다.<br>
+      {brand_box(prefix, dark=True)}
+      <p class="foot-desc"><strong>사우나 × 향기 연구 웹 저널.</strong><br>
+      뢰일리(löyly)는 사우나 돌에 물을 부을 때 피어오르는 증기입니다. 그 증기를 따라 국내외의 사우나와 온천, 그 공간을 채운 향을 기록합니다.<br>
       글·편집 · {esc(AUTHOR)}</p>
     </div>
-    <nav class="foot-nav" aria-label="둘러보기">
-      <span class="foot-label">Explore</span>
-      <a href="{home}#journal">사우나 저널</a>
-      <a href="{prefix}map/">사우나 지도</a>
-      <a href="{prefix}about/">소개</a>
-      <a href="{prefix}about/#partnership" class="foot-partner">제휴·광고 문의</a>
-      <a href="{prefix}rss.xml">RSS 피드</a>
-      <a href="{prefix}sitemap.xml">사이트맵</a>
-    </nav>
+    <div class="foot-cols">
+      <nav class="foot-nav" aria-label="둘러보기">
+        <span class="foot-label">Explore</span>
+        <a href="{home}#scent-table">향기 원소표</a>
+        <a href="{home}#journal">사우나 저널</a>
+        <a href="{prefix}map/">사우나 지도</a>
+        <a href="{prefix}about/">소개</a>
+        <a href="{prefix}about/#partnership" class="foot-partner">제휴·광고 문의</a>
+      </nav>
+      <nav class="foot-nav" aria-label="데이터와 피드">
+        <span class="foot-label">Data &amp; Feed</span>
+        <a href="{prefix}data/scent_elements.json">향기 원소표 JSON</a>
+        <a href="{prefix}rss.xml">RSS 피드</a>
+        <a href="{prefix}sitemap.xml">사이트맵</a>
+        <a href="{prefix}robots.txt">robots.txt</a>
+      </nav>
+    </div>
   </div>
   <div class="wrap foot-base">
     <span>© 2026 {NAME_KO} · {NAME_EN} — 이 저널의 글과 편집 디자인은 {esc(AUTHOR)}에 있습니다.</span>
@@ -355,25 +375,137 @@ def jsonld_org():
 
 
 # ------------------------------------------------------------------ HOME
+
+def jsonld_scent():
+    """LÖYLY SCENT TABLE — 검색·AI 에이전트가 읽는 DefinedTermSet."""
+    return {
+        "@context": "https://schema.org",
+        "@type": "DefinedTermSet",
+        "@id": f"{BASE}/#scent-table",
+        "name": "LÖYLY SCENT TABLE — 사우나 · 숲 향기 원소표",
+        "alternateName": ["뢰일리 클럽 향기 원소표", "LÖYLY SCENT TABLE v1.0"],
+        "description": SCENT["description"],
+        "url": f"{BASE}/#scent-table",
+        "inLanguage": "ko-KR",
+        "version": SCENT["version"],
+        "datePublished": SCENT["datePublished"],
+        "creator": {"@type": "Organization", "name": SITE_NAME, "url": f"{BASE}/"},
+        "publisher": {"@type": "Organization", "name": SITE_NAME, "url": f"{BASE}/", "logo": {"@type": "ImageObject", "url": absurl("assets/brand/favicon.png")}},
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "isBasedOn": "https://oola-lab.com/pages/chemistry-of-oo",
+        "hasDefinedTerm": [
+            {
+                "@type": "DefinedTerm",
+                "@id": f"{BASE}/#element-{e['id']}",
+                "termCode": e["symbol"],
+                "name": f'{e["name_ko"]} ({e["name_en"]})',
+                "alternateName": e["compound"],
+                "description": (
+                    f'휘발 단계: {SCENT_STAGES[e["stage"]]["name"]} ({SCENT_STAGES[e["stage"]]["name_ko"]}). '
+                    f'원천: {e["source_ko"]}. 대표 휘발성 성분: {", ".join(e["compounds"])}. '
+                    f'향의 결: {e["character_ko"]} 사우나·온천 맥락: {e["context_ko"]}'
+                ),
+                "inDefinedTermSet": f"{BASE}/#scent-table",
+                "url": f"{BASE}/#element-{e['id']}",
+            }
+            for e in SCENT_ELEMENTS
+        ],
+    }
+
+
+def scent_tiles() -> str:
+    pos = SCENT.get("layout", {}).get("positions", {})
+    out = []
+    for i, e in enumerate(SCENT_ELEMENTS):
+        col, row = pos.get(e["id"], [None, None])
+        style = f' style="grid-column:{col};grid-row:{row}"' if col else ""
+        on = i == 0
+        out.append(
+            f'<button type="button" class="el el--{e["stage"]}{" is-on" if on else ""}" '
+            f'role="option" aria-selected="{"true" if on else "false"}" aria-controls="sd-{e["id"]}" '
+            f'data-el="{e["id"]}"{style}>'
+            f'<span class="el-mark" aria-hidden="true">{e["mark"]}</span>'
+            f'<span class="el-sym">{esc(e["symbol"])}</span>'
+            f'<span class="el-name">{esc(e["name_ko"])}</span>'
+            f'<span class="el-en">{esc(e["name_en"])}</span>'
+            f"</button>"
+        )
+    return "".join(out)
+
+
+def scent_panels() -> str:
+    out = []
+    total = len(SCENT_ELEMENTS)
+    for i, e in enumerate(SCENT_ELEMENTS):
+        st = SCENT_STAGES[e["stage"]]
+        chips = "".join(f'<span class="chem">{esc(c)}</span>' for c in e["compounds"])
+        hidden = "" if i == 0 else " hidden"
+        sub = esc(e["name_en"]) if e["name_en"].strip().lower() == e["compound"].strip().lower() else f'{esc(e["name_en"])} <span>·</span> {esc(e["compound"])}'
+        out.append(
+            f'<article class="sd-panel" id="sd-{e["id"]}" data-panel="{e["id"]}" role="tabpanel"{hidden}>'
+            f'<div class="sd-top"><span class="sd-mark" aria-hidden="true">{e["mark"]}</span>'
+            f'<span class="sd-stage">{esc(st["name"])} · {esc(st["name_ko"])}</span>'
+            f'<span class="sd-idx">{i + 1:02d} / {total:02d}</span></div>'
+            f'<div class="sd-hero"><span class="sd-sym">{esc(e["symbol"])}</span>'
+            f'<div><h3 class="sd-name">{esc(e["name_ko"])}</h3>'
+            f'<p class="sd-en">{sub}</p></div></div>'
+            f'<dl class="sd-dl">'
+            f'<div><dt>원천 · SOURCE</dt><dd>{esc(e["source_ko"])}</dd></div>'
+            f'<div><dt>대표 휘발성 성분 · VOLATILES</dt><dd class="chems">{chips}</dd></div>'
+            f'<div><dt>향의 결 · CHARACTER</dt><dd>{esc(e["character_ko"])}</dd></div>'
+            f'<div><dt>사우나 · 온천 맥락 · CONTEXT</dt><dd>{esc(e["context_ko"])}</dd></div>'
+            f'</dl>'
+            f'<p class="sd-note">{esc(st["description"])}</p>'
+            f"</article>"
+        )
+    return "".join(out)
+
+
+def scent_dictionary() -> str:
+    out = []
+    for i, e in enumerate(SCENT_ELEMENTS):
+        st = SCENT_STAGES[e["stage"]]
+        chems = ", ".join(e["compounds"])
+        out.append(
+            f'<article class="dict-item" id="element-{e["id"]}">'
+            f'<div class="dict-top"><span class="dict-sym">{esc(e["symbol"])}</span>'
+            f'<span class="dict-mark" aria-hidden="true">{e["mark"]}</span>'
+            f'<span class="dict-stage">{esc(st["name_ko"])} · {esc(st["name"])}</span></div>'
+            f'<h4 class="dict-name">{esc(e["name_ko"])} <small>{esc(e["name_en"])}</small></h4>'
+            f'<dl class="dict-dl">'
+            f'<div><dt>원천</dt><dd>{esc(e["source_ko"])}</dd></div>'
+            f'<div><dt>대표 휘발성 성분</dt><dd>{esc(chems)}</dd></div>'
+            f'<div><dt>향의 결</dt><dd>{esc(e["character_ko"])}</dd></div>'
+            f'<div><dt>사우나 · 온천 맥락</dt><dd>{esc(e["context_ko"])}</dd></div>'
+            f"</dl></article>"
+        )
+    return "".join(out)
+
+
 def build_home():
     latest = LATEST
-    title = "뢰일리 클럽 | 프라이빗 사우나·핀란드식 사우나 저널, 전국 사우나 지도"
+    title = "뢰일리 클럽 | 사우나 × 향기 연구 웹 저널 — LÖYLY SCENT TABLE"
     desc = (
-        "핀란드식 사우나와 프라이빗 사우나, 온천을 기록하는 사우나 저널 「뢰일리 클럽」. "
-        "헬싱키 뢰일리·솜파사우나 등 해외 사우나·온천 저널과 국내 프라이빗 사우나 20곳을 포함한 "
+        "사우나의 열과 숲의 향을 하나의 향기 언어로 기록하는 웹 저널 「뢰일리 클럽」. "
+        f"사우나·온천·숲의 대표 향기 요소 {len(SCENT_ELEMENTS)}종을 정리한 LÖYLY SCENT TABLE과 "
+        "헬싱키 뢰일리·솜파사우나 등 해외 사우나·온천 저널, 국내 프라이빗 사우나 20곳을 포함한 "
         f"6개국 {ALL_TOTAL}곳의 사우나 지도를 실었습니다."
     )
     canonical = f"{BASE}/"
-    keywords = "프라이빗 사우나, 핀란드식 사우나, 사우나, 온천, 로일리, 뢰일리 클럽, 사우나 지도, 사우나 저널, 헬싱키, 솜파사우나, 자연휴양림, 치유의 숲"
+    keywords = (
+        "뢰일리 클럽, 로일리, LÖYLY CLUB, 사우나, 핀란드식 사우나, 프라이빗 사우나, 온천, 사우나 저널, 사우나 지도, "
+        "향기 원소표, LÖYLY SCENT TABLE, 사우나 향, 숲 향기, 피톤치드, α-Pinene, Geosmin, Guaiacol, 향기 화학, 헬싱키, 솜파사우나"
+    )
     website = {
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": SITE_NAME,
-        "alternateName": ["뢰일리 클럽", "로일리 클럽", "LÖYLY CLUB", "뢰일리 클럽 사우나 저널"],
+        "alternateName": ["뢰일리 클럽", "로일리 클럽", "LÖYLY CLUB", "뢰일리 클럽 사우나 저널", "LÖYLY SCENT TABLE"],
         "url": f"{BASE}/",
         "description": desc,
         "inLanguage": "ko-KR",
         "publisher": {"@type": "Organization", "name": SITE_NAME, "url": f"{BASE}/", "logo": {"@type": "ImageObject", "url": absurl("assets/brand/favicon.png")}},
+        "hasPart": [{"@type": "WebPage", "@id": f"{BASE}/#scent-table", "url": f"{BASE}/#scent-table", "name": "LÖYLY SCENT TABLE — 사우나 · 숲 향기 원소표"}],
     }
     h = head(
         title=title,
@@ -381,12 +513,16 @@ def build_home():
         canonical=canonical,
         prefix="",
         og_image="assets/images/og/og-default.jpg",
-        jsonld=[website, jsonld_org()],
+        jsonld=[website, jsonld_org(), jsonld_scent()],
         keywords=keywords,
-        extra_head=f'<!-- naver-site-verification: {SITE["naver_verification"]} -->\n<!-- 네이버 서치어드바이저 소유확인: 위 주석 대신 발급받은 <meta name="naver-site-verification" content="..."> 태그를 붙여넣으세요 -->',
+        extra_head=(
+            f'<!-- naver-site-verification: {SITE["naver_verification"]} -->\n'
+            '<!-- 네이버 서치어드바이저 소유확인: 위 주석 대신 발급받은 <meta name="naver-site-verification" content="..."> 태그를 붙여넣으세요 -->\n'
+            f'<link rel="alternate" type="application/json" title="LÖYLY SCENT TABLE data" href="{absurl("data/scent_elements.json")}">'
+        ),
     )
 
-    # archive cards newest first
+    # archive cards (newest first) — 1~N호 전수
     cards = []
     for j in sorted(JOURNALS, key=lambda x: -x["no"]):
         cards.append(
@@ -408,66 +544,110 @@ def build_home():
             f'<span class="cv">{CC_COUNT[cc]}<small>곳</small></span></div>'
         )
 
-    latest3 = sorted(JOURNALS, key=lambda x: -x["no"])[:3]
-    latest_list = "".join(
-        f'<li><a href="journal/{x["id"]}/"><span class="no">{x["no"]:02d}</span>'
-        f'<span class="th"><img src="assets/{x["hero"]}" alt="" loading="lazy" decoding="async" width="54" height="54"></span>'
-        f'<span><span class="t">{esc(x["title"])}</span><span class="m">{esc(x["country"])} · {esc(x["place"])} · {esc(x["date"])}</span></span></a></li>'
-        for x in latest3
-    )
     body = f"""
-<section class="home-hero">
-  <div class="wrap home-hero-grid">
-    <div>
-    <p class="eyebrow"><span>사우나 저널 · 사우나 지도</span><span class="dot"></span><span class="ko">LÖYLY CLUB</span></p>
-    <h1 class="home-h1">프라이빗 사우나와 핀란드식 사우나,<br><em>온천의 기록</em></h1>
-    <p class="home-lede">뢰일리 클럽은 세계의 사우나와 온천을 찾아가 그 공간의 빛과 공기, 물의 온도를 기록하는 <strong>사우나 저널</strong>입니다.
-      핀란드어 ‘뢰일리(löyly)’는 사우나 돌에 물을 부을 때 피어오르는 증기를 뜻하며, ‘로일리’로 읽기도 합니다.
-      머나먼 도시의 프라이빗 사우나와 핀란드식 사우나, 산 아래 온천까지 — <strong>사우나 지도</strong>와 저널에서 천천히 둘러보세요.</p>
-    <div class="home-cta">
-      <a class="btn" href="#journal">사우나 저널 읽기 <span class="arr">↓</span></a>
-      <a class="btn btn--ghost" href="map/">사우나 지도 열기 <span class="arr">→</span></a>
+<section class="hero" id="top">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <span class="reg reg--tl" aria-hidden="true"></span>
+  <span class="reg reg--tr" aria-hidden="true"></span>
+  <span class="reg reg--bl" aria-hidden="true"></span>
+  <span class="reg reg--br" aria-hidden="true"></span>
+  <div class="hero-watermark" aria-hidden="true">LÖYLY</div>
+  <div class="wrap hero-in">
+    <p class="kicker kicker--light"><span class="rule"></span>LÖYLY CLUB · SAUNA &amp; SCENT RESEARCH · V1.0</p>
+    <h1 class="hero-title">
+      <span class="heavy">SAUNA &amp; SCENT</span>
+      <span class="thin">RESEARCH JOURNAL</span>
+    </h1>
+    <p class="hero-ko">사우나의 열과 숲의 향을, 하나의 향기 언어로 기록합니다.</p>
+    <p class="hero-lede">뢰일리 클럽은 세계의 사우나와 온천, 그리고 그 공간을 채운 향을 연구·기록하는 <strong>사우나 × 향기 연구 웹 저널</strong>입니다.
+      핀란드어 ‘뢰일리(löyly)’는 사우나 돌에 물을 부을 때 피어오르는 증기 — 사우나가 내는 목소리입니다.
+      직접 찾아 기록한 저널과 6개국 {ALL_TOTAL}곳의 사우나 지도, 그리고 사우나·숲의 향을 분류한 <strong>향기 원소표</strong>를 함께 실었습니다.</p>
+    <div class="hero-cta">
+      <a class="btn btn--white" href="#scent-table">향기 원소표 보기 <span class="arr" aria-hidden="true">↓</span></a>
+      <a class="btn btn--outline-light" href="#journal">저널 읽기 <span class="arr" aria-hidden="true">↓</span></a>
     </div>
+    <div class="hero-meta">
+      <div class="hm"><b>화 · 금</b><span>사우나 저널 연재</span></div>
+      <div class="hm"><b>{ALL_TOTAL}<small>곳</small></b><span>사우나 지도 · 6개국</span></div>
+      <div class="hm"><b>{len(SCENT_ELEMENTS)}<small>종</small></b><span>LÖYLY SCENT TABLE</span></div>
+      <div class="hm"><b>LÖYLY</b><span>핀란드어 · 사우나의 증기</span></div>
     </div>
-    <aside class="hero-latest" aria-label="최근 저널">
-      <p class="eyebrow">Latest Journals · 최근 저널</p>
-      <ul>{latest_list}</ul>
-      <a class="more" href="#journal">저널 전체 보기 →</a>
-    </aside>
   </div>
 </section>
 
-<section class="feature" aria-labelledby="featured-title">
-  <div class="wrap feature-grid">
-    <a class="feature-media" href="journal/{latest["id"]}/" aria-label="{attr(latest["title"])} 저널 읽기">
-      <img src="assets/{latest["hero"]}" alt="{attr(alt_from_cap(latest["heroCap"], latest["title"]))}" fetchpriority="high" decoding="async" width="1600" height="1067">
-      <span class="feature-no">JOURNAL {latest["no"]:02d} · 이번 호</span>
-    </a>
-    <div class="feature-copy">
-      <p class="eyebrow">Featured Journal · {esc(latest["country"])} · {esc(latest["place"])}</p>
-      <h2 class="feature-title" id="featured-title"><a href="journal/{latest["id"]}/">{esc(latest["title"])}</a></h2>
-      <p class="feature-dek">{esc(latest["dek"])}</p>
-      <div class="feature-meta">
-        <b>{esc(AUTHOR)}</b><span class="sep"></span><span>{esc(latest["date"])}</span><span class="sep"></span><span>읽는 데 {reading_time(latest)}분</span>
+<section class="manifesto" aria-labelledby="manifesto-title">
+  <div class="grid-bg grid-bg--faint" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="kicker kicker--light"><span class="rule"></span>WHY THIS EXISTS · 왜 이것을 만드는가</p>
+    <h2 class="mega" id="manifesto-title">
+      <span class="heavy">HEAT HAS A SCENT.</span>
+      <span class="thin">WE WRITE IT DOWN.</span>
+    </h2>
+    <p class="manifesto-ko">열은 향을 데우고, 숲은 향을 남깁니다.<br>사우나와 온천, 자연휴양림의 공기를 하나의 분류 체계로 기록합니다.</p>
+    <div class="manifesto-cols">
+      <article class="mcol">
+        <span class="no">01 —</span>
+        <h3>공간과 열의 물리학</h3>
+        <p>사우나의 온도와 습도, 벤치의 높이, 물을 붓는 순간의 증기. 뢰일리 클럽은 시설을 나열하기 전에 열이 머무는 공간의 구조를 먼저 읽습니다.
+          돌과 나무와 물이 어떻게 열을 데우고 식히는지, 그 물리적 조건을 기록의 출발점으로 삼습니다.</p>
+      </article>
+      <article class="mcol">
+        <span class="no">02 —</span>
+        <h3>사우나 · 숲 향기 화학</h3>
+        <p>솔잎의 α-pinene, 편백의 목향, 젖은 흙의 geosmin, 연기 사우나의 guaiacol. 숲과 온천, 사우나가 내는 냄새를
+          대표 휘발성 성분과 휘발 단계로 정리한 <strong>LÖYLY SCENT TABLE</strong>을 운영합니다. 과장 없이, 후각과 화학이 말하는 것만 적습니다.</p>
+      </article>
+      <article class="mcol">
+        <span class="no">03 —</span>
+        <h3>오픈 저널 · 큐레이션 미디어</h3>
+        <p>매주 화·금 아침, 세계의 사우나와 온천을 직접 찾아 쓴 에세이를 연재합니다. 향기 원소표 데이터는 CC BY 4.0으로 열어 두어
+          연구자와 기획자, AI 에이전트가 그대로 읽고 인용할 수 있습니다. 예약을 중개하지 않는 큐레이션 미디어입니다.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="scent-sec" id="scent-table" aria-labelledby="scent-title">
+  <div class="grid-bg grid-bg--faint" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="scent-head">
+      <div>
+        <p class="kicker kicker--light"><span class="rule"></span>THE LÖYLY SCENT TABLE · OLFACTIVE TAXONOMY · V1.0</p>
+        <h2 class="mega mega--scent" id="scent-title">
+          <span class="heavy">SELECT ANY ELEMENT</span>
+          <span class="thin">TO EXPLORE IT</span>
+        </h2>
       </div>
-      <a class="btn" href="journal/{latest["id"]}/">이번 호 읽기 <span class="arr">→</span></a>
+      <div class="scent-intro">
+        <p>사우나 · 온천 · 숲에서 맡는 향기 요소 {len(SCENT_ELEMENTS)}종을 휘발 단계로 정리했습니다.
+          타일을 누르면 <strong>식물·환경 원천</strong>, <strong>대표 휘발성 성분</strong>, <strong>향의 결</strong>, 어울리는 <strong>사우나·온천 맥락</strong>이 열립니다.</p>
+        <ul class="legend" aria-label="휘발 단계 범례">
+          {''.join(f'<li><i aria-hidden="true">{s["mark"]}</i>{esc(s["name"])} <span>{esc(s["name_ko"])}</span></li>' for s in SCENT["stages"])}
+        </ul>
+      </div>
     </div>
-  </div>
-</section>
 
-<section class="statement" aria-labelledby="statement-title">
-  <div class="wrap statement-grid">
-    <div>
-      <p class="eyebrow">About the Journal · 사우나 저널</p>
-      <h2 id="statement-title">증기를 따라, 사우나와 온천을 기록합니다</h2>
-      <p class="st-body">‘뢰일리’는 사우나의 목소리입니다. 뢰일리 클럽은 헬싱키의 뢰일리와 솜파사우나에서 시작해, 나가노의 호숫가, 규슈의 온천, 스웨덴 설원의 사우나, 알프스의 돌 목욕탕, 부다페스트의 온천, 아이슬란드의 우유빛 물까지 —
-        사우나와 온천을 직접 찾아 기록하는 <strong>사우나 저널</strong>입니다. 시설의 나열보다 그곳을 감싼 자연환경과 사람의 감각, 회복의 시간을 씁니다.
-        국내 프라이빗 사우나·핀란드식 사우나 20곳과 자연휴양림·치유의 숲, 온천을 담은 <strong>사우나 지도</strong>도 함께 실었습니다.</p>
+    <div class="scent-layout">
+      <div class="scent-grid" role="listbox" aria-label="사우나 · 숲 향기 원소표 — 타일을 눌러 원소를 살펴보세요">
+        {scent_tiles()}
+      </div>
+      <aside class="scent-detail" id="scentDetail" aria-label="향기 원소 상세">
+        {scent_panels()}
+      </aside>
     </div>
-    <div class="stats" aria-label="뢰일리 클럽 숫자">
-      <div class="stat"><b>화·금</b><span>사우나 저널<br>(매주 연재)</span></div>
-      <div class="stat"><b>{ALL_TOTAL}<small>곳</small></b><span>사우나 지도<br>국내 {KR_TOTAL} · 해외 {OV_TOTAL}</span></div>
-      <div class="stat"><b>06<small>개국</small></b><span>한국·일본·중국·대만<br>아이슬란드·뉴질랜드</span></div>
+
+    <div class="scent-foot">
+      <p><strong>읽는 법</strong> — 휘발 단계(Top · Heart · Base · Earth/Smoke)는 대표 성분의 일반적인 증발 거동과 후각적 인상을 바탕으로 한 이 표의 분류이며, 엄밀한 물리·화학 상수가 아닙니다.
+        이 표는 향의 화학과 후각 설명을 위한 것이고, 치료·예방 등 의학적 효능을 뜻하지 않습니다.
+        기계 판독용 데이터: <a href="data/scent_elements.json" download>data/scent_elements.json</a> · 라이선스 CC BY 4.0.</p>
+    </div>
+
+    <div class="scent-dictionary" aria-labelledby="dict-title">
+      <div class="dict-head">
+        <h3 id="dict-title">SCENT ELEMENTS <span>전체 원소 사전</span></h3>
+        <p>스크립트 없이도 읽히도록 {len(SCENT_ELEMENTS)}종 원소의 원천 · 성분 · 향의 결 · 맥락을 모두 적었습니다.</p>
+      </div>
+      <div class="dict-grid">{scent_dictionary()}</div>
     </div>
   </div>
 </section>
@@ -476,13 +656,36 @@ def build_home():
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="eyebrow">Journal Archive · 사우나 저널</p>
-        <h2 id="journal-title">LÖYLY JOURNAL</h2>
+        <p class="kicker kicker--ink"><span class="rule"></span>LÖYLY JOURNAL · 사우나 저널</p>
+        <h2 class="mega mega--ink" id="journal-title">
+          <span class="heavy">LÖYLY JOURNAL</span>
+          <span class="thin">ESSAYS ON SAUNA &amp; SCENT</span>
+        </h2>
+      </div>
+      <div class="sec-side">
         <p class="sec-sub">헬싱키의 항구와 솜파사우나에서 시작해, 나가노의 호숫가, 규슈의 온천, 스웨덴 설원의 사우나, 알프스의 돌 목욕탕, 부다페스트의 온천, 아이슬란드의 우유빛 물까지.
           매주 화요일과 금요일 아침, 새로운 저널이 올라옵니다.</p>
+        <div class="sec-links">
+          <span class="issue-badge">화 · 금 연재</span>
+          <a class="textlink" href="rss.xml">RSS로 구독하기 <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
-      <a class="textlink" href="rss.xml">RSS로 구독하기 <span aria-hidden="true">↗</span></a>
     </div>
+
+    <a class="feature" href="journal/{latest["id"]}/" aria-label="{attr(latest["title"])} 저널 읽기">
+      <div class="feature-media">
+        <img src="assets/{latest["hero"]}" alt="{attr(alt_from_cap(latest["heroCap"], latest["title"]))}" fetchpriority="high" decoding="async" width="1600" height="1067">
+        <span class="feature-tag">JOURNAL {latest["no"]:02d} · 이번 호</span>
+      </div>
+      <div class="feature-copy">
+        <p class="kicker kicker--ink"><span class="rule"></span>FEATURED JOURNAL · {esc(latest["country"])} · {esc(latest["place"])}</p>
+        <h3 class="feature-title">{esc(latest["title"])}</h3>
+        <p class="feature-dek">{esc(latest["dek"])}</p>
+        <div class="feature-meta"><b>{esc(AUTHOR)}</b><span class="sep"></span><span>{esc(latest["date"])}</span><span class="sep"></span><span>읽는 데 {reading_time(latest)}분</span></div>
+        <span class="btn btn--ink">이번 호 읽기 <span class="arr" aria-hidden="true">→</span></span>
+      </div>
+    </a>
+
     <div class="jgrid">
       {''.join(cards)}
     </div>
@@ -490,20 +693,22 @@ def build_home():
 </section>
 
 <section class="map-teaser" aria-labelledby="map-title">
+  <div class="grid-bg grid-bg--faint" aria-hidden="true"></div>
   <div class="wrap teaser-grid">
     <div>
-      <p class="eyebrow">Sauna Map · 사우나 지도</p>
-      <h2 id="map-title">전국 {KR_TOTAL}곳, 해외 5개국 {OV_TOTAL}곳</h2>
+      <p class="kicker kicker--light"><span class="rule"></span>SAUNA MAP · 사우나 지도</p>
+      <h2 class="mega mega--map" id="map-title">
+        <span class="heavy">{ALL_TOTAL} PLACES</span>
+        <span class="thin">SIX COUNTRIES, ONE MAP</span>
+      </h2>
       <p class="t-lede">국내는 프라이빗 사우나·핀란드식 사우나 {len(KR_SAUNAS)}곳, 자연휴양림·치유의 숲 {len(KR_FORESTS)}곳, 온천 {len(KR_ONSEN_ALL)}곳, 스파 호텔 {len(KR_HOTELS)}곳을 담았습니다.
         해외는 일본 {CC_COUNT["jp"]}곳, 아이슬란드 {CC_COUNT["isl"]}곳, 뉴질랜드 {CC_COUNT["nz"]}곳, 중국 {CC_COUNT["cn"]}곳, 대만 {CC_COUNT["tw"]}곳입니다.
         핀을 누르면 시설 설명과 함께 카카오맵(국내) 또는 구글맵(해외) 길찾기가 열립니다.</p>
-      <a class="btn btn--light" href="map/">사우나 지도 둘러보기 <span class="arr">→</span></a>
-    </div>
-    <div>
-      <div class="t-countries">
-        {''.join(countries)}
-      </div>
+      <a class="btn btn--white" href="map/">사우나 지도 둘러보기 <span class="arr" aria-hidden="true">→</span></a>
       <p class="t-foot">핀 위치는 시설 소재지의 대략값입니다. 시설 정보는 공개 자료를 바탕으로 정리했으며, 방문 전에 운영시간·요금을 확인하시길 권합니다.</p>
+    </div>
+    <div class="t-countries">
+      {''.join(countries)}
     </div>
   </div>
 </section>
@@ -511,9 +716,9 @@ def build_home():
 <section class="home-close" aria-labelledby="close-title">
   <div class="wrap home-close-grid">
     <div>
-      <p class="eyebrow">Editorial · 편집 원칙</p>
-      <h2 id="close-title">정통 사우나 문화를, 우리 일상의 리듬으로</h2>
-      <p>뢰일리 클럽은 예약을 중개하지 않습니다. 직접 찾아보고 기록한 공간을 소개하는 큐레이션 미디어입니다.
+      <p class="kicker kicker--ink"><span class="rule"></span>EDITORIAL · 편집 원칙</p>
+      <h2 class="close-title" id="close-title">정통 사우나 문화를,<br>우리 일상의 리듬으로</h2>
+      <p>뢰일리 클럽은 예약을 중개하지 않습니다. 직접 찾아보고 기록한 공간과 향을 소개하는 큐레이션 미디어입니다.
         글과 사진의 출처는 각 글과 캡션에 표기하며, 제휴 콘텐츠는 스폰서 저널임을 밝힙니다.</p>
     </div>
     <a class="textlink" href="about/">뢰일리 클럽 소개와 제휴·광고 문의 <span aria-hidden="true">→</span></a>
@@ -521,7 +726,35 @@ def build_home():
 </section>
 """
 
-    out = page_shell(prefix="", active="journal", head_html=h, body=body)
+    script = """<script>
+(function(){
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.scent-grid .el'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('#scentDetail .sd-panel'));
+  if (!btns.length) return;
+  function select(id, scroll) {
+    btns.forEach(function(b){
+      var on = b.getAttribute('data-el') === id;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    panels.forEach(function(p){ p.hidden = p.getAttribute('data-panel') !== id; });
+    if (scroll && window.matchMedia('(max-width: 1040px)').matches) {
+      var d = document.getElementById('scentDetail');
+      if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+  btns.forEach(function(b, i){
+    b.addEventListener('click', function(){ select(b.getAttribute('data-el'), true); });
+    b.addEventListener('keydown', function(ev){
+      var k = ev.key, n = null;
+      if (k === 'ArrowRight' || k === 'ArrowDown') n = btns[(i + 1) % btns.length];
+      else if (k === 'ArrowLeft' || k === 'ArrowUp') n = btns[(i - 1 + btns.length) % btns.length];
+      if (n) { ev.preventDefault(); n.focus(); select(n.getAttribute('data-el'), false); }
+    });
+  });
+})();
+</script>"""
+    out = page_shell(prefix="", active="", head_html=h, body=body, extra_scripts=script, body_attrs='data-page="home"')
     (WEB / "index.html").write_text(out, encoding="utf-8")
 
 
@@ -618,6 +851,9 @@ def build_journal(j):
 <div class="read-bar" id="readBar" aria-hidden="true"></div>
 <article class="art" itemscope itemtype="https://schema.org/Article">
   <header class="art-head">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <span class="reg reg--tl" aria-hidden="true"></span>
+    <span class="reg reg--tr" aria-hidden="true"></span>
     <div class="wrap">
       <div class="art-head-in">
         <nav class="crumbs" aria-label="현재 위치">
@@ -625,7 +861,7 @@ def build_journal(j):
           <a href="{prefix}#journal">사우나 저널</a><span class="sep">/</span>
           <span class="now">Journal {j["no"]:02d}</span>
         </nav>
-        <p class="eyebrow art-eyebrow"><span>Journal {j["no"]:02d}</span><span class="sep">·</span><span class="ko">{esc(j["country"])} · {esc(j["place"])}</span></p>
+        <p class="kicker kicker--light art-eyebrow"><span class="rule"></span>JOURNAL {j["no"]:02d} · {esc(j["country"])} · {esc(j["place"])}</p>
         <h1 class="art-title" itemprop="headline">{esc(j["title"])}</h1>
         <p class="art-dek" itemprop="description">{esc(j["dek"])}</p>
         <div class="art-meta">
@@ -869,14 +1105,18 @@ def build_map():
         dir_html.append("</ul></div></div>")
 
     body = f"""
-<section class="page-head">
+<section class="page-head page-head--map">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <span class="reg reg--tl" aria-hidden="true"></span>
+  <span class="reg reg--tr" aria-hidden="true"></span>
   <div class="wrap">
-    <p class="eyebrow">Sauna Map · 사우나 지도</p>
-    <h1>전국 사우나 지도,<br>그리고 해외 다섯 나라의 온천</h1>
+    <p class="kicker kicker--light"><span class="rule"></span>SAUNA MAP · 사우나 지도 · 6 COUNTRIES</p>
+    <h1 class="page-mega"><span class="heavy">SAUNA MAP</span><span class="thin">{ALL_TOTAL} PLACES · ONE MAP</span></h1>
+    <p class="page-ko">전국 사우나 지도, 그리고 해외 다섯 나라의 온천</p>
     <p class="lede">프라이빗 사우나와 핀란드식 사우나, 자연휴양림·치유의 숲, 전통 온천까지 —
       뢰일리 클럽의 <strong>사우나 지도</strong>는 한국 {KR_TOTAL}곳과 해외 5개국 {OV_TOTAL}곳, 모두 {ALL_TOTAL}곳을 담았습니다.
       지도 위 핀을 누르면 시설의 특징과 운영 정보가 열리고, 국내는 카카오맵, 해외는 구글맵 길찾기로 이어집니다.
-      지도를 움직이지 않고 읽고 싶다면 아래 <a href="#directory" style="border-bottom:1px solid var(--line2)">전체 목록</a>에서 지역명과 특징을 그대로 확인할 수 있습니다.</p>
+      지도를 움직이지 않고 읽고 싶다면 아래 <a href="#directory">전체 목록</a>에서 지역명과 특징을 그대로 확인할 수 있습니다.</p>
   </div>
 </section>
 
@@ -1013,11 +1253,16 @@ def build_about():
              keywords="뢰일리 클럽 소개, 사우나 저널, 프라이빗 사우나, 핀란드식 사우나, 온천, 제휴, 스폰서 저널, 광고 문의, FEI, 썬베어, 로일리")
 
     body = f"""
-<section class="about-head">
+<section class="page-head page-head--about">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <span class="reg reg--tl" aria-hidden="true"></span>
+  <span class="reg reg--tr" aria-hidden="true"></span>
   <div class="wrap">
-    <p class="eyebrow">About · 소개</p>
-    <h1>정통 사우나 문화를,<br>우리의 일상으로</h1>
-    <p class="lede">뢰일리 클럽은 프라이빗 사우나와 핀란드식 사우나, 온천을 찾아 기록하는 <strong>사우나 저널</strong>이자 <strong>사우나 지도</strong>입니다.
+    <p class="kicker kicker--light"><span class="rule"></span>ABOUT · 소개 · SAUNA &amp; SCENT RESEARCH</p>
+    <h1 class="page-mega"><span class="heavy">ABOUT LÖYLY</span><span class="thin">SAUNA × SCENT JOURNAL</span></h1>
+    <p class="page-ko">정통 사우나 문화를, 우리의 일상으로</p>
+    <p class="lede">뢰일리 클럽은 프라이빗 사우나와 핀란드식 사우나, 온천을 찾아 기록하는 <strong>사우나 저널</strong>이자 <strong>사우나 지도</strong>,
+      그리고 사우나·숲의 향을 분류하는 <strong>향기 연구</strong>의 자리입니다.
       예약을 중개하기보다, 사우나를 둘러싼 자연과 공기, 사람의 회복을 오래 읽히는 글로 남기는 일을 합니다.</p>
   </div>
 </section>
@@ -1034,6 +1279,8 @@ def build_about():
           앞으로도 한 편씩 이어 갑니다.</p>
         <p><strong>사우나 지도</strong>에는 국내 프라이빗 사우나·핀란드식 사우나 20곳, 자연휴양림·치유의 숲 15곳, 온천 14곳, 스파 호텔 4곳과 해외 5개국 61곳, 모두 {ALL_TOTAL}곳을 담았습니다.
           핀란드식 사우나 문화를 우리나라에 함께 전하고, 좋은 사우나와 온천을 찾는 사람에게 정확한 길잡이가 되고자 합니다.</p>
+        <p><strong>향기 연구</strong>는 <a href="../#scent-table" style="border-bottom:1px solid var(--line2)">LÖYLY SCENT TABLE</a>로 이어집니다.
+          사우나·온천·숲에서 맡는 향기 요소를 원천과 휘발성 성분, 휘발 단계로 정리한 열린 분류표이며, 데이터는 CC BY 4.0으로 공개합니다.</p>
       </div>
     </section>
 
@@ -1272,11 +1519,12 @@ def build_404():
 <link rel="stylesheet" href="/loyly-club/assets/css/site.css?v={CSS_V}">
 </head>
 <body>
-<main class="nf wrap">
-  <p class="eyebrow">404 · Not Found</p>
-  <h1>길을 잃었습니다</h1>
+<main class="nf">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <p class="kicker kicker--light"><span class="rule"></span>404 · NOT FOUND · LÖYLY CLUB</p>
+  <h1 class="nf-title"><span class="heavy">LOST IN STEAM</span><span class="thin">PAGE NOT FOUND</span></h1>
   <p>찾으시는 페이지가 없거나, 주소가 바뀌었습니다.</p>
-  <a class="btn" href="/loyly-club/">뢰일리 클럽 홈으로</a>
+  <a class="btn btn--white" href="/loyly-club/">뢰일리 클럽 홈으로 <span class="arr" aria-hidden="true">→</span></a>
 </main>
 </body>
 </html>

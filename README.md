@@ -1,7 +1,8 @@
-# 뢰일리 클럽 (LÖYLY CLUB) — 웹 저널 & 사우나 지도
+# 뢰일리 클럽 (LÖYLY CLUB) — 사우나 × 향기 연구 웹 저널
 
 `https://sunbear5020.github.io/loyly-club/` — GitHub Pages로 배포하는 정적 사이트입니다.
-예약·챗봇 없이 **사우나 저널 + 전국·해외 사우나 지도 114곳 + 소개**만 담은 매거진형 웹 저널입니다.
+예약·챗봇 없이 **사우나 저널 + 전국·해외 사우나 지도 114곳 + LÖYLY SCENT TABLE(향기 원소표 20종) + 소개**를 담은 매거진형 웹 저널입니다.
+2026-12 리디자인은 Oo La Lab(`oola-lab.com/pages/chemistry-of-oo`) 스타일을 따릅니다 — 화이트 바 · 다크 `#0F0F0E` 히어로/매니페스토 · 직교 그리드와 레지스트레이션 크로스 · Anton(초고굵기) + Barlow Condensed Italic(얇은 이탤릭) · 인터랙티브 향기 원소표.
 
 ## 구조
 
@@ -10,22 +11,24 @@ projects/loyly-club-web/
 ├─ build.py                 # 정적 HTML·sitemap·rss·robots·OG·서브셋 서체 생성기
 ├─ tools/
 │  ├─ sync_from_miniapp.py  # 미니앱(index.html) → data/*.json + assets/images 동기화
-│  └─ optimize_images.py    # 120KB 초과 JPEG 용량 다듬기(선택)
+│  ├─ optimize_images.py    # 120KB 초과 JPEG 용량 다듬기(선택)
+│  ├─ verify_oola.py        # Playwright 검증(데스크톱 1440×900 · 모바일 390×844 · 향기 원소 클릭)
 ├─ data/
 │  ├─ site.json             # 사이트 주소·작성자·제휴 이메일(한 곳에서 수정)
 │  ├─ journals.json         # 저널 1~8호(본문 블록·사진 경로·발행일)
 │  ├─ places.json           # 국내 사우나·휴양림·온천·호텔 41곳
 │  ├─ springs.json          # 국내 온천지구 12곳
 │  ├─ overseas.json         # 해외 5개국 61곳
-│  └─ map.json              # 한국 SVG 경계·투영 상수 + 해외 지도 5개국
+│  ├─ map.json              # 한국 SVG 경계·투영 상수 + 해외 지도 5개국
+│  └─ scent_elements.json   # LÖYLY SCENT TABLE v1.0 — 향기 원소 20종(기계 판독·GEO용)
 ├─ assets/
 │  ├─ css/site.css          # 전체 스타일 (반응형 1440 / 390)
 │  ├─ js/map.js             # 지도 인터랙션 (탭·핀·상세카드·목록)
 │  ├─ js/map-data.js        # build.py가 data/*.json에서 생성
-│  ├─ fonts/loyly-serif-sub.woff  # build.py가 만드는 Noto Serif CJK KR 서브셋
+│  ├─ fonts/                # loyly-serif-sub.woff(빌드 생성) · anton · barlow-condensed · ibm-plex-mono
 │  ├─ brand/favicon.png
 │  └─ images/{journal,places,overseas,og}/
-├─ index.html               # 홈 (매거진 메인)
+├─ index.html               # 홈 (히어로 · 매니페스토 · 향기 원소표 · 저널 아카이브)
 ├─ journal/<id>/index.html  # 저널 1~8호 개별 URL
 ├─ map/index.html           # 사우나 지도 (+ Yeti용 정적 전체 목록 114곳)
 ├─ about/index.html         # 소개 · 제휴·스폰서 저널·광고 문의 (#partnership)
@@ -62,6 +65,13 @@ projects/loyly-club-web/
 > 미니앱 데이터 전체(지도 114곳·해외 지도·사진)까지 다시 맞추려면 `--journals` 없이
 > `python3 projects/loyly-club-web/tools/sync_from_miniapp.py` 를 실행한다.
 > (이때 `assets/images/*`의 기존 파일은 덮어쓰지 않으며, 새 이미지·변경된 이미지만 채워진다.)
+
+## LÖYLY SCENT TABLE (사우나 · 숲 향기 원소표)
+
+- 원소 데이터는 `data/scent_elements.json` 하나만 고치고 `build.py`를 다시 실행하면 홈(`#scent-table`)의 타일·상세 패널·전체 원소 사전·`DefinedTermSet` JSON-LD·`data/scent_elements.json` 공개 파일에 함께 반영된다.
+- 각 원소: `id` · `symbol`(2글자) · `stage`(top/heart/base/earth) · `mark`(○/△/□/◇) · `name_ko` · `name_en` · `compound` · `source_ko` · `compounds[]` · `character_ko` · `context_ko`.
+- 격자 배치는 같은 파일의 `layout.positions`(열·행, 8열 기준)를 따른다. 1040px 이하에서는 자동 흐름으로 바뀐다.
+- 문구 원칙: 후각·화학 설명만 적고 치료·예방 등 의학적 효능을 단정하지 않는다(`note` 참고).
 
 ## 자주 고치는 곳
 

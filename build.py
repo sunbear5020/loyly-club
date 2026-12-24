@@ -5,7 +5,7 @@
 
     python3 projects/loyly-club-web/build.py
 
-data/*.json 을 읽어 정적 HTML(홈·저널 8편·사우나 지도·소개), sitemap.xml, rss.xml,
+data/*.json 을 읽어 정적 HTML(홈·저널·사우나 지도·소개), sitemap.xml, rss.xml,
 robots.txt, 404.html 과 assets/js/map-data.js, OG 이미지를 생성한다.
 """
 from __future__ import annotations
@@ -360,7 +360,7 @@ def build_home():
     title = "뢰일리 클럽 | 프라이빗 사우나·핀란드식 사우나 저널, 전국 사우나 지도"
     desc = (
         "핀란드식 사우나와 프라이빗 사우나, 온천을 기록하는 사우나 저널 「뢰일리 클럽」. "
-        "헬싱키 뢰일리·솜파사우나 등 해외 사우나·온천 저널 8편과 국내 프라이빗 사우나 20곳을 포함한 "
+        "헬싱키 뢰일리·솜파사우나 등 해외 사우나·온천 저널과 국내 프라이빗 사우나 20곳을 포함한 "
         f"6개국 {ALL_TOTAL}곳의 사우나 지도를 실었습니다."
     )
     canonical = f"{BASE}/"
@@ -465,7 +465,7 @@ def build_home():
         국내 프라이빗 사우나·핀란드식 사우나 20곳과 자연휴양림·치유의 숲, 온천을 담은 <strong>사우나 지도</strong>도 함께 실었습니다.</p>
     </div>
     <div class="stats" aria-label="뢰일리 클럽 숫자">
-      <div class="stat"><b>{len(JOURNALS):02d}<small>편</small></b><span>사우나 저널<br>(매주 월·목 연재)</span></div>
+      <div class="stat"><b>화·금</b><span>사우나 저널<br>(매주 연재)</span></div>
       <div class="stat"><b>{ALL_TOTAL}<small>곳</small></b><span>사우나 지도<br>국내 {KR_TOTAL} · 해외 {OV_TOTAL}</span></div>
       <div class="stat"><b>06<small>개국</small></b><span>한국·일본·중국·대만<br>아이슬란드·뉴질랜드</span></div>
     </div>
@@ -477,9 +477,9 @@ def build_home():
     <div class="sec-head">
       <div>
         <p class="eyebrow">Journal Archive · 사우나 저널</p>
-        <h2 id="journal-title">사우나 저널 — 여덟 편의 기록</h2>
+        <h2 id="journal-title">LÖYLY JOURNAL</h2>
         <p class="sec-sub">헬싱키의 항구와 솜파사우나에서 시작해, 나가노의 호숫가, 규슈의 온천, 스웨덴 설원의 사우나, 알프스의 돌 목욕탕, 부다페스트의 온천, 아이슬란드의 우유빛 물까지.
-          매주 월요일과 목요일 아침, 새로운 저널이 올라옵니다.</p>
+          매주 화요일과 금요일 아침, 새로운 저널이 올라옵니다.</p>
       </div>
       <a class="textlink" href="rss.xml">RSS로 구독하기 <span aria-hidden="true">↗</span></a>
     </div>
@@ -1030,8 +1030,8 @@ def build_about():
       <div class="about-prose">
         <p>‘뢰일리(löyly)’는 핀란드어로 사우나 돌에 물을 부을 때 피어오르는 증기, 곧 사우나가 내는 목소리입니다. ‘로일리’로 읽기도 합니다.
           뢰일리 클럽은 그 증기를 따라 세계의 사우나와 온천을 찾아가, 공간의 빛과 어둠, 물의 온도, 나무와 돌의 냄새를 에세이로 기록합니다.</p>
-        <p>저널은 매주 월요일과 목요일 아침에 새 편이 올라옵니다. 헬싱키의 뢰일리와 솜파사우나, 나가노의 호숫가 사우나, 규슈의 온천, 스웨덴 설원의 사우나, 알프스의 돌 목욕탕, 부다페스트의 온천, 아이슬란드의 우유빛 물까지 —
-          지금까지 8편을 실었고, 앞으로도 한 편씩 이어 갑니다.</p>
+        <p>저널은 매주 화요일과 금요일 아침에 새 편이 올라옵니다. 헬싱키의 뢰일리와 솜파사우나, 나가노의 호숫가 사우나, 규슈의 온천, 스웨덴 설원의 사우나, 알프스의 돌 목욕탕, 부다페스트의 온천, 아이슬란드의 우유빛 물까지 —
+          앞으로도 한 편씩 이어 갑니다.</p>
         <p><strong>사우나 지도</strong>에는 국내 프라이빗 사우나·핀란드식 사우나 20곳, 자연휴양림·치유의 숲 15곳, 온천 14곳, 스파 호텔 4곳과 해외 5개국 61곳, 모두 {ALL_TOTAL}곳을 담았습니다.
           핀란드식 사우나 문화를 우리나라에 함께 전하고, 좋은 사우나와 온천을 찾는 사람에게 정확한 길잡이가 되고자 합니다.</p>
       </div>
@@ -1045,7 +1045,7 @@ def build_about():
         <p>산림과 자연환경, 숲이 사람에게 주는 회복의 경험을 오래 살펴온 시선으로 사우나와 온천을 봅니다.
           사우나를 단순한 시설이 아니라, 물과 불과 돌과 숲이 사람 사이에 놓이는 장소로 읽습니다.</p>
         <ul>
-          <li><b>저널</b> — 세계의 사우나·온천을 직접 찾아 쓰는 에세이. 매주 월·목요일 연재.</li>
+          <li><b>저널</b> — 세계의 사우나·온천을 직접 찾아 쓰는 에세이. 매주 화·금요일 연재.</li>
           <li><b>사우나 지도</b> — 국내 {KR_TOTAL}곳과 해외 {OV_TOTAL}곳의 위치·특징·길찾기 안내.</li>
           <li><b>운영</b> — Formula for Environmental Intelligence (FEI) · 썬베어.</li>
         </ul>
@@ -1198,7 +1198,7 @@ def build_rss():
   <title>{saxutils.escape(NAME_KO)} | {NAME_EN} — 사우나 저널</title>
   <link>{BASE}/</link>
   <atom:link href="{absurl('rss.xml')}" rel="self" type="application/rss+xml" />
-  <description>{saxutils.escape(desc_rss := "프라이빗 사우나와 핀란드식 사우나, 온천을 기록하는 사우나 저널. 헬싱키 뢰일리·솜파사우나 등 세계의 사우나와 온천 에세이를 매주 월·목요일 연재합니다.")}</description>
+  <description>{saxutils.escape(desc_rss := "프라이빗 사우나와 핀란드식 사우나, 온천을 기록하는 사우나 저널. 헬싱키 뢰일리·솜파사우나 등 세계의 사우나와 온천 에세이를 매주 화·금요일 연재합니다.")}</description>
   <language>ko-KR</language>
   <lastBuildDate>{rfc822(latest)}</lastBuildDate>
   <generator>LÖYLY CLUB static builder</generator>

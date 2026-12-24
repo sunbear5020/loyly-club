@@ -1,7 +1,7 @@
 # 뢰일리 클럽 (LÖYLY CLUB) — 웹 저널 & 사우나 지도
 
 `https://sunbear5020.github.io/loyly-club/` — GitHub Pages로 배포하는 정적 사이트입니다.
-예약·챗봇 없이 **저널 8편 + 전국·해외 사우나 지도 114곳 + 소개**만 담은 매거진형 웹 저널입니다.
+예약·챗봇 없이 **사우나 저널 + 전국·해외 사우나 지도 114곳 + 소개**만 담은 매거진형 웹 저널입니다.
 
 ## 구조
 
@@ -32,7 +32,7 @@ projects/loyly-club-web/
 ├─ sitemap.xml · rss.xml · robots.txt · 404.html · .nojekyll
 ```
 
-## 새 저널 발행 절차 (매주 월·목 09:30)
+## 새 저널 발행 절차 (매주 화·금 09:30)
 
 1. `scheduled-actions/🧖-뢰일리-클럽-저널-주간-연재`가 `mini-apps/saunaroad/index.html`의
    `var JOURNAL = [...]` 배열 끝에 새 에세이를 추가한다(기존 절차 그대로).

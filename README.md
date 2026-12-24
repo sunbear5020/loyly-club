@@ -13,6 +13,7 @@ projects/loyly-club-web/
 │  ├─ sync_from_miniapp.py  # 미니앱(index.html) → data/*.json + assets/images 동기화
 │  ├─ optimize_images.py    # 120KB 초과 JPEG 용량 다듬기(선택)
 │  ├─ verify_oola.py        # Playwright 검증(데스크톱 1440×900 · 모바일 390×844 · 향기 원소 클릭)
+│  └─ verify_guides.py      # SEO 가이드 2종·향 블렌더·헤더 검증(1920/1440/390 · JS 꺼짐 · 스크린샷)
 ├─ data/
 │  ├─ site.json             # 사이트 주소·작성자·제휴 이메일(한 곳에서 수정)
 │  ├─ journals.json         # 저널 1~8호(본문 블록·사진 경로·발행일)
@@ -32,6 +33,8 @@ projects/loyly-club-web/
 ├─ journal/<id>/index.html  # 저널 1~8호 개별 URL
 ├─ map/index.html           # 사우나 지도 (+ Yeti용 정적 전체 목록 114곳)
 ├─ about/index.html         # 소개 · 제휴·스폰서 저널·광고 문의 (#partnership)
+├─ guide/private-sauna/index.html  # 사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드 (FAQPage · ItemList)
+├─ guide/scent-blending/index.html # 향 조합 · 향수 만들기 가이드 + 인터랙티브 향 블렌더 (HowTo · FAQPage)
 ├─ sitemap.xml · rss.xml · robots.txt · 404.html · .nojekyll
 ```
 

@@ -341,6 +341,7 @@ def header(prefix: str, active: str = "") -> str:
       <nav class="site-nav" aria-label="주요 메뉴">
         <a class="{cls('scent').strip()}" href="{home}#scent-table"><span class="en">SCENT TABLE</span><span class="ko">향기 원소표</span></a>
         <a class="{cls('journal').strip()}" href="{home}#journal"><span class="en">JOURNAL</span><span class="ko">사우나 저널</span></a>
+        <a class="{cls('guide').strip()}" href="{home}#guides"><span class="en">GUIDE</span><span class="ko">가이드</span></a>
         <a class="{cls('map').strip()}" href="{prefix}map/"><span class="en">MAP</span><span class="ko">사우나 지도</span></a>
         <a class="{cls('about').strip()}" href="{prefix}about/"><span class="en">ABOUT</span><span class="ko">소개</span></a>
       </nav>
@@ -365,6 +366,8 @@ def footer(prefix: str) -> str:
         <span class="foot-label">Explore</span>
         <a href="{home}#scent-table">향기 원소표</a>
         <a href="{home}#journal">사우나 저널</a>
+        <a href="{prefix}guide/private-sauna/">사우나 추천 · 프라이빗 사우나 가이드</a>
+        <a href="{prefix}guide/scent-blending/">향 조합 · 향수 만들기 가이드</a>
         <a href="{prefix}map/">사우나 지도</a>
         <a href="{prefix}about/">소개</a>
         <a href="{prefix}about/#partnership" class="foot-partner">제휴·광고 문의</a>
@@ -528,17 +531,15 @@ def scent_dictionary() -> str:
 
 def build_home():
     latest = LATEST
-    title = "뢰일리 클럽 | 사우나 × 향기 연구 웹 저널 — LÖYLY SCENT TABLE"
+    title = "뢰일리 클럽(뢰일리클럽) — 사우나 추천 · 프라이빗 사우나 · 향 조합 · 향수 만들기"
     desc = (
-        "사우나의 열과 숲의 향을 하나의 향기 언어로 기록하는 웹 저널 「뢰일리 클럽」. "
-        f"사우나·온천·숲의 대표 향기 요소 {len(SCENT_ELEMENTS)}종을 정리한 LÖYLY SCENT TABLE과 "
-        "헬싱키 뢰일리·솜파사우나 등 해외 사우나·온천 저널, 국내 프라이빗 사우나 20곳을 포함한 "
-        f"6개국 {ALL_TOTAL}곳의 사우나 지도를 실었습니다."
+        "사우나 추천과 프라이빗 사우나, 개인 사우나를 찾는 사람을 위한 사우나·향기 연구 웹 저널 뢰일리 클럽(뢰일리클럽). "
+        f"전국·해외 {ALL_TOTAL}곳 사우나 지도와 {len(SCENT_ELEMENTS)}종 향기 원소표, 인터랙티브 향 조합 블렌더와 향수 만들기 가이드를 싣습니다."
     )
     canonical = f"{BASE}/"
     keywords = (
-        "뢰일리 클럽, 로일리, LÖYLY CLUB, 사우나, 핀란드식 사우나, 프라이빗 사우나, 온천, 사우나 저널, 사우나 지도, "
-        "향기 원소표, LÖYLY SCENT TABLE, 사우나 향, 숲 향기, 피톤치드, α-Pinene, Geosmin, Guaiacol, 향기 화학, 헬싱키, 솜파사우나"
+        "뢰일리클럽, 뢰일리 클럽, 로일리, LÖYLY CLUB, 사우나 추천, 사우나, 개인 사우나, 프라이빗 사우나, 핀란드식 사우나, 온천, 사우나 저널, 사우나 지도, "
+        "향, 향 조합, 향수 만들기, 향기 원소표, LÖYLY SCENT TABLE, 사우나 향, 숲 향기, 피톤치드, α-Pinene, Geosmin, Guaiacol, 향기 화학, 헬싱키, 솜파사우나"
     )
     website = {
         "@context": "https://schema.org",
@@ -549,7 +550,11 @@ def build_home():
         "description": desc,
         "inLanguage": "ko-KR",
         "publisher": {"@type": "Organization", "name": SITE_NAME, "url": f"{BASE}/", "logo": {"@type": "ImageObject", "url": absurl("assets/brand/favicon.png")}},
-        "hasPart": [{"@type": "WebPage", "@id": f"{BASE}/#scent-table", "url": f"{BASE}/#scent-table", "name": "LÖYLY SCENT TABLE — 사우나 · 숲 향기 원소표"}],
+        "hasPart": [
+            {"@type": "WebPage", "@id": f"{BASE}/#scent-table", "url": f"{BASE}/#scent-table", "name": "LÖYLY SCENT TABLE — 사우나 · 숲 향기 원소표"},
+            {"@type": "WebPage", "@id": absurl("guide/private-sauna/"), "url": absurl("guide/private-sauna/"), "name": "사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드"},
+            {"@type": "WebPage", "@id": absurl("guide/scent-blending/"), "url": absurl("guide/scent-blending/"), "name": "향 · 향 조합 · 향수 만들기 가이드 & 인터랙티브 블렌더"},
+        ],
     }
     h = head(
         title=title,
@@ -715,6 +720,32 @@ def build_home():
         <p>스크립트 없이도 읽히도록 {len(SCENT_ELEMENTS)}종 원소의 원천 · 성분 · 향의 결 · 맥락을 모두 적었습니다.</p>
       </div>
       <div class="dict-grid">{scent_dictionary()}</div>
+    </div>
+  </div>
+</section>
+
+<section class="guide-banner" id="guides" aria-labelledby="guides-title">
+  <div class="wrap">
+    <p class="kicker kicker--ink"><span class="rule"></span>LÖYLY GUIDES · 연구 가이드</p>
+    <h2 class="mega mega--ink gb-title" id="guides-title">
+      <span class="heavy">READ BEFORE YOU GO</span>
+      <span class="thin">TWO FIELD GUIDES</span>
+    </h2>
+    <div class="gb-grid">
+      <a class="gb-card" href="guide/private-sauna/">
+        <span class="gb-k">GUIDE 01 · SAUNA RECOMMENDATION</span>
+        <h3>사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드</h3>
+        <p>열·습도·물·향·건축 비례 다섯 기준과 개인 사우나·프라이빗 사우나 체크리스트, 지도 데이터에서 고른 1인·1팀 대관·룸 예약 후보 15곳을 한 장에 정리했습니다.</p>
+        <div class="gb-tags"><span>사우나 추천</span><span>개인 사우나</span><span>프라이빗 사우나</span><span>독채·대관</span></div>
+        <span class="gb-go">가이드 읽기 <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="gb-card" href="guide/scent-blending/">
+        <span class="gb-k">GUIDE 02 · SCENT BLENDING</span>
+        <h3>향 조합 · 향수 만들기 가이드 &amp; 인터랙티브 블렌더</h3>
+        <p>향기 원소 20종을 2~4개 골라 Top·Heart·Base 비율과 추천 용도를 확인하는 블렌더, 실전 향 조합 레시피 6선, 집에서 향수 만들기 기초를 담았습니다.</p>
+        <div class="gb-tags"><span>향</span><span>향 조합</span><span>향수 만들기</span><span>향기 원소표</span></div>
+        <span class="gb-go">가이드 읽기 <span aria-hidden="true">→</span></span>
+      </a>
     </div>
   </div>
 </section>
@@ -1047,15 +1078,14 @@ def map_item_html(e):
 
 
 def build_map():
-    title = f"사우나 지도 — 전국 프라이빗 사우나 {len(KR_SAUNAS)}곳·온천·자연휴양림 {KR_TOTAL}곳 &amp; 해외 5개국 {OV_TOTAL}곳 | {NAME_KO}"
+    title = f"사우나 추천 — 개인 사우나·프라이빗 사우나 전국 {len(KR_SAUNAS)}곳·온천·자연휴양림 {KR_TOTAL}곳, 해외 5개국 {OV_TOTAL}곳 | {NAME_KO}"
     title = title.replace("&amp;", "&")
     desc = (
-        f"전국 프라이빗 사우나·핀란드식 사우나 {len(KR_SAUNAS)}곳, 자연휴양림·치유의 숲 {len(KR_FORESTS)}곳, 온천 {len(KR_ONSEN_ALL)}곳, 스파 호텔 {len(KR_HOTELS)}곳과 "
-        f"일본·중국·대만·아이슬란드·뉴질랜드 {OV_TOTAL}곳까지, 6개국 {ALL_TOTAL}곳을 담은 뢰일리 클럽 사우나 지도. "
-        "지역별 목록과 카카오맵·구글맵 길찾기를 함께 제공합니다."
+        f"사우나 추천 지도. 전국 개인 사우나·프라이빗 사우나 {len(KR_SAUNAS)}곳, 자연휴양림·치유의 숲 {len(KR_FORESTS)}곳, 온천 {len(KR_ONSEN_ALL)}곳, 스파 호텔 {len(KR_HOTELS)}곳과 "
+        f"해외 5개국 {OV_TOTAL}곳까지 6개국 {ALL_TOTAL}곳을 담은 뢰일리 클럽(뢰일리클럽) 사우나 지도. 지역별 목록과 카카오맵·구글맵 길찾기를 제공합니다."
     )
     url = absurl("map/")
-    keywords = "사우나 지도, 프라이빗 사우나, 핀란드식 사우나, 사우나, 온천, 전국 사우나, 자연휴양림, 치유의 숲, 일본 온천, 아이슬란드 온천, 뉴질랜드 온천, 로일리"
+    keywords = "사우나 추천, 사우나 지도, 개인 사우나, 프라이빗 사우나, 핀란드식 사우나, 사우나, 온천, 전국 사우나, 자연휴양림, 치유의 숲, 일본 온천, 아이슬란드 온천, 뉴질랜드 온천, 뢰일리클럽, 뢰일리 클럽, 로일리"
 
     # ItemList (114)
     items = []
@@ -1182,11 +1212,12 @@ def build_map():
   <div class="wrap">
     <p class="kicker kicker--light"><span class="rule"></span>SAUNA MAP · 사우나 지도 · 6 COUNTRIES</p>
     <h1 class="page-mega"><span class="heavy">SAUNA MAP</span><span class="thin">{ALL_TOTAL} PLACES · ONE MAP</span></h1>
-    <p class="page-ko">전국 사우나 지도, 그리고 해외 다섯 나라의 온천</p>
-    <p class="lede">프라이빗 사우나와 핀란드식 사우나, 자연휴양림·치유의 숲, 전통 온천까지 —
+    <p class="page-ko">전국 사우나 추천 — 개인 사우나 · 프라이빗 사우나 지도, 그리고 해외 다섯 나라의 온천</p>
+    <p class="lede">사우나 추천을 찾는다면, 프라이빗 사우나와 핀란드식 사우나, 개인 사우나, 자연휴양림·치유의 숲, 전통 온천까지 —
       뢰일리 클럽의 <strong>사우나 지도</strong>는 한국 {KR_TOTAL}곳과 해외 5개국 {OV_TOTAL}곳, 모두 {ALL_TOTAL}곳을 담았습니다.
       지도 위 핀을 누르면 시설의 특징과 운영 정보가 열리고, 국내는 카카오맵, 해외는 구글맵 길찾기로 이어집니다.
-      지도를 움직이지 않고 읽고 싶다면 아래 <a href="#directory">전체 목록</a>에서 지역명과 특징을 그대로 확인할 수 있습니다.</p>
+      지도를 움직이지 않고 읽고 싶다면 아래 <a href="#directory">전체 목록</a>에서 지역명과 특징을 그대로 확인할 수 있습니다.
+      처음 고른다면 <a href="../guide/private-sauna/">사우나 추천 · 프라이빗 사우나 가이드</a>의 다섯 기준과 체크리스트부터 읽어 보세요.</p>
   </div>
 </section>
 
@@ -1434,6 +1465,925 @@ def build_about():
     (WEB / "about" / "index.html").write_text(out, encoding="utf-8")
 
 
+# ------------------------------------------------------------------ GUIDE pages
+BLEND_W = {"top": 1.5, "heart": 1.2, "base": 0.8, "earth": 0.5}
+STAGE_KEYS = [s["key"] for s in SCENT["stages"]]
+SCENT_BY_ID = {e["id"]: e for e in SCENT_ELEMENTS}
+STAGE_SHORT = {"top": "첫 향", "heart": "몸통 향", "base": "잔향", "earth": "대지·연기"}
+STAGE_COLOR = {"top": "var(--teal)", "heart": "var(--moss)", "base": "var(--amber)", "earth": "var(--ember)"}
+STAGE_INK = {"top": "#1E7D75", "heart": "#3F7A2B", "base": "#94621B", "earth": "#A94E12"}
+STAGE_HEADING = {
+    "top": "가장 먼저, 가장 밝게",
+    "heart": "방의 성격을 정하는 가운데",
+    "base": "오래 남는 바닥",
+    "earth": "미량으로 기억을 정하는 결",
+}
+
+
+def blend_pct(ids):
+    counts = {k: 0 for k in STAGE_KEYS}
+    for i in ids:
+        e = SCENT_BY_ID.get(i)
+        if e:
+            counts[e["stage"]] += 1
+    scores = {k: counts[k] * BLEND_W[k] for k in STAGE_KEYS}
+    tot = sum(scores.values())
+    if tot <= 0:
+        return {k: 0 for k in STAGE_KEYS}
+    raw = {k: scores[k] / tot * 100 for k in STAGE_KEYS}
+    floors = {k: int(raw[k]) for k in STAGE_KEYS}
+    order = sorted(STAGE_KEYS, key=lambda k: raw[k] - floors[k], reverse=True)
+    for i in range(100 - sum(floors.values())):
+        floors[order[i % len(order)]] += 1
+    return floors
+
+
+def blend_alloc(pct, units):
+    raw = {k: pct[k] / 100 * units for k in STAGE_KEYS}
+    floors = {k: int(raw[k]) for k in STAGE_KEYS}
+    order = sorted(STAGE_KEYS, key=lambda k: raw[k] - floors[k], reverse=True)
+    for i in range(units - sum(floors.values())):
+        floors[order[i % len(order)]] += 1
+    return floors
+
+
+def _fmt_alloc(alloc, suffix, div=1):
+    parts = []
+    for k in STAGE_KEYS:
+        v = alloc[k] / div if div != 1 else alloc[k]
+        if v:
+            s = f"{v:g}" if div != 1 else f"{int(v)}"
+            parts.append(f"{STAGE_SHORT[k]} {s}{suffix}")
+    return " · ".join(parts) if parts else "—"
+
+
+def blend_direction(pct):
+    if pct["earth"] >= 18:
+        return "대지·연기 중심 — 저녁 휴식의 사우나 로일리와 겨울 디퓨저"
+    if pct["top"] >= 45:
+        return "청량·시트러스 중심 — 모닝 로일리, 냉수욕 전 아로마"
+    if pct["base"] >= 40:
+        return "잔향·목향 중심 — 개인 향수와 침실 디퓨저"
+    if pct["heart"] >= 45:
+        return "허브·꽃 중심 — 저온 사우나와 휴게 라운지"
+    return "균형형 — 사우나 로일리와 디퓨저 모두 무난"
+
+
+def blend_texts(ids):
+    """JS 블렌더와 같은 규칙으로 계산한 결과 (초기 상태·정적 레시피 공용)."""
+    pct = blend_pct(ids)
+    return {
+        "pct": pct,
+        "direction": blend_direction(pct),
+        "sauna": _fmt_alloc(blend_alloc(pct, 4), "방울"),
+        "diffuser": _fmt_alloc(blend_alloc(pct, 20), "mL", div=2),
+        "perfume": _fmt_alloc(blend_alloc(pct, 40), "mL", div=2),
+    }
+
+
+def private_sauna_groups():
+    """지도 데이터(places.json)의 예약 방식·수용 인원 필드로 프라이빗 후보를 추린다."""
+    saunas = [p for p in PLACES if p["cat"] == "sauna"]
+    used = set()
+    single, team, room = [], [], []
+    for p in saunas:
+        if "1인" in (p.get("catLabel") or ""):
+            single.append(p); used.add(p["id"])
+    for p in saunas:
+        if p["id"] in used:
+            continue
+        cap = p.get("cap") or ""
+        lab = p.get("catLabel") or ""
+        if "욕실" in lab or "욕실" in cap:
+            room.append(p); used.add(p["id"])
+        elif p.get("unit") == "1팀" or "1팀" in cap:
+            team.append(p); used.add(p["id"])
+    for p in saunas:
+        if p["id"] in used:
+            continue
+        cap = p.get("cap") or ""
+        lab = p.get("catLabel") or ""
+        if any(k in cap for k in ("룸", "타임")) or any(k in lab for k in ("룸", "타임", "대여")):
+            room.append(p); used.add(p["id"])
+    others = [p for p in saunas if p["id"] not in used]
+    rental_ov = [o for o in OVERSEAS if o.get("kind") == "sauna" and "대여" in (o.get("feature", "") + o.get("note", ""))]
+    return single, team, room, others, rental_ov
+
+
+def _cand_card(p, accent: str, prefix: str) -> str:
+    fm = {f.get("k"): f.get("v") for f in (p.get("facts") or [])}
+    meta = [f'<span>요금 · {esc(price_line(p))}</span>']
+    for k in ("뢰일리", "방식", "예약", "운영", "휴무", "입장"):
+        if fm.get(k):
+            meta.append(f'<span>{esc(k)} · {esc(fm[k])}</span>')
+        if len(meta) >= 4:
+            break
+    cap = f'<p class="cap">수용 · {esc(p.get("cap", ""))}</p>' if p.get("cap") else ""
+    why = f'<p>{esc(p.get("why", ""))}</p>' if p.get("why") else ""
+    return (
+        f'<article class="cand" style="--c:{accent}">'
+        f'<div class="cand-top"><h4>{esc(p["name"])}</h4><span class="tag">{esc(p.get("catLabel") or CAT_LABEL[p["cat"]])}</span>'
+        f'<span class="loc">{esc(p["region"])} · {esc(p["area"])}</span></div>'
+        f'{cap}{why}'
+        f'<div class="meta">{"".join(meta)}</div>'
+        f'<div class="go"><a href="{prefix}map/#place-{p["id"]}">사우나 지도에서 위치 보기 <span aria-hidden="true">→</span></a></div>'
+        f'</article>'
+    )
+
+
+def _ov_rental_card(o, accent: str, prefix: str) -> str:
+    meta = []
+    if o.get("fee"):
+        meta.append(f'<span>요금 · {esc(o["fee"])}</span>')
+    if o.get("hours"):
+        meta.append(f'<span>시간 · {esc(o["hours"])}</span>')
+    if o.get("src"):
+        meta.append(f'<span>출처 · {esc(o["src"])}</span>')
+    return (
+        f'<article class="cand" style="--c:{accent}">'
+        f'<div class="cand-top"><h4>{esc(o["name"])}</h4><span class="tag">{esc(OV_KIND.get(o.get("kind"), "사우나"))} · 대여</span>'
+        f'<span class="loc">{esc(o.get("region", ""))} · {esc(o.get("area", ""))}</span></div>'
+        f'<p>{esc(o.get("feature", ""))}</p>'
+        f'<div class="meta">{"".join(meta)}</div>'
+        f'<div class="go"><a href="{prefix}map/#place-{o["id"]}">사우나 지도에서 위치 보기 <span aria-hidden="true">→</span></a></div>'
+        f'</article>'
+    )
+
+
+def build_guide_private_sauna():
+    prefix = "../../"
+    url = absurl("guide/private-sauna/")
+    title = "사우나 추천 · 개인 사우나 · 프라이빗 사우나 고르는 법 — 5가지 기준과 체크리스트 | 뢰일리 클럽"
+    desc = (
+        "사우나 추천을 찾을 때 먼저 보는 다섯 기준(열·습도·물·향·건축 비례)과 개인 사우나·프라이빗 사우나 선택 체크리스트, "
+        "지도 데이터에서 고른 1인·1팀 대관·룸 예약 후보 15곳과 자주 묻는 질문을 정리한 뢰일리 클럽 가이드."
+    )
+    single, team, room, others, rental_ov = private_sauna_groups()
+    cand_total = len(single) + len(team) + len(room) + len(rental_ov)
+
+    criteria = [
+        ("열", "사우나실의 온도와 돌의 방식", "사우나실의 온도와 스토브의 방식. 전기인지 장작인지, 벤치가 몇 단인지에 따라 몸에 닿는 열의 결이 달라집니다. 같은 온도라도 높은 벤치일수록 뜨겁고 건조하게 느껴집니다.", "확인 포인트 — 온도 숫자보다 스토브 방식(전기·장작)과 벤치 높이"),
+        ("습도", "건식 · 습식, 그리고 뢰일리의 빈도", "건식과 습식, 그리고 뢰일리(물 붓기)의 빈도. 돌에 물을 부을 때 피어오르는 증기가 방의 성격을 정합니다. 환기가 잦은 곳은 증기가 오래 머물지 않고, 습식 사우나는 처음부터 공기가 무겁습니다.", "확인 포인트 — 물을 붓는 방식과 환기 주기"),
+        ("물", "냉수욕의 온도와 외기 공간", "냉수욕의 온도와 외기(야외) 공간의 유무. 사우나의 만족도는 다음에 들어가는 찬물에서 크게 갈립니다. 14℃ 콜드샤워처럼 온도를 밝혀 둔 곳이면 기대를 맞출 수 있습니다.", "확인 포인트 — 냉수욕 온도, 외기욕·수질 안내"),
+        ("향", "연기, 편백, 비흐타, 스팀", "장작 연기, 편백과 삼나무 벤치, 자작나무·노간주 비흐타, 유칼립투스 스팀. 공간을 채운 향은 사우나의 기억을 오래 남깁니다. 뢰일리 클럽의 향기 원소표 20종과 견주어 보면 취향을 좁히기 쉽습니다.", "확인 포인트 — 비흐타 제공 여부와 자체 향 사용 가능 여부"),
+        ("건축 비례", "방의 크기, 천장, 빛, 동선", "방의 크기와 수용 인원, 천장 높이, 빛이 드는 창, 사우나 밖 휴게실과 외기 공간의 동선. 사람이 적어도 비례가 좋은 방은 답답하지 않습니다. 독채·대관이면 이 비례를 온전히 혼자 쓰게 됩니다.", "확인 포인트 — 수용 인원, 휴게·야외 공간, 예약 단위"),
+    ]
+    crit_html = []
+    for i, (lab, ttl, cbody, tip) in enumerate(criteria):
+        crit_html.append(
+            f'<article class="crit">'
+            f'<div class="no">기준 {i + 1:02d} · {esc(lab)}</div>'
+            f'<h3>{esc(ttl)}</h3>'
+            f'<p>{esc(cbody)}</p>'
+            f'<p class="tip"><b>{esc(tip.split(" — ")[0])}</b> — {esc(tip.split(" — ")[1])}</p>'
+            f'</article>'
+        )
+    crit_html.append(
+        '<article class="crit crit--cta">'
+        '<div class="no">NEXT · 지도</div>'
+        '<h3>기준을 알았다면, 이제 지도에서 고르세요</h3>'
+        f'<p>6개국 {ALL_TOTAL}곳 사우나 지도에서 프라이빗 사우나 {len(KR_SAUNAS)}곳과 온천·자연휴양림을 분류별로 골라 볼 수 있습니다.</p>'
+        f'<a class="btn btn--white btn--sm" href="{prefix}map/">사우나 지도 열기 <span class="arr" aria-hidden="true">→</span></a>'
+        '</article>'
+    )
+
+    checklist = [
+        ("대관 방식", "1인 전용인지, 1팀(2~6인) 단독인지, 방 하나를 시간 단위로 빌리는 것인지 먼저 확인합니다. 1인 전용 룸은 둘이 함께 가면 방을 두 개 예약해야 하는 곳이 많습니다."),
+        ("독채·독립 공간", "사우나실뿐 아니라 샤워·탈의·화장실·휴게 공간이 모두 그 방 안에 있는지 봅니다. 건물 전체나 별동을 쓰는 독채형은 다른 손님과 동선이 겹치지 않습니다."),
+        ("예약제·타임제", "100% 예약제인지, 회차가 몇 분인지(60·90·120·180분 등), 취소·환불 규정이 어떻게 되는지 확인합니다. 타임제는 다음 손님을 위해 종료 시간이 엄격한 경우가 있습니다."),
+        ("향기·뢰일리(로일리)", "사우나 돌에 물을 부어 증기를 내는 뢰일리가 가능한지, 자체 향을 쓸 수 있는지, 솔가지 비흐타나 에센셜 오일을 제공하는지 확인합니다. 사우나 지도 카드에는 '뢰일리 가능/확인 전'으로 표시해 두었습니다."),
+        ("수질·냉수욕·외기욕", "냉수욕 온도와 외기 공간 유무, 물의 성격이나 수질 안내가 되어 있는지 봅니다. 야외 탕이나 콜드샤워가 있으면 겨울철에도 만족도가 크게 달라집니다."),
+        ("복장·비품·휴게", "가운·수건·사우나 모자·배스솔트가 갖춰져 있는지, 수영복이 필요한지, 휴게 공간과 주차가 있는지 확인합니다."),
+    ]
+    check_html = []
+    colors = ["var(--ember)", "var(--teal)", "var(--moss)", "var(--amber)"]
+    for i, (chk_head, chk_body) in enumerate(checklist):
+        check_html.append(
+            f'<li style="--c:{colors[i % 4]}"><span class="box" aria-hidden="true">✓</span>'
+            f'<h3>{esc(chk_head)}</h3><p>{esc(chk_body)}</p></li>'
+        )
+    asks = [
+        "예약한 시간 동안 다른 손님과 공간을 나누나요?",
+        "사우나·냉수욕·샤워·휴게가 모두 그 시간에 포함되나요?",
+        "뢰일리(물 붓기)와 향을 직접 쓸 수 있나요?",
+        "복장은 어떻게 되고, 무엇을 챙겨야 하나요?",
+        "취소·환불 규정과 주차, 운영 시간을 알려 주세요.",
+    ]
+    asks_html = "".join(f"<li>{esc(a)}</li>" for a in asks)
+
+    groups_html = []
+    group_defs = [
+        ("1인 전용 · 솔로 프라이빗 사우나", "'1인 프라이빗'으로 분류된 곳 — 한 사람이 룸 하나를 단독으로 쓰는 사우나입니다.", single, "var(--ember)"),
+        ("한 팀 단독 대관 · 독채·독립형", "1팀 예약 — 한 팀이 사우나실이나 독채를 통째로 쓰는 곳입니다.", team, "var(--teal)"),
+        ("룸·타임 단위 예약제 프라이빗", "방·욕실·타임 대여 — 시간 단위로 방을 빌려 쓰는 곳입니다.", room, "var(--moss)"),
+    ]
+    for gname, gnote, gitems, gcol in group_defs:
+        cards = "".join(_cand_card(p, gcol, prefix) for p in gitems)
+        groups_html.append(
+            f'<div class="cand-group">'
+            f'<div class="cand-head"><h3 style="--c:{gcol}">{esc(gname)} <em>{len(gitems)}곳</em></h3><p>{esc(gnote)}</p></div>'
+            f'<div class="cand-grid">{cards}</div></div>'
+        )
+    if rental_ov:
+        cards = "".join(_ov_rental_card(o, "var(--amber)", prefix) for o in rental_ov)
+        groups_html.append(
+            '<div class="cand-group">'
+            f'<div class="cand-head"><h3 style="--c:var(--amber)">해외 사례 · 대여형 사우나 <em>{len(rental_ov)}곳</em></h3>'
+            '<p>해외 사우나 중 사우나실을 시간 단위로 대여하는 곳입니다.</p></div>'
+            f'<div class="cand-grid">{cards}</div></div>'
+        )
+
+    faq = [
+        ("개인 사우나와 공용 사우나의 차이는 무엇인가요?",
+         "공용 사우나는 여러 사람이 같은 사우나실과 탕을 함께 쓰는 방식이고, 개인 사우나는 예약한 한 사람 또는 한 팀이 그 시간 동안 공간을 단독으로 쓰는 방식입니다. 개인 사우나는 다시 1인 전용 룸, 1팀 단독 대관, 방·타임 단위 대여로 나뉩니다."),
+        ("프라이빗 사우나는 어떻게 고르나요?",
+         "대관 단위(1인 전용인지 1팀 단독인지), 공간이 독립되어 있는지, 예약제와 이용 시간, 냉수욕과 외기욕, 향과 뢰일리(물 붓기) 사용 가능 여부, 수질 안내를 차례로 확인합니다. 이 가이드의 다섯 기준과 체크리스트를 그대로 따라가도 좋습니다."),
+        ("1인 프라이빗 사우나와 1팀 대관은 무엇이 다른가요?",
+         "1인 전용 룸은 한 사람이 방 하나를 쓰는 방식이라, 둘이 함께 가면 방을 두 개 예약해야 하는 곳이 많습니다. 1팀 대관은 한 팀(보통 2~6인)이 사우나실이나 독채를 통째로 예약하는 방식입니다."),
+        ("로일리(뢰일리)가 가능한지 미리 알 수 있나요?",
+         "사우나 지도 카드의 '뢰일리' 항목에 '가능' 또는 '확인 전'으로 표시해 두었습니다. '가능'이어도 자체 향을 쓰는지, 솔가지 비흐타나 에센셜 오일을 제공하는지는 시설마다 다르므로 예약 전에 한 번 더 확인하는 것이 좋습니다."),
+        ("프라이빗 사우나를 예약하기 전에 무엇을 물어야 하나요?",
+         "예약한 시간에 다른 손님과 공간을 나누는지, 사우나·냉수욕·샤워·휴게가 모두 포함되는지, 뢰일리와 향을 직접 쓸 수 있는지, 복장과 준비물, 취소·환불 규정과 주차·운영 시간을 확인합니다."),
+    ]
+    faq_html = "".join(
+        f'<div><span class="faq-i" aria-hidden="true">Q{i + 1:02d}</span><dt class="faq-q">{esc(q)}</dt><dd class="faq-a">{esc(a)}</dd></div>'
+        for i, (q, a) in enumerate(faq)
+    )
+
+    rel = [
+        ("MAP · 사우나 지도", f"6개국 {ALL_TOTAL}곳 사우나·온천 지도", "프라이빗 사우나 20곳을 포함한 국내 53곳과 해외 5개국 61곳. 핀을 누르면 시설 설명과 길찾기가 열립니다.", f"{prefix}map/"),
+        ("GUIDE · 향 조합", "향 조합 · 향수 만들기 가이드", "향기 원소 20종을 섞어 보는 인터랙티브 블렌더와 실전 레시피 6선, 집에서 향수 만들기 기초.", f"{prefix}guide/scent-blending/"),
+        ("JOURNAL 08 · 핀란드", "헬싱키, 스스로 불을 지피는 사우나 — 솜파사우나", "불을 지피는 공동 사우나와 연기 사우나의 공기를 기록했습니다.", f"{prefix}journal/sompasauna/"),
+        ("JOURNAL 02 · 일본", "나가노 노지리호, 물이 식는 계절의 사우나", "호숫가의 통나무 사우나 — The Sauna의 3~5호동 3시간 대여 사례가 담긴 저널입니다.", f"{prefix}journal/nojiri/"),
+        ("JOURNAL 01 · 핀란드", "헬싱키, 발트해를 품은 사우나 — 뢰일리", "항구 끝 사우나에서 바다로 이어지는 동선, 핀란드 사우나의 기준이 된 공간.", f"{prefix}journal/loyly/"),
+        ("JOURNAL 03 · 일본", "사가 우레시노, 약초탕과 100도의 방 — 라칸노유", "암반 사우나와 약초탕, 찬물이 이어지는 온천 마을의 기록.", f"{prefix}journal/ureshino/"),
+    ]
+    rel_html = "".join(
+        f'<a class="rel-link" href="{href}"><span class="k">{esc(k)}</span><span class="t">{esc(t)}</span><span class="d">{esc(d)}</span></a>'
+        for k, t, d, href in rel
+    )
+
+    webpage = {
+        "@context": "https://schema.org", "@type": "WebPage", "@id": url, "url": url,
+        "name": title, "description": desc, "inLanguage": "ko-KR",
+        "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{BASE}/"},
+        "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{BASE}/"},
+            {"@type": "ListItem", "position": 2, "name": "가이드", "item": f"{BASE}/#guides"},
+            {"@type": "ListItem", "position": 3, "name": "사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드", "item": url},
+        ]},
+        "about": [{"@type": "Thing", "name": "사우나 추천"}, {"@type": "Thing", "name": "개인 사우나"}, {"@type": "Thing", "name": "프라이빗 사우나"}],
+    }
+    faqpage = {
+        "@context": "https://schema.org", "@type": "FAQPage", "@id": url + "#faq",
+        "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq
+        ],
+    }
+    item_entries = []
+    pos = 0
+    for p in single + team + room:
+        pos += 1
+        item_entries.append({
+            "@type": "ListItem", "position": pos, "name": p["name"],
+            "url": f"{BASE}/map/#place-{p['id']}",
+            "description": f'{p.get("catLabel", "")} · {p["region"]} {p["area"]} · {p.get("cap", "")}',
+        })
+    for o in rental_ov:
+        pos += 1
+        item_entries.append({
+            "@type": "ListItem", "position": pos, "name": o["name"],
+            "url": f"{BASE}/map/#place-{o['id']}",
+            "description": short_desc(o.get("feature", ""), 120),
+        })
+    itemlist = {
+        "@context": "https://schema.org", "@type": "ItemList",
+        "name": "프라이빗 사우나 · 개인 사우나 추천 후보",
+        "description": f"뢰일리 클럽 사우나 지도 데이터에서 1인·1팀·룸·대여 예약이 확인되는 프라이빗 사우나 {cand_total}곳.",
+        "numberOfItems": len(item_entries), "itemListOrder": "https://schema.org/ItemListUnordered",
+        "itemListElement": item_entries,
+    }
+    h = head(
+        title=title, desc=desc, canonical=url, prefix=prefix, og_image="assets/images/og/og-default.jpg",
+        jsonld=[webpage, faqpage, itemlist],
+        keywords="사우나 추천, 개인 사우나, 프라이빗 사우나, 1인 사우나, 독채 사우나, 대관 사우나, 프라이빗 사우나 추천, 뢰일리클럽, 뢰일리 클럽, 사우나 고르는 법, 사우나 체크리스트, 로일리, 핀란드식 사우나",
+    )
+
+    body = f"""
+<section class="page-head page-head--guide">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <span class="reg reg--tl" aria-hidden="true"></span>
+  <span class="reg reg--tr" aria-hidden="true"></span>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치">
+      <a href="{prefix}">홈</a><span class="sep">/</span>
+      <a href="{prefix}#guides">가이드</a><span class="sep">/</span>
+      <span class="now">사우나 추천 · 프라이빗 사우나</span>
+    </nav>
+    <p class="kicker kicker--light"><span class="rule"></span>GUIDE 01 · SAUNA RECOMMENDATION · 사우나 추천</p>
+    <h1 class="page-mega"><span class="heavy">PRIVATE SAUNA</span><span class="thin">HOW TO CHOOSE ONE</span></h1>
+    <p class="page-ko">사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드</p>
+    <p class="lede">사우나 추천을 검색할 때 늘 같은 질문이 남습니다 — 어디가 나에게 맞는 사우나일까.
+      뢰일리 클럽(뢰일리클럽)이 전국·해외 {ALL_TOTAL}곳을 지도에 담으며 쌓은 기준을 한 장에 정리했습니다.
+      <strong>열·습도·물·향·건축 비례</strong> 다섯 가지 기준, <strong>개인 사우나·프라이빗 사우나</strong>를 고르는 체크리스트,
+      그리고 지도 데이터에서 실제로 단독 대관·예약제가 확인되는 후보를 모았습니다.</p>
+    <div class="hero-cta">
+      <a class="btn btn--ember" href="{prefix}map/">사우나 지도 보기 <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn btn--outline-light" href="{prefix}guide/scent-blending/">향 조합 가이드 <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<div class="gd-body">
+  <div class="wrap">
+
+    <section class="gd-sec" aria-labelledby="gd-crit">
+      <div class="gd-head">
+        <p class="eyebrow">01 · FIVE CRITERIA <span class="ko">다섯 가지 기준</span></p>
+        <h2 id="gd-crit">사우나 추천, 다섯 가지 기준</h2>
+        <p>사우나는 온도 숫자 하나로 고를 수 없습니다. 같은 90℃라도 벤치 높이와 습도, 물의 온도, 공기에 남는 향에 따라 전혀 다른 방이 됩니다.
+          뢰일리 클럽이 시설을 기록할 때 먼저 보는 다섯 가지 기준입니다.</p>
+      </div>
+      <div class="crit-grid">{''.join(crit_html)}</div>
+    </section>
+
+  </div>
+
+  <section class="gd-dark" aria-labelledby="gd-check">
+    <div class="grid-bg grid-bg--faint" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="gd-head">
+        <p class="eyebrow eyebrow--light">02 · CHECKLIST <span class="ko">선택 체크리스트</span></p>
+        <h2 id="gd-check">개인 사우나 · 프라이빗 사우나 체크리스트</h2>
+        <p>개인 사우나와 프라이빗 사우나는 말이 비슷해도 예약 방식이 다릅니다. 한 사람이 룸 하나를 쓰는 곳, 한 팀이 사우나실이나 독채를 통째로 쓰는 곳,
+          방·타임 단위로 대여하는 곳으로 나뉩니다. 예약 전에 아래 여섯 가지를 확인하세요.</p>
+      </div>
+      <ul class="gck">{''.join(check_html)}</ul>
+      <div class="gask">
+        <div class="gask-k">ASK BEFORE YOU BOOK · 예약 전에 묻는 다섯 문장</div>
+        <ol>{asks_html}</ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="gd-sec" aria-labelledby="gd-cand">
+      <div class="gd-head">
+        <p class="eyebrow">03 · CURATED FROM THE MAP <span class="ko">지도 데이터 후보</span></p>
+        <h2 id="gd-cand">지도에서 고른 프라이빗 사우나 후보</h2>
+        <p>뢰일리 클럽 사우나 지도에 담긴 국내 사우나 {len(KR_SAUNAS)}곳과 해외 사우나 {len([o for o in OVERSEAS if o.get("kind") == "sauna"])}곳의 공개 데이터에서,
+          예약 방식과 수용 인원 필드에 '1인', '1팀', '룸·타임·욕실 대여'가 확인되는 곳을 골랐습니다. 없는 사실은 채우지 않았습니다.
+          요금·운영 시간은 바뀔 수 있으니 방문 전에 시설 공식 안내를 확인하세요.</p>
+      </div>
+      {''.join(groups_html)}
+      <p class="gd-foot">※ 위 목록은 지도 데이터 필드에 따라 기계적으로 추린 후보({cand_total}곳)이며, 요금·복장·운영 정보는 지도 카드와 같은 공개 자료 기준입니다.
+        유료 추천이나 협찬은 포함하지 않았습니다. 방문 전 시설 공식 안내로 다시 확인해 주세요.
+        지도에서 전체 {ALL_TOTAL}곳을 보려면 <a href="{prefix}map/">사우나 지도</a>로 이동합니다.</p>
+    </section>
+
+    <section class="gd-sec" aria-labelledby="gd-faq">
+      <div class="gd-head">
+        <p class="eyebrow">04 · FAQ <span class="ko">자주 묻는 질문</span></p>
+        <h2 id="gd-faq">개인 사우나 · 프라이빗 사우나 자주 묻는 질문</h2>
+      </div>
+      <dl class="faq-dl">{faq_html}</dl>
+    </section>
+
+    <section class="gd-sec" aria-labelledby="gd-rel">
+      <div class="gd-head">
+        <p class="eyebrow">05 · KEEP READING <span class="ko">이어서 읽기</span></p>
+        <h2 id="gd-rel">이어서 읽을 글</h2>
+      </div>
+      <div class="rel-links">{rel_html}</div>
+    </section>
+  </div>
+</div>
+"""
+    out = page_shell(prefix=prefix, active="guide", head_html=h, body=body, body_attrs='data-page="guide-sauna"')
+    d = WEB / "guide" / "private-sauna"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(out, encoding="utf-8")
+
+
+SCENT_RECIPES = [
+    {"name": "북유럽 자작나무 숲", "sub": "NORDIC BIRCH FOREST", "ids": ["pi", "ju", "bi"],
+     "why": "솔잎의 첫 향에 노간주 가지의 푸른 수지, 자작나무 껍질 타르의 잔향을 얹은 북유럽 사우나의 기본 구조 향입니다. 비흐타(솔가지) 향을 떠올리고 싶은 날에.",
+     "use": "사우나 로일리 — 물 1L에 4방울. 첫 향이 살짝 앞서고 잔향이 바닥을 받칩니다."},
+    {"name": "비 오는 편백 사우나", "sub": "RAINY HINOKI", "ids": ["hi", "ge", "ce"],
+     "why": "편백의 깨끗한 목향과 삼나무 벤치의 마른 잔향 사이에 비 온 뒤 흙내음(geosmin)을 미량으로 둡니다. 오래된 일본 목욕탕과 비 오는 날의 숲길을 닮았습니다.",
+     "use": "로일리·디퓨저 — 흙내음(비·흙)은 아주 적게, 1방울을 넘기지 않을 때 가장 자연스럽습니다."},
+    {"name": "시트러스 모닝 유칼립투스", "sub": "CITRUS MORNING EUCALYPTUS", "ids": ["li", "eu", "me"],
+     "why": "감귤 껍질의 밝은 단맛, 유칼립투스의 시원한 약초 향, 박하의 차가운 끝맺음. 모두 빠르게 날아가는 첫 향이라 아침 사우나와 냉수욕 전에 잘 어울립니다.",
+     "use": "사우나 로일리 — 물 1L에 4~5방울. 사우나에 들어가기 직전에 부으면 가장 선명합니다."},
+    {"name": "온천 유황과 삼나무", "sub": "SULFUR & CEDAR", "ids": ["su", "hi", "ce"],
+     "why": "유황천 특유의 광물 향에 편백과 삼나무의 목향을 겹췄습니다. 온천 마을에 도착한 순간의 공기를 실내에서 재현하는 조합입니다.",
+     "use": "디퓨저 — 유황은 극소량으로만. 개인 향수에는 권하지 않는 향의 결입니다."},
+    {"name": "스모키 저녁 휴식", "sub": "SMOKY EVENING", "ids": ["gu", "la", "sa", "bi"],
+     "why": "장작 연기(guaiacol)와 자작나무의 가죽 같은 무게를, 라벤더의 부드러운 몸통 향과 백단의 크리미한 잔향으로 감쌉니다. 연기 사우나(savusauna) 뒤의 저녁에.",
+     "use": "디퓨저·개인 향수 — 연기는 0.5mL 이하로 두면 방을 태우지 않고 저녁의 공기만 남습니다."},
+    {"name": "허브 민트 쿨다운", "sub": "HERB MINT COOLDOWN", "ids": ["me", "ro", "la"],
+     "why": "박하의 차가운 첫 향, 로즈마리의 날카로운 초록빛, 라벤더의 낮은 온도. 사우나와 냉수욕 사이를 이어 주는 휴게실에 어울리는 허브 조합입니다.",
+     "use": "사우나 로일리 — 물 1L에 3방울. 냉수욕 직전 스팀에 올려도 좋습니다."},
+]
+DEFAULT_BLEND = ["pi", "ju", "bi"]
+
+
+def _stage_cards_html():
+    out = []
+    for st in SCENT["stages"]:
+        k = st["key"]
+        n = sum(1 for e in SCENT_ELEMENTS if e["stage"] == k)
+        out.append(
+            f'<article class="st-card" style="--c:{STAGE_COLOR[k]};--ci:{STAGE_INK[k]}">'
+            f'<div class="top"><span>{esc(st["name"])}</span><span class="mark" aria-hidden="true">{st["mark"]}</span></div>'
+            f'<h3><small>{esc(st["name_ko"])}</small>{esc(STAGE_HEADING[k])}</h3>'
+            f'<p>{esc(st["description"])}</p>'
+            f'<div class="cnt">{n} ELEMENTS · {n}종</div></article>'
+        )
+    return "".join(out)
+
+
+def _stage_elements_html():
+    out = []
+    for st in SCENT["stages"]:
+        k = st["key"]
+        els = [e for e in SCENT_ELEMENTS if e["stage"] == k]
+        rows = []
+        for e in els:
+            rows.append(
+                f'<li><span class="sym" aria-hidden="true">{esc(e["symbol"])}</span><div>'
+                f'<b>{esc(e["name_ko"])}</b><small>{esc(e["name_en"])} · {esc(e["compound"])}</small>'
+                f'<p>{esc(e["character_ko"])}</p>'
+                f'<p class="src">원천: {esc(e["source_ko"])} · 맥락: {esc(e["context_ko"])}</p></div></li>'
+            )
+        out.append(
+            f'<div class="elgroup elgroup--{k}" style="--c:{STAGE_INK[k]}">'
+            f'<h3><span class="mk" aria-hidden="true">{st["mark"]}</span>{esc(st["name"])} · {esc(st["name_ko"])}<em>{len(els)}종</em></h3>'
+            f'<ul class="elrows">{"".join(rows)}</ul></div>'
+        )
+    return "".join(out)
+
+
+def _recipe_bar(pct):
+    segs = "".join(f'<span style="width:{pct[k]}%;background:{STAGE_COLOR[k]}"></span>' for k in STAGE_KEYS if pct[k])
+    leg = "".join(f'<span>{SCENT_STAGES[k]["mark"]} {esc(STAGE_SHORT[k])} {pct[k]}%</span>' for k in STAGE_KEYS if pct[k])
+    return f'<div class="rbar" role="img" aria-label="단계별 비율 막대">{segs}</div><div class="rlegend">{leg}</div>'
+
+
+def _sb_bar_row(k, pct):
+    st = SCENT_STAGES[k]
+    return (
+        f'<div class="sb-bar sb-bar--{k}" data-bar="{k}">'
+        f'<span class="lab"><i aria-hidden="true">{st["mark"]}</i>{esc(st["name"])} · {esc(STAGE_SHORT[k])}</span>'
+        f'<span class="track"><span class="fill" style="width:{pct}%"></span></span>'
+        f'<span class="pct">{pct}%</span></div>'
+    )
+
+
+def _sb_chips(ids):
+    out = []
+    for i in ids:
+        e = SCENT_BY_ID[i]
+        out.append(
+            f'<span class="sb-chip"><i aria-hidden="true">{esc(e["symbol"])}</i>{esc(e["name_ko"])}'
+            f'<button type="button" data-remove="{e["id"]}" aria-label="{attr(e["name_ko"])} 선택 해제">×</button></span>'
+        )
+    return "".join(out)
+
+
+def _sb_notes(ids):
+    out = []
+    for i in ids:
+        e = SCENT_BY_ID[i]
+        out.append(f'<li><b>{esc(e["symbol"])} · {esc(e["name_ko"])}</b><span>{esc(e["character_ko"])}</span></li>')
+    return "".join(out)
+
+
+def build_guide_scent_blending():
+    prefix = "../../"
+    url = absurl("guide/scent-blending/")
+    title = "향 · 향 조합 · 향수 만들기 가이드 — 인터랙티브 향 블렌더 | 뢰일리 클럽"
+    desc = (
+        "향기 원소 20종을 2~4개 골라 Top·Heart·Base 비율과 추천 용도를 보는 인터랙티브 향 조합 블렌더, "
+        "실전 향 조합 레시피 6선, 부향률·숙성·안전까지 담은 집에서 향수 만들기 기초를 정리한 뢰일리 클럽 가이드."
+    )
+    init_text = blend_texts(DEFAULT_BLEND)
+    init_pct = init_text["pct"]
+
+    tiles = []
+    for e in SCENT_ELEMENTS:
+        on = e["id"] in DEFAULT_BLEND
+        st = SCENT_STAGES[e["stage"]]
+        tiles.append(
+            f'<button type="button" class="el el--{e["stage"]}{" is-on" if on else ""}" data-el="{e["id"]}" '
+            f'aria-pressed="{"true" if on else "false"}" aria-label="{attr(e["name_ko"])} · {attr(st["name"])}">'
+            f'<span class="el-mark" aria-hidden="true">{e["mark"]}</span>'
+            f'<span class="el-sym">{esc(e["symbol"])}</span>'
+            f'<span class="el-name">{esc(e["name_ko"])}</span>'
+            f'<span class="el-en">{esc(e["name_en"])}</span></button>'
+        )
+    tiles_html = "".join(tiles)
+
+    bars_html = "".join(_sb_bar_row(k, init_pct[k]) for k in STAGE_KEYS)
+    chips_html = _sb_chips(DEFAULT_BLEND)
+    notes_html = _sb_notes(DEFAULT_BLEND)
+
+    rec_cards = []
+    for i, r in enumerate(SCENT_RECIPES):
+        bt = blend_texts(r["ids"])
+        ings = "".join(
+            f'<span class="ing" style="--ic:{STAGE_INK[SCENT_BY_ID[x]["stage"]]}"><i aria-hidden="true">{esc(SCENT_BY_ID[x]["symbol"])}</i>'
+            f'{esc(SCENT_BY_ID[x]["name_ko"])}<small>{esc(SCENT_BY_ID[x]["stage"].upper())}</small></span>'
+            for x in r["ids"]
+        )
+        rec_cards.append(
+            f'<article class="rec">'
+            f'<div class="no">RECIPE {i + 1:02d} · {esc(r["sub"])}</div>'
+            f'<h3>{esc(r["name"])}</h3>'
+            f'<div class="ings">{ings}</div>'
+            f'<p>{esc(r["why"])}</p>'
+            f'{_recipe_bar(bt["pct"])}'
+            f'<div class="dir">방향 — {esc(bt["direction"])}</div>'
+            f'<div class="use"><b>쓰는 법</b> {esc(r["use"])}</div>'
+            f'</article>'
+        )
+
+    ratio_rows = [
+        ("오 드 코롱 <small>Eau de Cologne</small>", "2~5%", "약 1~2시간", "사우나·목욕 직후 가볍게"),
+        ("오 드 뚜왈렛 <small>Eau de Toilette</small>", "5~15%", "약 3~5시간", "일상 외출, 잦은 덧뿌림"),
+        ("오 드 퍼퓸 <small>Eau de Parfum</small>", "15~20% 이상", "약 6시간 이상", "저녁, 여행, 오래 남기고 싶은 향"),
+        ("롤온 오일 <small>Carrier oil</small>", "오일 5~15% · 캐리어 85~95%", "피부·오일에 따라 다름", "알코올 없이 몸 가까이"),
+    ]
+    ratio_html = "".join(
+        f'<tr><td><b>{t}</b></td><td>{esc(r)}</td><td>{esc(d)}</td><td>{esc(u)}</td></tr>'
+        for t, r, d, u in ratio_rows
+    )
+
+    steps = [
+        ("향 조합 정하기", "위 블렌더나 레시피 6선에서 2~4개를 고릅니다. 첫 향·몸통 향·잔향을 하나씩 두는 3원 구성이 가장 안정적입니다."),
+        ("부향률 정하기", "가볍게 쓰려면 오 드 코롱(2~5%), 일상용은 오 드 뚜왈렛(5~15%), 오래 남기려면 오 드 퍼퓸(15~20% 이상)을 고릅니다."),
+        ("향료 배합하기", "블렌더의 비율 예시대로 향료를 작은 병에 먼저 배합하고 흔들어 1~2일 두면 향이 고르게 섞입니다."),
+        ("베이스에 녹이기", "향료 10mL라면 향수용 에탄올 90mL(또는 캐리어 오일)에 천천히 붓고 흔듭니다. 알코올 향이 날카로우면 1~2주 더 둡니다."),
+        ("숙성하기", "서늘하고 어두운 곳에서 2~4주 이상 둡니다. 며칠에 한 번 가볍게 흔들고, 직사광선과 높은 온도를 피하세요."),
+        ("시험 사용하기", "손목 안쪽이나 팔 안쪽에 한 번 뿌려 24시간 이상 지켜본 뒤 사용합니다. 자극이 느껴지면 사용을 멈추고 씻어 냅니다."),
+    ]
+    steps_html = "".join(f'<li><b>{esc(t)}</b>{esc(x)}</li>' for t, x in steps)
+
+    safety = [
+        "<b>의학적 효능이 아닙니다.</b> 이 가이드와 향기 원소표의 향 설명은 후각과 화학에 대한 것이며, 치료·예방 같은 의학적 효능을 뜻하지 않습니다. 에센셜 오일은 의약품이 아닙니다.",
+        "에센셜 오일 원액을 피부에 직접 바르지 말고, 향수는 반드시 <b>패치 테스트</b> 후 사용합니다.",
+        "임신 중이거나 영유아·반려동물이 있는 공간에서는 사용 전 전문가 안내를 확인하고, 밀폐된 공간에서 흡입을 오래 하지 않습니다.",
+        "향수와 에탄올은 <b>인화성</b>이 있어 불 가까이에 두지 말고, 어린이 손에 닿지 않는 곳에 보관합니다. 삼키지 않습니다.",
+        "냉압착 시트러스 오일 등 일부 오일은 햇빛 아래 피부에 자극을 줄 수 있어, 향수의 자외선 사용에는 저농도로 씁니다.",
+        "사우나 로일리에 오일을 넣을 때는 물에 희석한 소량만 쓰고, 바닥 미끄럼에 주의합니다.",
+    ]
+    safety_html = "".join(f"<li>{s}</li>" for s in safety)
+
+    faq = [
+        ("향 조합은 몇 개까지 섞는 게 좋나요?",
+         "기본은 2~4개입니다. 첫 향·몸통 향·잔향에서 하나씩 고른 3원 구성이 가장 안정적이고, 대지·연기는 미량으로 더하거나 빼는 정도가 좋습니다. 4개를 넘기면 서로 비슷한 성분(예: α-Pinene을 함께 가진 소나무·노간주·편백)이 겹쳐 향의 결이 뭉개지기 쉽습니다."),
+        ("향수 만들 때 부향률은 어떻게 정하나요?",
+         "오 드 코롱 2~5%, 오 드 뚜왈렛 5~15%, 오 드 퍼퓸 15~20% 이상이 일반적으로 안내되는 범위입니다. 처음이라면 10% 오 드 뚜왈렛으로 시작해 취향에 따라 향료를 늘리거나 줄이세요."),
+        ("사우나 로일리 물에는 향을 얼마나 넣나요?",
+         "에센셜 오일 기준 물 1L에 총 3~5방울을 예시로 듭니다. 오일을 로일리 물에 미리 풀어 돌에 붓고, 물에 넣은 오일을 마시거나 원액을 피부에 바르지 않습니다."),
+        ("향은 얼마나 숙성해야 하나요?",
+         "서늘하고 어두운 곳에 2~4주 두면 알코올의 날카로운 각이 가라앉고 향이 둥글어집니다. 나무·잔향 중심은 더 길게, 시트러스 중심은 짧게 두는 편이 좋습니다."),
+        ("향기 원소표의 효능을 기대해도 되나요?",
+         "아닙니다. LÖYLY SCENT TABLE의 휘발 단계와 향의 설명은 후각과 화학 설명을 위한 분류이며, 치료·예방 같은 의학적 효능을 뜻하지 않습니다."),
+    ]
+    faq_html = "".join(
+        f'<div><span class="faq-i" aria-hidden="true">Q{i + 1:02d}</span><dt class="faq-q">{esc(q)}</dt><dd class="faq-a">{esc(a)}</dd></div>'
+        for i, (q, a) in enumerate(faq)
+    )
+
+    rel = [
+        ("SCENT TABLE · 홈", "LÖYLY SCENT TABLE — 사우나 · 숲 향기 원소표", "사우나·온천·숲의 향기 요소 20종을 원천·휘발성 성분·향의 결로 정리한 원소표와 원소별 상세.", f"{prefix}#scent-table"),
+        ("GUIDE · 사우나 추천", "사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드", "열·습도·물·향·건축 비례 다섯 기준과 체크리스트, 지도에서 고른 프라이빗 사우나 후보 15곳.", f"{prefix}guide/private-sauna/"),
+        ("MAP · 사우나 지도", f"6개국 {ALL_TOTAL}곳 사우나·온천 지도", "향을 찾아갈 수 있는 실제 공간 — 전국 53곳과 해외 5개국 61곳.", f"{prefix}map/"),
+        ("JOURNAL 08 · 핀란드", "헬싱키, 스스로 불을 지피는 사우나 — 솜파사우나", "장작 연기와 그을린 나무 냄새가 가득한 공동 사우나의 기록.", f"{prefix}journal/sompasauna/"),
+    ]
+    rel_html = "".join(
+        f'<a class="rel-link" href="{href}"><span class="k">{esc(k)}</span><span class="t">{esc(t)}</span><span class="d">{esc(d)}</span></a>'
+        for k, t, d, href in rel
+    )
+
+    webpage = {
+        "@context": "https://schema.org", "@type": "WebPage", "@id": url, "url": url,
+        "name": title, "description": desc, "inLanguage": "ko-KR",
+        "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{BASE}/"},
+        "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{BASE}/"},
+            {"@type": "ListItem", "position": 2, "name": "가이드", "item": f"{BASE}/#guides"},
+            {"@type": "ListItem", "position": 3, "name": "향 · 향 조합 · 향수 만들기 가이드", "item": url},
+        ]},
+        "about": [{"@type": "Thing", "name": "향"}, {"@type": "Thing", "name": "향 조합"}, {"@type": "Thing", "name": "향수 만들기"}],
+    }
+    howto = {
+        "@context": "https://schema.org", "@type": "HowTo",
+        "name": "집에서 향수 만들기 — 향 조합과 부향률 기초",
+        "description": "향기 원소 20종 중 2~4개를 골라 향을 조합하고, 부향률에 따라 오 드 코롱·오 드 뚜왈렛·오 드 퍼퓸을 만들어 숙성하는 순서입니다.",
+        "totalTime": "P28D",
+        "supply": ["향료(에센셜 오일 블렌드)", "향수용 에탄올(95% 이상) 또는 캐리어 오일", "스프레이 또는 롤온 용기", "라벨"],
+        "tool": ["전자저울 또는 방울 계량 도구", "스포이트", "작은 유리병"],
+        "step": [
+            {"@type": "HowToStep", "position": i + 1, "name": t, "text": x} for i, (t, x) in enumerate(steps)
+        ],
+    }
+    faqpage = {
+        "@context": "https://schema.org", "@type": "FAQPage", "@id": url + "#faq",
+        "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq
+        ],
+    }
+    h = head(
+        title=title, desc=desc, canonical=url, prefix=prefix, og_image="assets/images/og/og-default.jpg",
+        jsonld=[webpage, howto, faqpage],
+        keywords="향, 향 조합, 향수 만들기, 향 블렌더, 향기 원소표, LÖYLY SCENT TABLE, 에센셜 오일, 사우나 로일리, 사우나 향, 디퓨저, 오 드 코롱, 오 드 뚜왈렛, 오 드 퍼퓸, 부향률, 향수 숙성, 뢰일리클럽, 뢰일리 클럽",
+    )
+
+    body = f"""
+<section class="page-head page-head--guide">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <span class="reg reg--tl" aria-hidden="true"></span>
+  <span class="reg reg--tr" aria-hidden="true"></span>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치">
+      <a href="{prefix}">홈</a><span class="sep">/</span>
+      <a href="{prefix}#guides">가이드</a><span class="sep">/</span>
+      <span class="now">향 조합 · 향수 만들기</span>
+    </nav>
+    <p class="kicker kicker--light"><span class="rule"></span>GUIDE 02 · SCENT BLENDING · 향 · 향 조합</p>
+    <h1 class="page-mega"><span class="heavy">SCENT BLENDING</span><span class="thin">&amp; PERFUME AT HOME</span></h1>
+    <p class="page-ko">향 · 향 조합 · 향수 만들기 가이드 &amp; 인터랙티브 블렌더</p>
+    <p class="lede">향은 하나로 완성되지 않습니다. 빠르게 날아가는 첫 향(Top), 방의 성격을 정하는 몸통 향(Heart), 오래 남는 잔향(Base),
+      그리고 미량으로 공간을 기억하게 하는 대지·연기(Earth/Smoke). 뢰일리 클럽(뢰일리클럽)의 <strong>향기 원소표 20종</strong>을 그대로 도구로 옮겨,
+      <strong>향 조합</strong>을 직접 섞어 보고 <strong>향수 만들기</strong>의 부향률까지 이어지는 가이드입니다.</p>
+    <div class="hero-cta">
+      <a class="btn btn--ember" href="#blender">향 블렌더 열기 <span class="arr" aria-hidden="true">↓</span></a>
+      <a class="btn btn--outline-light" href="{prefix}guide/private-sauna/">사우나 추천 가이드 <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<div class="gd-body">
+  <div class="wrap">
+
+    <section class="gd-sec" aria-labelledby="gd-struct">
+      <div class="gd-head">
+        <p class="eyebrow">01 · THE STRUCTURE <span class="ko">향의 3단 구조</span></p>
+        <h2 id="gd-struct">향의 3단 구조 — Top · Heart · Base · Earth/Smoke</h2>
+        <p>향은 휘발하는 빠르기에 따라 세 겹, 여기에 대지·연기의 결을 더해 네 단계로 나눕니다. 위에 있는 향이 먼저 날아가고, 아래에 있는 향이 오래 남습니다.
+          사우나와 온천, 숲의 향기 요소 {len(SCENT_ELEMENTS)}종을 이 네 단계로 나눈 것이 뢰일리 클럽의 LÖYLY SCENT TABLE입니다.</p>
+      </div>
+      <div class="st-grid">{_stage_cards_html()}</div>
+      <div class="el-list-head">
+        <h3>{len(SCENT_ELEMENTS)} SCENT ELEMENTS <span>향기 원소 사전 — 타일과 같은 데이터</span></h3>
+        <p>스크립트 없이도 읽히도록 {len(SCENT_ELEMENTS)}종 원소의 원천·향의 결·사우나 맥락을 모두 적었습니다. 데이터는 CC BY 4.0으로 열려 있습니다.</p>
+      </div>
+      {_stage_elements_html()}
+    </section>
+
+  </div>
+
+  <section class="gd-dark sb-sec" id="blender" aria-labelledby="sb-title">
+    <div class="grid-bg grid-bg--faint" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="gd-head">
+        <p class="eyebrow eyebrow--light">02 · SCENT BLENDER <span class="ko">인터랙티브 향 조합 도구</span></p>
+        <h2 id="sb-title">향 조합 블렌더 — 2~4개를 골라 섞어 보세요</h2>
+        <p>아래 {len(SCENT_ELEMENTS)}종 원소 타일에서 2~4개를 고르면, 선택한 원소의 휘발 단계를 바탕으로 <strong>Top · Heart · Base · Earth</strong> 비율과
+          사우나 로일리·디퓨저·개인 향수의 비율 예시, 감각 노트를 바로 계산합니다. 선택은 화면 안에서만 쓰이고 어디에도 저장되지 않습니다.</p>
+      </div>
+      <div class="sb-wrap">
+        <div>
+          <div class="sb-grid" id="sbGrid" role="group" aria-label="향기 원소 20종 — 2~4개를 골라 향 조합 만들기">{tiles_html}</div>
+          <p class="sb-hint">타일을 다시 누르면 선택이 해제됩니다 · 2~4개 · 최대 4개까지</p>
+          <noscript><p class="sb-noscript">향 조합 블렌더는 자바스크립트로 동작합니다. 스크립트가 꺼져 있어도 아래의 ‘실전 향 조합 레시피 6선’은 그대로 읽고 따라 할 수 있습니다.</p></noscript>
+        </div>
+        <aside class="sb-panel" id="sbPanel" aria-label="향 조합 결과">
+          <div class="sb-panel-in">
+            <div class="sb-top"><span>BLEND · 향 조합</span><span class="sb-count"><b id="sbCount">{len(DEFAULT_BLEND)}</b> / 4 선택</span></div>
+            <div class="sb-picked" id="sbPicked">{chips_html}</div>
+            <p class="sb-msg" id="sbMsg" aria-live="polite"></p>
+            <div class="sb-bars" id="sbBars">{bars_html}</div>
+            <div class="sb-block">
+              <div class="sb-k">이 조합의 방향</div>
+              <p class="sb-dir" id="sbDir">{esc(init_text["direction"])}</p>
+            </div>
+            <div class="sb-block">
+              <div class="sb-k">추천 용도와 비율 예시</div>
+              <div class="sb-use">
+                <div class="sb-use-row"><span class="u">사우나<br>로일리 아로마</span><span class="v" id="sbUseSauna"><b>물 1L에 총 4방울</b> — {esc(init_text["sauna"])}<br><span class="sub">에센셜 오일 기준. 로일리 물에 미리 희석해 돌에 붓습니다.</span></span></div>
+                <div class="sb-use-row"><span class="u">디퓨저</span><span class="v" id="sbUseDiffuser"><b>발향액 100mL에 오일 약 10mL</b> — {esc(init_text["diffuser"])}<br><span class="sub">무수 에탄올 또는 발향제 90mL에 섞어 스틱 디퓨저로.</span></span></div>
+                <div class="sb-use-row"><span class="u">개인 향수</span><span class="v" id="sbUsePerfume"><b>오 드 퍼퓸 100mL에 향료 20mL</b> — {esc(init_text["perfume"])}<br><span class="sub">향수용 에탄올(또는 캐리어 오일) 80mL, 서늘한 곳에서 2~4주 숙성.</span></span></div>
+              </div>
+            </div>
+            <div class="sb-block">
+              <div class="sb-k">감각 노트</div>
+              <ul class="sb-notes" id="sbNotes">{notes_html}</ul>
+            </div>
+            <button type="button" class="sb-reset" id="sbReset">선택 초기화</button>
+            <p class="sb-note">비율은 에센셜 오일 기준의 예시이며 원료·농도에 따라 달라집니다. 향의 설명은 후각과 화학에 대한 것이고, 치료·예방 등 의학적 효능을 뜻하지 않습니다.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="gd-sec" aria-labelledby="gd-rec">
+      <div class="gd-head">
+        <p class="eyebrow">03 · SIX RECIPES <span class="ko">실전 향 조합 레시피</span></p>
+        <h2 id="gd-rec">실전 향 조합 레시피 6선</h2>
+        <p>향기 원소표 20종의 코드로 만든 여섯 가지 조합입니다. 각 카드의 비율 막대는 블렌더와 같은 규칙(첫 향 1.5 · 몸통 향 1.2 · 잔향 0.8 · 대지 0.5 가중)으로 계산한 예시이며,
+          스크립트 없이도 그대로 읽고 따라 할 수 있습니다.</p>
+      </div>
+      <div class="rec-grid">{''.join(rec_cards)}</div>
+    </section>
+
+    <section class="gd-sec" aria-labelledby="gd-perfume">
+      <div class="gd-head">
+        <p class="eyebrow">04 · PERFUME AT HOME <span class="ko">집에서 향수 만들기</span></p>
+        <h2 id="gd-perfume">집에서 향수 만들기 기초 — 부향률과 숙성</h2>
+        <p>향수 만들기의 첫 결정은 향 조합이 아니라 부향률입니다. 같은 조합도 향료가 몇 퍼센트 들어가느냐에 따라 코롱이 되고 오 드 퍼퓸이 됩니다.
+          아래 수치는 일반적으로 안내되는 범위이며, 원료와 브랜드에 따라 달라집니다.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="ratio-table">
+          <thead><tr><th scope="col">유형</th><th scope="col">향료(부향률)</th><th scope="col">일반적 지속 시간</th><th scope="col">어울리는 사용</th></tr></thead>
+          <tbody>{ratio_html}</tbody>
+        </table>
+      </div>
+      <div class="gd-prose">
+        <h3>알코올과 캐리어 — 무엇에 녹일까</h3>
+        <p>스프레이 향수의 베이스는 향수용 에탄올(95% 이상)입니다. 향료 X%, 에탄올 100−X%로 섞는 것이 기본이고,
+          예를 들어 오 드 뚜왈렛 10%라면 향료 10mL에 에탄올 90mL입니다. 롤온이나 오일 향수를 원하면 향료를 호호바·스위트아몬드 같은 캐리어 오일에 5~15%로 녹입니다.
+          증류수는 향수를 흐리게 할 수 있어 소량만 쓰거나 넣지 않습니다.</p>
+        <h3>만드는 순서</h3>
+        <ol class="howto">{steps_html}</ol>
+      </div>
+      <div class="safety">
+        <div class="k">SAFETY NOTE · 안전 안내</div>
+        <ul>{safety_html}</ul>
+      </div>
+    </section>
+
+    <section class="gd-sec" aria-labelledby="gd-faq">
+      <div class="gd-head">
+        <p class="eyebrow">05 · FAQ <span class="ko">자주 묻는 질문</span></p>
+        <h2 id="gd-faq">향 조합 · 향수 만들기 자주 묻는 질문</h2>
+      </div>
+      <dl class="faq-dl">{faq_html}</dl>
+    </section>
+
+    <section class="gd-sec" aria-labelledby="gd-rel">
+      <div class="gd-head">
+        <p class="eyebrow">06 · KEEP READING <span class="ko">이어서 읽기</span></p>
+        <h2 id="gd-rel">이어서 읽을 글</h2>
+      </div>
+      <div class="rel-links">{rel_html}</div>
+    </section>
+  </div>
+</div>
+"""
+
+    sb_elements = [
+        {"id": e["id"], "symbol": e["symbol"], "name_ko": e["name_ko"], "name_en": e["name_en"],
+         "stage": e["stage"], "mark": e["mark"], "compound": e["compound"], "character_ko": e["character_ko"]}
+        for e in SCENT_ELEMENTS
+    ]
+    sb_stages = [{"key": s["key"], "mark": s["mark"], "name": s["name"], "name_ko": s["name_ko"]} for s in SCENT["stages"]]
+    sb_data = json.dumps({"elements": sb_elements, "stages": sb_stages, "init": DEFAULT_BLEND}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    extra = f'<script>window.LOYLY_SB = {sb_data};</script>\n' + SB_SCRIPT
+    out = page_shell(prefix=prefix, active="guide", head_html=h, body=body, extra_scripts=extra, body_attrs='data-page="guide-scent"')
+    d = WEB / "guide" / "scent-blending"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(out, encoding="utf-8")
+
+
+SB_SCRIPT = r"""<script>
+(function(){
+  var D = window.LOYLY_SB;
+  if (!D) return;
+  var W = {top:1.5, heart:1.2, base:0.8, earth:0.5};
+  var KEYS = D.stages.map(function(s){ return s.key; });
+  var SHORT = {top:'첫 향', heart:'몸통 향', base:'잔향', earth:'대지·연기'};
+  var MAX = 4;
+  var byId = {};
+  D.elements.forEach(function(e){ byId[e.id] = e; });
+  var picked = (D.init || []).slice();
+  var tiles = Array.prototype.slice.call(document.querySelectorAll('#sbGrid .el'));
+  var countEl = document.getElementById('sbCount');
+  var pickedEl = document.getElementById('sbPicked');
+  var msgEl = document.getElementById('sbMsg');
+  var dirEl = document.getElementById('sbDir');
+  var notesEl = document.getElementById('sbNotes');
+  var saunaEl = document.getElementById('sbUseSauna');
+  var diffEl = document.getElementById('sbUseDiffuser');
+  var perfEl = document.getElementById('sbUsePerfume');
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function calc(ids){
+    var counts = {top:0, heart:0, base:0, earth:0};
+    ids.forEach(function(id){ var e = byId[id]; if (e) counts[e.stage] += 1; });
+    var tot = 0, score = {};
+    KEYS.forEach(function(k){ score[k] = counts[k] * W[k]; tot += score[k]; });
+    var pct = {}; KEYS.forEach(function(k){ pct[k] = 0; });
+    if (tot <= 0) return pct;
+    var raw = {}, floors = {}, used = 0;
+    KEYS.forEach(function(k){ raw[k] = score[k] / tot * 100; floors[k] = Math.floor(raw[k]); used += floors[k]; });
+    var order = KEYS.slice().sort(function(a,b){ return (raw[b] - floors[b]) - (raw[a] - floors[a]); });
+    for (var i = 0; i < 100 - used; i++) floors[order[i % order.length]] += 1;
+    return floors;
+  }
+  function alloc(pct, units){
+    var raw = {}, floors = {}, used = 0;
+    KEYS.forEach(function(k){ raw[k] = pct[k] / 100 * units; floors[k] = Math.floor(raw[k]); used += floors[k]; });
+    var order = KEYS.slice().sort(function(a,b){ return (raw[b] - floors[b]) - (raw[a] - floors[a]); });
+    for (var i = 0; i < units - used; i++) floors[order[i % order.length]] += 1;
+    return floors;
+  }
+  function fmt(units, suffix, div){
+    var parts = [];
+    KEYS.forEach(function(k){
+      var v = div ? units[k] / div : units[k];
+      if (v) parts.push(SHORT[k] + ' ' + (div ? (Math.round(v * 10) / 10) : v) + suffix);
+    });
+    return parts.length ? parts.join(' · ') : '—';
+  }
+  function direction(p){
+    if (p.earth >= 18) return '대지·연기 중심 — 저녁 휴식의 사우나 로일리와 겨울 디퓨저';
+    if (p.top >= 45) return '청량·시트러스 중심 — 모닝 로일리, 냉수욕 전 아로마';
+    if (p.base >= 40) return '잔향·목향 중심 — 개인 향수와 침실 디퓨저';
+    if (p.heart >= 45) return '허브·꽃 중심 — 저온 사우나와 휴게 라운지';
+    return '균형형 — 사우나 로일리와 디퓨저 모두 무난';
+  }
+  function render(message){
+    tiles.forEach(function(t){
+      var on = picked.indexOf(t.getAttribute('data-el')) !== -1;
+      t.classList.toggle('is-on', on);
+      t.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    countEl.textContent = picked.length;
+    var chips = [];
+    picked.forEach(function(id){
+      var e = byId[id]; if (!e) return;
+      chips.push('<span class="sb-chip"><i aria-hidden="true">' + esc(e.symbol) + '</i>' + esc(e.name_ko) +
+        '<button type="button" data-remove="' + esc(id) + '" aria-label="' + esc(e.name_ko) + ' 선택 해제">×</button></span>');
+    });
+    pickedEl.innerHTML = chips.length ? chips.join('') : '<span class="sb-empty">아직 고른 원소가 없습니다. 타일에서 2~4개를 골라 보세요.</span>';
+    var pct = calc(picked);
+    KEYS.forEach(function(k){
+      var bar = document.querySelector('.sb-bar[data-bar="' + k + '"]');
+      if (!bar) return;
+      bar.querySelector('.fill').style.width = pct[k] + '%';
+      bar.querySelector('.pct').textContent = pct[k] + '%';
+    });
+    if (!picked.length) {
+      dirEl.textContent = '타일에서 2~4개를 골라 주세요.';
+      saunaEl.innerHTML = diffEl.innerHTML = perfEl.innerHTML = '—';
+      notesEl.innerHTML = '<li class="sb-empty-li">아직 고른 원소가 없습니다.</li>';
+      msgEl.textContent = message || '';
+      return;
+    }
+    dirEl.textContent = direction(pct);
+    var d4 = alloc(pct, 4), d20 = alloc(pct, 20), d40 = alloc(pct, 40);
+    saunaEl.innerHTML = '<b>물 1L에 총 4방울</b> — ' + esc(fmt(d4, '방울', 0)) + '<br><span class="sub">에센셜 오일 기준. 로일리 물에 미리 희석해 돌에 붓습니다.</span>';
+    diffEl.innerHTML = '<b>발향액 100mL에 오일 약 10mL</b> — ' + esc(fmt(d20, 'mL', 2)) + '<br><span class="sub">무수 에탄올 또는 발향제 90mL에 섞어 스틱 디퓨저로.</span>';
+    perfEl.innerHTML = '<b>오 드 퍼퓸 100mL에 향료 20mL</b> — ' + esc(fmt(d40, 'mL', 2)) + '<br><span class="sub">향수용 에탄올(또는 캐리어 오일) 80mL, 서늘한 곳에서 2~4주 숙성.</span>';
+    var notes = [];
+    picked.forEach(function(id){
+      var e = byId[id]; if (!e) return;
+      notes.push('<li><b>' + esc(e.symbol) + ' · ' + esc(e.name_ko) + '</b><span>' + esc(e.character_ko) + '</span></li>');
+    });
+    notesEl.innerHTML = notes.join('');
+    if (message) msgEl.textContent = message;
+    else if (picked.length < 2) msgEl.textContent = '두 개 이상 골라야 조합이 만들어집니다.';
+    else msgEl.textContent = '';
+  }
+  tiles.forEach(function(t){
+    t.addEventListener('click', function(){
+      var id = t.getAttribute('data-el');
+      var at = picked.indexOf(id);
+      if (at !== -1) { picked.splice(at, 1); render(''); return; }
+      if (picked.length >= MAX) { render('최대 4개까지 섞을 수 있습니다 — 하나를 빼고 다시 골라 주세요.'); return; }
+      picked.push(id); render('');
+    });
+  });
+  pickedEl.addEventListener('click', function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-remove]') : null;
+    if (!b) return;
+    var id = b.getAttribute('data-remove');
+    var at = picked.indexOf(id);
+    if (at !== -1) picked.splice(at, 1);
+    render('');
+  });
+  var resetBtn = document.getElementById('sbReset');
+  if (resetBtn) resetBtn.addEventListener('click', function(){ picked = []; render(''); });
+  render('');
+})();
+</script>"""
+
+
 # ------------------------------------------------------------------ sitemap / rss / robots / 404
 def build_sitemap():
     latest_date = max(iso_date(j.get("datePublished")) for j in JOURNALS)
@@ -1456,6 +2406,13 @@ def build_sitemap():
     <lastmod>{latest_date}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+  </url>""")
+    for gslug, gpri in (("private-sauna", "0.9"), ("scent-blending", "0.9")):
+        rows.append(f"""  <url>
+    <loc>{absurl(f'guide/{gslug}/')}</loc>
+    <lastmod>{latest_date}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>{gpri}</priority>
   </url>""")
     for j in JOURNALS:
         d = iso_date(j.get("datePublished"))
@@ -1610,6 +2567,8 @@ def main():
         build_journal(j)
     build_map()
     build_about()
+    build_guide_private_sauna()
+    build_guide_scent_blending()
     build_sitemap()
     build_rss()
     build_robots()
@@ -1617,7 +2576,7 @@ def main():
     build_font()
     (WEB / ".nojekyll").write_text("", encoding="utf-8")
     # 요약
-    pages = ["index.html", "map/index.html", "about/index.html"] + [f"journal/{j['id']}/index.html" for j in JOURNALS]
+    pages = ["index.html", "map/index.html", "about/index.html", "guide/private-sauna/index.html", "guide/scent-blending/index.html"] + [f"journal/{j['id']}/index.html" for j in JOURNALS]
     total = 0
     for p in pages:
         fp = WEB / p

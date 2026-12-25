@@ -43,6 +43,7 @@ PUBLISHED = {
     "szechenyi": "2026-12-14",
     "bluelagoon": "2026-12-21",
     "sompasauna": "2026-12-24",
+    "rajaportti": "2026-12-25",
 }
 
 

@@ -24,6 +24,25 @@
   var OV_KIND = { onsen: '온천', sauna: '사우나', spa: '스파호텔' };
   var CCNAME = { kr: '한국', jp: '일본', cn: '중국', tw: '대만', isl: '아이슬란드', nz: '뉴질랜드' };
 
+  /* ---------------- search ---------------- */
+  function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function qTokens() { return state.q ? state.q.split(' ').filter(Boolean) : []; }
+  function searchText(o) {
+    var parts = [o.name, o.local, o.area, o.region, o.feature, o.water, o.hours, o.fee, o.note, o.address, o.why, o.src, o.caption, o.catLabel];
+    if (o.kind) parts.push(KIND_LABEL[o.kind] || OV_KIND[o.kind] || '');
+    if (o.type === 'spring') parts.push('온천지구 온천');
+    (o.specs || []).forEach(function (s) { parts.push(s.k, s.v); });
+    (o.hl || []).forEach(function (h) { parts.push(h.k, h.d); });
+    return norm(parts.filter(Boolean).join(' '));
+  }
+  function matchesQ(o) {
+    var t = qTokens();
+    if (!t.length) return true;
+    var h = searchText(o);
+    for (var i = 0; i < t.length; i++) { if (h.indexOf(t[i]) === -1) return false; }
+    return true;
+  }
+
   function kakaoMap(p) {
     return p.lat && p.lng
       ? 'https://map.kakao.com/link/map/' + encodeURIComponent(p.name) + ',' + p.lat + ',' + p.lng
@@ -51,7 +70,7 @@
   }
 
   /* ---------------- state ---------------- */
-  var state = { region: 'kr', kf: 'all', jp: 'all', sel: null };
+  var state = { region: 'kr', kf: 'all', jp: 'all', sel: null, q: '' };
 
   /* ---------------- Korea geometry ---------------- */
   var KM = D.korea.map, SEO = D.korea.seo;
@@ -110,7 +129,7 @@
   }
   var KALL = kAll();
   function kFiltered() {
-    return KALL.filter(function (e) { return state.kf === 'all' || e.group === state.kf; });
+    return KALL.filter(function (e) { return (state.kf === 'all' || e.group === state.kf) && matchesQ(e); });
   }
   function kSpots() {
     var vis = kFiltered();
@@ -237,18 +256,43 @@
     var sel = listEntries.filter(function (e) { return e.id === state.sel; })[0] || null;
     if (sel) {
       $('#spotCard').innerHTML = sel.type === 'spring' ? springCard(sel) : placeCard(sel);
+    } else {
+      $('#spotCard').innerHTML = emptyCard();
     }
     renderList(listEntries);
     var title = $('#listTitle');
-    if (title) title.innerHTML = '한국 · ' + (GROUP_LABEL[state.kf] || '전체') + ' <span>' + listEntries.length + '곳</span>';
+    if (title) title.innerHTML = '한국 · ' + (GROUP_LABEL[state.kf] || '전체') + (state.q ? ' · “' + esc(state.q) + '”' : '') + ' <span>' + listEntries.length + '곳</span>';
+    setStatus('한국', listEntries.length);
     var note = $('#mapNote');
-    if (note) note.textContent = '핀은 시설 소재지의 대략적 위치이며, 가까운 곳은 조금씩 어긋나게 찍었습니다. 핀을 누르면 설명과 카카오맵 길찾기가 열립니다.'
-      + (g.rest.length ? ' 좌표가 공개되지 않은 ' + g.rest.length + '곳은 핀 대신 아래 목록에서만 소개합니다.' : '');
+    if (note) note.textContent = state.q
+      ? '“' + state.q + '” 검색 결과 ' + listEntries.length + '곳을 표시하고 있습니다. 검색어를 지우면 전체 목록으로 돌아갑니다.'
+      : '핀은 시설 소재지의 대략적 위치이며, 가까운 곳은 조금씩 어긋나게 찍었습니다. 핀을 누르면 설명과 카카오맵 길찾기가 열립니다.'
+        + (g.rest.length ? ' 좌표가 공개되지 않은 ' + g.rest.length + '곳은 핀 대신 아래 목록에서만 소개합니다.' : '');
+  }
+
+  function emptyCard() {
+    return '<div class="spot-empty-card">'
+      + '<div class="spot-empty-k">NO RESULTS · 0</div>'
+      + '<p class="spot-empty-t">조건에 맞는 시설이 없습니다.</p>'
+      + '<p class="spot-empty-d">' + (state.q ? '검색어 “' + esc(state.q) + '”에 맞는 곳을 찾지 못했습니다. 다른 낱말로 찾거나 지역·분류를 바꿔 보세요.' : '이 분류에는 등록된 곳이 없습니다. 분류를 바꿔 보세요.') + '</p>'
+      + (state.q ? '<button type="button" class="linkout linkout--main" data-clear-search>검색어 지우기</button>' : '')
+      + '</div>';
+  }
+
+  function setStatus(regionName, n) {
+    var el = $('#mapResultStatus');
+    if (el) el.textContent = regionName + ' 검색 결과 ' + n + '곳' + (state.q ? ' · “' + state.q + '”' : '');
   }
 
   function renderList(entries) {
     var list = $('#spotList');
     if (!list) return;
+    if (!entries.length) {
+      list.innerHTML = '<div class="spot-empty">조건에 맞는 시설이 없습니다.'
+        + (state.q ? ' <button type="button" class="spot-empty-clear" data-clear-search>검색어 지우기</button>' : '')
+        + '</div>';
+      return;
+    }
     list.innerHTML = entries.map(function (e, i) {
       var sub = e.type === 'spring' ? '온천 · ' + e.region : (KIND_LABEL[e.kind] || '') + ' · ' + e.region;
       return '<button type="button" class="spot-item' + (e.id === state.sel ? ' is-on' : '') + '" data-id="' + esc(e.id) + '">'
@@ -267,7 +311,7 @@
     var M = D.overseasMaps[cc], I = M.inset;
     var pts = [], ins = [], all = [];
     D.overseas.filter(function (o) {
-      return o.country === cc && (cc !== 'jp' || state.jp === 'all' || o.kind === state.jp);
+      return o.country === cc && (cc !== 'jp' || state.jp === 'all' || o.kind === state.jp) && matchesQ(o);
     }).forEach(function (o) {
       var t = { kind: o.kind, id: o.id, name: o.name, region: o.region, area: o.area, lat: o.lat, lng: o.lng, ref: o, type: 'overseas' };
       if (I && o.lat >= I.minlat && o.lat <= I.maxlat && o.lng >= I.minlon && o.lng <= I.maxlon) {
@@ -333,6 +377,7 @@
     var sel = null;
     g.all.forEach(function (pt) { if (pt.id === state.sel) sel = pt.ref; });
     if (sel) $('#spotCard').innerHTML = overseasCard(sel);
+    else $('#spotCard').innerHTML = emptyCard();
     renderList(g.all.map(function (pt) { return pt.ref; }).map(function (p) {
       var e = {}; for (var k in p) e[k] = p[k];
       e.type = 'overseas'; e.kind = p.kind; return e;
@@ -340,10 +385,13 @@
     var title = $('#listTitle');
     if (title) {
       var sub = cc === 'jp' && state.jp !== 'all' ? ' · ' + (OV_KIND[state.jp] || '') : '';
-      title.innerHTML = CCNAME[cc] + sub + ' <span>' + g.all.length + '곳</span>';
+      title.innerHTML = CCNAME[cc] + sub + (state.q ? ' · “' + esc(state.q) + '”' : '') + ' <span>' + g.all.length + '곳</span>';
     }
+    setStatus(CCNAME[cc], g.all.length);
     var note = $('#mapNote');
-    if (note) note.textContent = CCNAME[cc] + ' 지도 · 핀은 시설의 대략적 위치이며, 가까운 곳은 조금씩 어긋나게 찍었습니다. 핀을 누르면 설명과 구글맵 길찾기가 열립니다.';
+    if (note) note.textContent = state.q
+      ? '“' + state.q + '” 검색 결과 ' + g.all.length + '곳을 표시하고 있습니다. 검색어를 지우면 전체 목록으로 돌아갑니다.'
+      : CCNAME[cc] + ' 지도 · 핀은 시설의 대략적 위치이며, 가까운 곳은 조금씩 어긋나게 찍었습니다. 핀을 누르면 설명과 구글맵 길찾기가 열립니다.';
   }
 
   /* ---------------- switching ---------------- */
@@ -387,6 +435,7 @@
 
   function goTo(id, opts) {
     opts = opts || {};
+    clearSearch(false);
     var k = KALL.filter(function (e) { return e.id === id; })[0];
     if (k) {
       state.kf = 'all'; state.region = 'kr';
@@ -422,6 +471,42 @@
     $('#legendOv').hidden = kr;
     if (kr) $('#insetOv').hidden = true;
   }
+
+  /* ---------------- search controls ---------------- */
+  var searchInput = $('#mapSearch');
+  var searchClear = $('#mapSearchClear');
+  function clearSearch(refocus) {
+    if (searchInput) searchInput.value = '';
+    state.q = '';
+    if (searchClear) searchClear.hidden = true;
+    if (refocus && searchInput) searchInput.focus();
+  }
+  function rerender() {
+    if (state.region === 'kr') renderKorea(); else renderOverseas();
+  }
+  function applySearch() {
+    state.q = norm(searchInput ? searchInput.value : '');
+    if (searchClear) searchClear.hidden = !(searchInput && searchInput.value.length);
+    state.sel = null;
+    rerender();
+  }
+  if (searchInput) {
+    searchInput.addEventListener('input', applySearch);
+    searchInput.addEventListener('search', applySearch);
+    searchInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && searchInput.value) {
+        e.preventDefault();
+        clearSearch(true);
+        state.sel = null;
+        rerender();
+      }
+    });
+  }
+  if (searchClear) searchClear.addEventListener('click', function () {
+    clearSearch(true);
+    state.sel = null;
+    rerender();
+  });
 
   /* ---------------- events ---------------- */
   var tabs = $('#regionTabs');
@@ -469,7 +554,9 @@
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-goto]');
-    if (b) { e.preventDefault(); goTo(b.getAttribute('data-goto')); }
+    if (b) { e.preventDefault(); goTo(b.getAttribute('data-goto')); return; }
+    var c = e.target.closest('[data-clear-search]');
+    if (c) { clearSearch(true); state.sel = null; rerender(); }
   });
 
   /* ---------------- boot ---------------- */

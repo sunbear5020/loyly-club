@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import base64
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -46,6 +47,77 @@ PUBLISHED = {
     "rajaportti": "2026-12-25",
 }
 
+
+
+# 웹 저널에서 따로 바로잡은 내용(오기 수정 등). 미니앱 원문보다 우선한다.
+# sync 때마다 미니앱의 옛 문장으로 되돌아가지 않도록 여기서 덮어쓴다.
+WEB_OVERRIDES = {
+    'ureshino': {
+        'place': "Takeo, Saga",
+        'title': "사가 다케오, 약초탕과 100도의 방 — 라칸노유",
+        'dek': "100도에 가까운 사우나. 어둠 속에서 빛이 흐르고, 방을 나서면 약초탕과 찬물이 기다립니다.",
+        'heroCap': "우레시노 온천의 강가 — 라칸노유가 있는 사가현 다케오시에서 차로 15분 남짓 떨어진 이웃 온천 마을이다. 자료 사진 · Totti / 위키미디어 공용 (CC BY-SA 4.0)",
+        'dateModified': "2026-12-27",
+        'correction': "2026-12-27 정정: 이 글의 첫 발행본은 라칸노유의 소재지를 우레시노로 적었습니다. 라칸노유는 사가현 다케오시(武雄市)의 미후네야마 라쿠엔 호텔(御船山楽園ホテル)에 있습니다. 글과 제목을 바로잡았고, 사진은 시설 내부가 아니라 이웃한 우레시노 온천 마을과 일본 목욕탕의 자료 사진입니다.",
+        'blocks': {
+            0: {
+                'v': "다케오는 규슈 사가현의 서쪽, 산으로 둘러싸인 온천 마을입니다. 마을 뒤로 미후네산이 서 있고, 그 기슭에 1845년에 조성된 정원 미후네야마 라쿠엔(御船山楽園)이 있습니다. 라칸노유는 그 정원 입구에 선 호텔, 미후네야마 라쿠엔 호텔(御船山楽園ホテル)의 대욕장입니다. JR 武雄温泉역에서 차로 5분 남짓. 골목을 지나 숲이 가까워지면, 증기가 오르는 방이 그 안에 있습니다. 이 글에 곁들인 사진은 시설 내부가 아니라, 이웃한 우레시노 온천 마을과 일본 목욕탕의 자료 사진입니다.",
+            },
+            1: {
+                'cap': "우레시노 온천 혼도리. 라칸노유가 있는 다케오에서 차로 15분 남짓 떨어진 이웃 온천 마을의 거리다. 자료 사진 · 위키미디어 공용",
+            },
+            2: {
+                'v': "라칸노유는 사우나와 온천을 함께 쓰는 시설입니다. 사우나의 온도는 100도에 가깝습니다. 예약한 시간에 맞춰 들어가면 방은 아직 어둡습니다. 벽과 천장, 앉는 자리가 돌과 나무로 둘러싸여 있습니다. 돌은 열을 오래 머금습니다.",
+            },
+            4: {
+                'v': "호텔 안과 정원의 폐허가 된 옛 목욕탕에서는 빛이 움직입니다. 팀랩(teamLab)의 미디어아트 ‘폐허와 유적: 린칸차노유(淋汗茶の湯)’가 안개와 벽면을 따라 흐르고, 어둠 속에서 그 빛만 남습니다. 사우나에서 흔히 기대하는 것은 열과 땀인데, 이 숲은 그 위에 시간을 얹습니다. 빛이 한 번 지나가는 동안 숨을 두 번 고르게 됩니다.",
+            },
+            6: {
+                'v': "이 시설의 사우나는 사우나슈란에서 2019~2021년 3년 연속 일본 1위에 오른 뒤 명예의 전당에 올랐습니다. 기록으로 남을 만한 이유는 온도나 설비보다, 방을 나선 뒤의 동선에 있는 듯합니다. 사우나에서 나오면 곧바로 약초탕이 있고, 그 옆에 찬물이 있습니다. 뜨거움과 차가움 사이에 다른 재료가 하나 더 끼어 있는 셈입니다.",
+            },
+            7: {
+                'cap': "창가에 앉은 손님. 사우나와 탕 사이의 이 자리가 이웃 온천 마을에서는 오래 머무는 곳이다. 자료 사진 · Yukiko Yamamoto / 위키미디어 공용 (CC BY 2.0)",
+            },
+            8: {
+                'v': "다케오의 물은 오래전부터 ‘피부에 좋은 물’로 불려 왔다. 그 말의 근거를 확인하러 온 것이 아니라, 그 말이 만들어진 시간을 느끼러 왔다.",
+                'by': "Takeo, 12월",
+            },
+            9: {
+                'v': "약초탕은 색이 짙습니다. 다케오의 온천은 자극이 적은 약알칼리성 단순 온천으로, 물이 부드러워 ‘미인의 물’로 불려 왔습니다. 약초 스팀 사우나에는 다케오에서 캔 쑥을 바탕으로 한 약초를 쓰고, 드라이 사우나의 뢰일리에는 이웃 우레시노에서 나는 호지차를 씁니다. 향은 강하지 않지만, 코끝에 오래 남습니다. 사우나의 열을 씻어내는 데는 이 향이 잘 맞습니다.",
+            },
+            10: {
+                'cap': "우레시노 온천 마을의 족욕장. 나무 기둥 아래 돌로 만든 발 담그는 자리가 있다. 자료 사진 · Peka / 위키미디어 공용 (CC BY-SA 4.0)",
+            },
+            11: {
+                'v': "이웃 우레시노에는 족욕장이 여럿 있습니다. 저녁이 되면 사람들이 신발을 벗고 나란히 앉아, 말없이 발만 담그고 있습니다. 온천 마을의 풍경은 대개 이렇습니다. 큰 시설보다 작은 탕과 긴 의자가 기억에 남습니다.",
+            },
+            12: {
+                'cap': "우레시노의 저녁 온천 거리. 자료 사진 · 위키미디어 공용",
+            },
+            13: {
+                'v': "돌아오는 길에 옷에서 약초 냄새가 납니다. 사우나의 열은 빨리 잊히지만, 물에 남은 향은 오래갑니다. 다케오에서 기억해야 할 것은 온도가 아니라 아마 이 향일 것입니다.",
+            },
+            14: {
+                'cap': "우레시노의 온천수로 만든 두부. 마을 식당의 마지막 접시. 자료 사진 · Yukiko Yamamoto / 위키미디어 공용 (CC BY 2.0)",
+            },
+            15: {
+                'v': "차로 15분 남짓 떨어진 우레시노에서는 온천수로 두부를 만듭니다. 물이 부드러워서인지 두부도 부드럽다는 말을 그 마을에서 처음 들었습니다. 근거를 확인할 방법은 없지만, 그 말이 오래된 마을에서 오래 쓰였다는 사실만으로도 한 끼가 됩니다.",
+            },
+        },
+    },
+}
+
+
+def apply_override(entry: dict) -> dict:
+    ov = WEB_OVERRIDES.get(entry.get("id"))
+    if not ov:
+        return entry
+    for k in ("flag", "country", "place", "date", "title", "dek", "heroCap", "dateModified", "correction"):
+        if k in ov:
+            entry[k] = ov[k]
+    for idx, patch in (ov.get("blocks") or {}).items():
+        entry["blocks"][idx].update(patch)
+    return entry
 
 # ------------------------------------------------------------------ JS literal parser
 class JSParseError(ValueError):
@@ -309,10 +381,18 @@ def sync_journals(html: str, inline: dict):
         srcmap = dict(prev_map)
         counter = len([k for k in prev_map if k != (e.get("hero") or "")])
 
+        def src_key(src: str) -> str:
+            # 미니앱에 인라인으로 박힌 data: 사진은 원문 대신 짧은 지문을 키로 저장해
+            # journals.json 이 base64 로 불어나지 않게 한다.
+            if src.startswith("data:"):
+                return "inline:" + hashlib.sha1(src.encode("utf-8")).hexdigest()[:20]
+            return src
+
         def convert(src: str, is_hero: bool = False) -> str:
             nonlocal counter
-            if src in srcmap:
-                return srcmap[src]
+            key = src_key(src)
+            if key in srcmap:
+                return srcmap[key]
             raw = image_ref_to_bytes(src, inline)
             if is_hero:
                 fname = "hero.jpg"
@@ -323,7 +403,7 @@ def sync_journals(html: str, inline: dict):
             if not dst.exists() or dst.stat().st_size == 0:
                 save_bytes(dst, raw)
             rel = f"images/journal/{jid}/{fname}"
-            srcmap[src] = rel
+            srcmap[key] = rel
             return rel
 
         hero_rel = convert(e["hero"], is_hero=True)
@@ -353,6 +433,7 @@ def sync_journals(html: str, inline: dict):
             "blocks": blocks,
             "_srcmap": srcmap,
         }
+        entry = apply_override(entry)
         result.append(entry)
         print(f"  journal {idx:02d} {jid}: photos={1 + sum(1 for b in blocks if b.get('t') == 'img')}")
     DATA.mkdir(parents=True, exist_ok=True)

@@ -870,6 +870,8 @@ def build_journal(j):
     hero_abs = absurl(f'assets/{j["hero"]}')
     date_pub = iso_date(j.get("datePublished"))
     date_iso = f"{date_pub}T09:30:00+09:00"
+    date_mod = iso_date(j.get("dateModified") or j.get("datePublished"))
+    date_mod_iso = f"{date_mod}T09:30:00+09:00"
     section = f'{j["country"]} · {j["place"]}'
 
     article = {
@@ -881,7 +883,7 @@ def build_journal(j):
         "url": url,
         "mainEntityOfPage": {"@type": "WebPage", "@id": url},
         "datePublished": date_iso,
-        "dateModified": date_iso,
+        "dateModified": date_mod_iso,
         "inLanguage": "ko-KR",
         "articleSection": "사우나 저널",
         "genre": "사우나·온천 에세이",
@@ -911,6 +913,7 @@ def build_journal(j):
         keywords=f'{j["title"]}, 사우나 저널, {j["country"]}, {j["place"]}, 사우나, 온천, 핀란드식 사우나',
         article_meta={
             "article:published_time": date_iso,
+            "article:modified_time": date_mod_iso,
             "article:section": "사우나 저널",
             "article:author": AUTHOR,
         },
@@ -934,6 +937,13 @@ def build_journal(j):
                 f'<figure class="art-fig wide"><img src="{prefix}assets/{b["src"]}" alt="{attr(alt_from_cap(cap, j["title"]))}" loading="lazy" decoding="async">'
                 f"<figcaption>{esc(cap)}</figcaption></figure>"
             )
+
+    correction_html = ""
+    if j.get("correction"):
+        correction_html = (
+            '<aside class="art-correction" role="note" aria-label="정정 안내">'
+            f'<b>정정 안내</b><p>{esc(j["correction"])}</p></aside>'
+        )
 
     # prev / next (circular)
     idx = [x["no"] for x in JOURNALS].index(j["no"])
@@ -986,6 +996,7 @@ def build_journal(j):
     <div class="wrap">
       <div class="art-body-in" itemprop="articleBody">
         {''.join(parts)}
+        {correction_html}
       </div>
     </div>
   </div>
@@ -1227,6 +1238,15 @@ def build_map():
       <div class="map-top">
         <div class="rtabs" id="regionTabs" role="tablist" aria-label="지역 선택">
           {''.join(tabs)}
+        </div>
+        <div class="map-search">
+          <label class="ms-label" for="mapSearch">SEARCH · 검색</label>
+          <div class="ms-box">
+            <input id="mapSearch" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="이름·지역·특징 검색 (예: 편백, 서울, 온천)" aria-describedby="mapSearchHint">
+            <button type="button" class="ms-clear" id="mapSearchClear" hidden aria-label="검색어 지우기">× 지우기</button>
+          </div>
+          <p class="ms-hint" id="mapSearchHint">선택한 지역 안에서 시설 이름·지역·특징을 검색합니다. 결과는 지도 핀과 아래 목록에 함께 표시됩니다.</p>
+          <p class="sr-only" id="mapResultStatus" role="status" aria-live="polite"></p>
         </div>
         <div class="maptools">
           <div class="chips" id="kFilters" role="group" aria-label="국내 분류">
@@ -1716,7 +1736,7 @@ def build_guide_private_sauna():
         ("JOURNAL 08 · 핀란드", "헬싱키, 스스로 불을 지피는 사우나 — 솜파사우나", "불을 지피는 공동 사우나와 연기 사우나의 공기를 기록했습니다.", f"{prefix}journal/sompasauna/"),
         ("JOURNAL 02 · 일본", "나가노 노지리호, 물이 식는 계절의 사우나", "호숫가의 통나무 사우나 — The Sauna의 3~5호동 3시간 대여 사례가 담긴 저널입니다.", f"{prefix}journal/nojiri/"),
         ("JOURNAL 01 · 핀란드", "헬싱키, 발트해를 품은 사우나 — 뢰일리", "항구 끝 사우나에서 바다로 이어지는 동선, 핀란드 사우나의 기준이 된 공간.", f"{prefix}journal/loyly/"),
-        ("JOURNAL 03 · 일본", "사가 우레시노, 약초탕과 100도의 방 — 라칸노유", "암반 사우나와 약초탕, 찬물이 이어지는 온천 마을의 기록.", f"{prefix}journal/ureshino/"),
+        ("JOURNAL 03 · 일본", "사가 다케오, 약초탕과 100도의 방 — 라칸노유", "100도에 가까운 사우나와 약초탕, 찬물이 이어지는 다케오의 기록.", f"{prefix}journal/ureshino/"),
     ]
     rel_html = "".join(
         f'<a class="rel-link" href="{href}"><span class="k">{esc(k)}</span><span class="t">{esc(t)}</span><span class="d">{esc(d)}</span></a>'
@@ -2152,7 +2172,7 @@ def build_guide_scent_blending():
         <p class="eyebrow eyebrow--light">02 · SCENT BLENDER <span class="ko">인터랙티브 향 조합 도구</span></p>
         <h2 id="sb-title">향 조합 블렌더 — 2~4개를 골라 섞어 보세요</h2>
         <p>아래 {len(SCENT_ELEMENTS)}종 원소 타일에서 2~4개를 고르면, 선택한 원소의 휘발 단계를 바탕으로 <strong>Top · Heart · Base · Earth</strong> 비율과
-          사우나 로일리·디퓨저·개인 향수의 비율 예시, 감각 노트를 바로 계산합니다. 선택은 화면 안에서만 쓰이고 어디에도 저장되지 않습니다.</p>
+          사우나 로일리·디퓨저·개인 향수의 비율 예시, 감각 노트를 바로 계산합니다. 선택은 서버에 저장되지 않고 지금 주소 링크의 해시(#blend=…)에만 담기며, ‘조합 노트 복사’나 ‘공유 링크 복사’로 그대로 보낼 수 있습니다.</p>
       </div>
       <div class="sb-wrap">
         <div>
@@ -2182,7 +2202,13 @@ def build_guide_scent_blending():
               <div class="sb-k">감각 노트</div>
               <ul class="sb-notes" id="sbNotes">{notes_html}</ul>
             </div>
-            <button type="button" class="sb-reset" id="sbReset">선택 초기화</button>
+            <div class="sb-actions">
+              <button type="button" class="sb-act sb-act--main" id="sbCopy">조합 노트 복사</button>
+              <button type="button" class="sb-act" id="sbShare">공유 링크 복사</button>
+              <button type="button" class="sb-reset" id="sbReset">선택 초기화</button>
+            </div>
+            <p class="sb-copied" id="sbCopyMsg" role="status" aria-live="polite"></p>
+            <p class="sb-share-hint">선택한 조합은 주소 링크의 <code>#blend=…</code>에 담깁니다. 링크를 그대로 보내면 같은 조합이 열립니다.</p>
             <p class="sb-note">비율은 에센셜 오일 기준의 예시이며 원료·농도에 따라 달라집니다. 향의 설명은 후각과 화학에 대한 것이고, 치료·예방 등 의학적 효능을 뜻하지 않습니다.</p>
           </div>
         </aside>
@@ -2271,7 +2297,18 @@ SB_SCRIPT = r"""<script>
   var MAX = 4;
   var byId = {};
   D.elements.forEach(function(e){ byId[e.id] = e; });
-  var picked = (D.init || []).slice();
+  function readHash(){
+    var h = (location.hash || '').replace(/^#/, '');
+    if (h.indexOf('blend=') !== 0) return null;
+    var out = [];
+    try { h = decodeURIComponent(h.slice(6)); } catch (err) {}
+    h.split(',').forEach(function(id){
+      id = id.trim();
+      if (byId[id] && out.indexOf(id) === -1 && out.length < MAX) out.push(id);
+    });
+    return out.length ? out : null;
+  }
+  var picked = readHash() || (D.init || []).slice();
   var tiles = Array.prototype.slice.call(document.querySelectorAll('#sbGrid .el'));
   var countEl = document.getElementById('sbCount');
   var pickedEl = document.getElementById('sbPicked');
@@ -2316,6 +2353,43 @@ SB_SCRIPT = r"""<script>
     if (p.base >= 40) return '잔향·목향 중심 — 개인 향수와 침실 디퓨저';
     if (p.heart >= 45) return '허브·꽃 중심 — 저온 사우나와 휴게 라운지';
     return '균형형 — 사우나 로일리와 디퓨저 모두 무난';
+  }
+  function shareUrl(){
+    var base = location.href.split('#')[0];
+    return picked.length ? base + '#blend=' + picked.join(',') : base;
+  }
+  function syncHash(){
+    try {
+      history.replaceState(null, '', picked.length ? shareUrl() : location.href.split('#')[0]);
+    } catch (err) {}
+  }
+  function noteText(){
+    var pct = calc(picked);
+    var L = [];
+    L.push('LÖYLY CLUB · 향 조합 노트');
+    L.push('');
+    L.push('[선택한 원소 ' + picked.length + '/4]');
+    picked.forEach(function(id){
+      var e = byId[id]; if (!e) return;
+      L.push('- ' + e.symbol + ' · ' + e.name_ko + ' (' + e.name_en + ', ' + (SHORT[e.stage] || e.stage) + ')');
+    });
+    L.push('');
+    L.push('비율: ' + KEYS.filter(function(k){ return pct[k]; }).map(function(k){ return SHORT[k] + ' ' + pct[k] + '%'; }).join(' · '));
+    L.push('방향: ' + direction(pct));
+    L.push('');
+    L.push('사우나 로일리: 물 1L에 총 4방울 — ' + fmt(alloc(pct, 4), '방울', 0));
+    L.push('디퓨저: 발향액 100mL에 오일 약 10mL — ' + fmt(alloc(pct, 20), 'mL', 2));
+    L.push('개인 향수: 오 드 퍼퓸 100mL에 향료 20mL — ' + fmt(alloc(pct, 40), 'mL', 2));
+    L.push('');
+    L.push('감각 노트');
+    picked.forEach(function(id){
+      var e = byId[id]; if (!e) return;
+      L.push('- ' + e.symbol + ' ' + e.name_ko + ': ' + e.character_ko);
+    });
+    L.push('');
+    L.push('링크: ' + shareUrl());
+    L.push('— 뢰일리 클럽 LÖYLY CLUB · 향 조합 블렌더 (비율은 에센셜 오일 기준 예시, 의학적 효능 아님)');
+    return L.join('\n');
   }
   function render(message){
     tiles.forEach(function(t){
@@ -2364,9 +2438,9 @@ SB_SCRIPT = r"""<script>
     t.addEventListener('click', function(){
       var id = t.getAttribute('data-el');
       var at = picked.indexOf(id);
-      if (at !== -1) { picked.splice(at, 1); render(''); return; }
+      if (at !== -1) { picked.splice(at, 1); render(''); syncHash(); return; }
       if (picked.length >= MAX) { render('최대 4개까지 섞을 수 있습니다 — 하나를 빼고 다시 골라 주세요.'); return; }
-      picked.push(id); render('');
+      picked.push(id); render(''); syncHash();
     });
   });
   pickedEl.addEventListener('click', function(ev){
@@ -2375,10 +2449,53 @@ SB_SCRIPT = r"""<script>
     var id = b.getAttribute('data-remove');
     var at = picked.indexOf(id);
     if (at !== -1) picked.splice(at, 1);
-    render('');
+    render(''); syncHash();
   });
   var resetBtn = document.getElementById('sbReset');
-  if (resetBtn) resetBtn.addEventListener('click', function(){ picked = []; render(''); });
+  if (resetBtn) resetBtn.addEventListener('click', function(){ picked = []; render(''); syncHash(); });
+  var copyMsgEl = document.getElementById('sbCopyMsg');
+  var copyTimer = null;
+  function flashMsg(text){
+    if (!copyMsgEl) return;
+    copyMsgEl.textContent = text;
+    if (copyTimer) clearTimeout(copyTimer);
+    copyTimer = setTimeout(function(){ copyMsgEl.textContent = ''; }, 3600);
+  }
+  function copyText(text, okMsg){
+    function fail(){ flashMsg('복사하지 못했습니다 — 주소창의 링크를 길게 눌러 직접 복사해 주세요.'); }
+    function ok(){ flashMsg(okMsg); }
+    function fallback(){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+        var done = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (done) ok(); else fail();
+      } catch (err) { fail(); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok, fallback);
+    } else fallback();
+  }
+  var copyBtn = document.getElementById('sbCopy');
+  if (copyBtn) copyBtn.addEventListener('click', function(){
+    if (!picked.length) { flashMsg('먼저 원소를 2~4개 골라 주세요.'); return; }
+    copyText(noteText(), '조합 노트를 복사했습니다.');
+  });
+  var shareBtn = document.getElementById('sbShare');
+  if (shareBtn) shareBtn.addEventListener('click', function(){
+    if (!picked.length) { flashMsg('먼저 원소를 2~4개 골라 주세요.'); return; }
+    syncHash();
+    copyText(shareUrl(), '공유 링크를 복사했습니다.');
+  });
+  window.addEventListener('hashchange', function(){
+    if ((location.hash || '').indexOf('#blend=') === 0) {
+      var h = readHash();
+      if (h) { picked = h; render(''); }
+    }
+  });
   render('');
 })();
 </script>"""
@@ -2386,7 +2503,9 @@ SB_SCRIPT = r"""<script>
 
 # ------------------------------------------------------------------ sitemap / rss / robots / 404
 def build_sitemap():
-    latest_date = max(iso_date(j.get("datePublished")) for j in JOURNALS)
+    def _mod(j):
+        return iso_date(j.get("dateModified") or j.get("datePublished"))
+    latest_date = max(max(iso_date(j.get("datePublished")) for j in JOURNALS), max(_mod(j) for j in JOURNALS))
     rows = []
     rows.append(f"""  <url>
     <loc>{BASE}/</loc>
@@ -2415,7 +2534,7 @@ def build_sitemap():
     <priority>{gpri}</priority>
   </url>""")
     for j in JOURNALS:
-        d = iso_date(j.get("datePublished"))
+        d = _mod(j)
         rows.append(f"""  <url>
     <loc>{absurl(f'journal/{j["id"]}/')}</loc>
     <lastmod>{d}</lastmod>

@@ -980,6 +980,28 @@ def build_home():
             f"</div></a>"
         )
 
+    # 첫 피처 캐러셀 — 최신 저널 5편이 옆으로 하나씩 지나간다 (펜타그램 피처 방식)
+    car_journals = sorted(JOURNALS, key=lambda x: -x["no"])[:5]
+    car_slides = []
+    for i, j in enumerate(car_journals):
+        title_tag = "h1" if i == 0 else "h2"
+        title_id = ' id="feature-title"' if i == 0 else ""
+        img_attrs = 'fetchpriority="high"' if i == 0 else 'loading="lazy"'
+        car_slides.append(
+            f'<article class="p-car-slide" role="group" aria-roledescription="slide" aria-label="{i + 1} / {len(car_journals)}">'
+            f'<a class="p-feature-media" href="journal/{j["id"]}/" aria-label="{attr(j["title"])} 저널 읽기">'
+            f'<img src="assets/{j["hero"]}" alt="{attr(alt_from_cap(j["heroCap"], j["title"]))}" {img_attrs} decoding="async" width="2000" height="1125"></a>'
+            f'<div class="wrap p-feature-text"><div class="p-feature-main">'
+            f'<p class="p-label">JOURNAL {j["no"]:02d} — {esc(j["country"])} · {esc(j["place"])}</p>'
+            f'<{title_tag} class="p-feature-title"{title_id}><a href="journal/{j["id"]}/">{esc(j["title"])}</a></{title_tag}>'
+            f'</div><div class="p-feature-side"><p class="p-feature-dek">{esc(j["dek"])}</p></div></div>'
+            f"</article>"
+        )
+    car_bars = "".join(
+        f'<button type="button" class="p-car-bar{" is-on" if i == 0 else ""}" data-car-go="{i}" aria-label="{i + 1}번째 저널 보기"></button>'
+        for i in range(len(car_journals))
+    )
+
     countries = []
     for cc in ["kr", "jp", "isl", "nz", "cn", "tw"]:
         countries.append(
@@ -1035,23 +1057,74 @@ def build_home():
 """
 
     body = f"""
-<!-- Pentagram식 편집 스트림: 전면 피처 → 작업물 그리드 → 인용 → 목록 행 반복 -->
-<section class="p-feature" id="top" aria-labelledby="feature-title">
-  <a class="p-feature-media" href="journal/{latest["id"]}/" aria-label="{attr(latest["title"])} 저널 읽기">
-    <img src="assets/{latest["hero"]}" alt="{attr(alt_from_cap(latest["heroCap"], latest["title"]))}" fetchpriority="high" decoding="async" width="2000" height="1125">
-  </a>
-  <div class="wrap p-feature-text">
-    <div class="p-feature-main">
-      <p class="p-label">JOURNAL {latest["no"]:02d} — {esc(latest["country"])} · {esc(latest["place"])}</p>
-      <h1 class="p-feature-title" id="feature-title">{esc(latest["title"])}</h1>
+<!-- Pentagram식 편집 스트림: 저널 캐러셀 피처 → 작업물 그리드 → 인용 → 목록 행 반복 -->
+<section class="p-feature p-carousel" id="top" aria-labelledby="feature-title" aria-roledescription="carousel" aria-label="최신 저널">
+  <div class="p-car-viewport" id="carViewport">
+    <div class="p-car-track">
+      {''.join(car_slides)}
     </div>
-    <div class="p-feature-side">
-      <p class="p-feature-dek">{esc(latest["dek"])}</p>
-      <p class="p-feature-decl">뢰일리(löyly) — 돌에 물을 부을 때 오르는 증기. 지도 {ALL_TOTAL}곳. 향 {len(SCENT_ELEMENTS)}종. 저널, 하루 세 편.</p>
+  </div>
+  <div class="wrap p-car-controls">
+    <p class="p-feature-decl">뢰일리(löyly) — 돌에 물을 부을 때 오르는 증기. 지도 {ALL_TOTAL}곳. 향 {len(SCENT_ELEMENTS)}종. 저널, 하루 세 편.</p>
+    <div class="p-car-nav">
+      <span class="p-car-count" id="carCount">01 / {len(car_journals):02d}</span>
+      <div class="p-car-bars">{car_bars}</div>
+      <button type="button" class="p-car-btn" id="carPrev" aria-label="이전 저널">←</button>
+      <button type="button" class="p-car-btn" id="carNext" aria-label="다음 저널">→</button>
       <a class="p-more" href="#journal">See latest journals <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
+<script>
+(function () {{
+  var vp = document.getElementById('carViewport');
+  if (!vp) return;
+  var slides = vp.querySelectorAll('.p-car-slide');
+  var bars = document.querySelectorAll('[data-car-go]');
+  var count = document.getElementById('carCount');
+  var idx = 0, timer = null;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function paint() {{
+    bars.forEach(function (b, i) {{ b.classList.toggle('is-on', i === idx); }});
+    if (count) count.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+  }}
+  function go(i) {{
+    idx = (i + slides.length) % slides.length;
+    vp.scrollTo({{ left: idx * vp.clientWidth, behavior: reduced ? 'auto' : 'smooth' }});
+    paint();
+  }}
+  function play() {{
+    if (reduced || timer) return;
+    timer = setInterval(function () {{ go(idx + 1); }}, 6000);
+  }}
+  function pause() {{ if (timer) {{ clearInterval(timer); timer = null; }} }}
+  document.getElementById('carPrev').addEventListener('click', function () {{ pause(); go(idx - 1); play(); }});
+  document.getElementById('carNext').addEventListener('click', function () {{ pause(); go(idx + 1); play(); }});
+  bars.forEach(function (b) {{
+    b.addEventListener('click', function () {{ pause(); go(Number(b.dataset.carGo)); play(); }});
+  }});
+  var ticking = false;
+  vp.addEventListener('scroll', function () {{
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {{
+      var i = Math.round(vp.scrollLeft / vp.clientWidth);
+      if (i !== idx && i >= 0 && i < slides.length) {{ idx = i; paint(); }}
+      ticking = false;
+    }});
+  }}, {{ passive: true }});
+  var section = vp.closest('.p-carousel');
+  section.addEventListener('mouseenter', pause);
+  section.addEventListener('mouseleave', play);
+  section.addEventListener('focusin', pause);
+  section.addEventListener('focusout', play);
+  vp.addEventListener('touchstart', pause, {{ passive: true }});
+  vp.addEventListener('touchend', function () {{ setTimeout(play, 4000); }}, {{ passive: true }});
+  document.addEventListener('visibilitychange', function () {{ document.hidden ? pause() : play(); }});
+  paint();
+  play();
+}})();
+</script>
 
 <section class="p-work" id="journal" aria-labelledby="journal-title">
   <div class="wrap">

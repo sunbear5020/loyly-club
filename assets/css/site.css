@@ -2050,6 +2050,29 @@ body { background: #fff; }
 .p-more { display: inline-block; margin-top: 30px; font-weight: 700; font-size: 15px; color: #111; border-bottom: 2px solid #111; padding-bottom: 3px; }
 .p-more:hover { color: var(--ember-deep); border-color: var(--ember); }
 
+/* 저널 캐러셀: 옆으로 하나씩 지나가는 피처 (스크롤 스냅, JS 없으면 첫 슬라이드) */
+.p-car-viewport { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.p-car-viewport::-webkit-scrollbar { display: none; }
+.p-car-track { display: flex; }
+.p-car-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.p-car-slide .p-feature-text { padding-bottom: clamp(28px, 3.5vw, 48px); }
+.p-feature-title a { color: inherit; text-decoration: none; }
+.p-feature-title a:hover { color: var(--ember-deep); }
+.p-car-controls { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; padding-bottom: clamp(48px, 6vw, 88px); }
+.p-car-controls .p-feature-decl { margin-top: 0; border-top: 0; padding-top: 0; max-width: 520px; }
+.p-car-nav { display: flex; align-items: center; gap: 18px; flex-shrink: 0; }
+.p-car-count { font-family: var(--mono); font-size: 12px; letter-spacing: .18em; color: #555; }
+.p-car-bars { display: flex; gap: 6px; }
+.p-car-bar { width: 34px; height: 2px; padding: 0; border: 0; background: #d8d8d8; cursor: pointer; }
+.p-car-bar.is-on { background: #111; }
+.p-car-btn { width: 42px; height: 42px; border: 1px solid #111; border-radius: 999px; background: #fff; color: #111; font-size: 17px; line-height: 1; cursor: pointer; }
+.p-car-btn:hover { background: #111; color: #fff; }
+.p-car-nav .p-more { margin-top: 0; margin-left: 8px; }
+@media (max-width: 760px) {
+  .p-car-controls { flex-direction: column; align-items: flex-start; gap: 24px; }
+  .p-car-bar { width: 22px; }
+}
+
 /* 섹션 머리: 큰 제목 왼쪽, 노트 오른쪽, 상단 굵은 선 */
 .p-sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; border-top: 2px solid #111; padding-top: 26px; margin-bottom: clamp(36px, 4.5vw, 60px); }
 .p-sec-title { font-size: clamp(32px, 3.6vw, 54px); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; color: #111; }

@@ -2013,3 +2013,154 @@ body { background: #fff; color: #111; font-size: 16px; line-height: 1.6; letter-
 
 /* subpages: header/footer/base type only */
 h1, h2, h3 { letter-spacing: -.025em; }
+
+/* ==========================================================================
+   PENTAGRAM STRUCTURE — 홈 전면 교체 (2026-12-29)
+   펜타그램 홈 구조: 슬림 상단 바 → 전면 이미지 피처 → 제목/설명 2열 →
+   작업물 그리드 → 큰 인용 블록 → 목록 행(index rows) 반복 → 검정 푸터
+   ========================================================================== */
+body { background: #fff; }
+.wrap { max-width: min(1600px, 94vw); padding: 0 clamp(20px, 3vw, 48px); }
+
+/* 상단 바: 워드마크 왼쪽, 메뉴 오른쪽, 가는 하단선 */
+.site-head { background: #fff; border-bottom: 1px solid #111; position: sticky; top: 0; z-index: 50; }
+.head-in { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+.brand { gap: 14px; }
+.brand-box { border: 0; background: transparent; padding: 0; display: flex; align-items: baseline; gap: 8px; }
+.brand-main { font-family: var(--sans); font-weight: 800; font-size: 26px; letter-spacing: -.03em; color: #111; }
+.brand-lab { font-family: var(--mono); font-size: 10px; letter-spacing: .22em; color: #111; }
+.brand-ko { font-size: 15px; font-weight: 700; color: #111; }
+.site-nav { gap: clamp(16px, 2.6vw, 44px); }
+.site-nav a { flex-direction: row; align-items: baseline; gap: 7px; padding: 6px 0; }
+.site-nav .en { font-family: var(--sans); font-weight: 700; font-size: 14px; letter-spacing: .02em; }
+.site-nav .ko { font-size: 13px; color: #555; }
+.site-nav a::after { background: #111; height: 2px; }
+.sound-toggle { border: 1px solid #111; background: #fff; color: #111; border-radius: 999px; padding: 7px 14px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; }
+
+/* 피처: 전면 이미지 + 아래 제목(왼쪽)/설명(오른쪽) 2열 */
+.p-feature { padding-top: clamp(20px, 3vw, 44px); }
+.p-feature-media { display: block; margin: 0 clamp(20px, 3vw, 48px); }
+.p-feature-media img { width: 100%; aspect-ratio: 21 / 10; object-fit: cover; }
+.p-feature-text { display: grid; grid-template-columns: 1.15fr .85fr; gap: clamp(32px, 6vw, 120px); padding-top: clamp(36px, 4.5vw, 64px); padding-bottom: clamp(48px, 6vw, 88px); }
+.p-label { font-family: var(--mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #555; margin-bottom: 20px; }
+.p-feature-title { font-size: clamp(38px, 4.6vw, 72px); font-weight: 800; line-height: 1.08; letter-spacing: -.035em; color: #111; }
+.p-feature-side { padding-top: 6px; }
+.p-feature-dek { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.75; color: #222; }
+.p-feature-decl { margin-top: 28px; font-size: 15px; line-height: 1.8; color: #555; border-top: 1px solid #111; padding-top: 20px; }
+.p-more { display: inline-block; margin-top: 30px; font-weight: 700; font-size: 15px; color: #111; border-bottom: 2px solid #111; padding-bottom: 3px; }
+.p-more:hover { color: var(--ember-deep); border-color: var(--ember); }
+
+/* 섹션 머리: 큰 제목 왼쪽, 노트 오른쪽, 상단 굵은 선 */
+.p-sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; border-top: 2px solid #111; padding-top: 26px; margin-bottom: clamp(36px, 4.5vw, 60px); }
+.p-sec-title { font-size: clamp(32px, 3.6vw, 54px); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; color: #111; }
+.p-sec-note { font-size: 14.5px; line-height: 1.7; color: #555; max-width: 420px; text-align: right; }
+.p-sec-note a { font-weight: 700; color: #111; border-bottom: 1px solid #111; }
+
+/* 작업물 그리드: 이미지, 아래 제목·분류 캡션 */
+.p-work, .p-index, .p-map { padding: clamp(56px, 7vw, 104px) 0 0; }
+.p-jgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(40px, 4.5vw, 64px) clamp(20px, 2.4vw, 36px); }
+.jcard-img { aspect-ratio: 4 / 3; background: #eee; }
+.jcard-no { display: none; }
+.jcard-body { padding-top: 18px; border-top: 2px solid #111; margin-top: 0; }
+.jcard-country { font-family: var(--mono); font-size: 10.5px; letter-spacing: .18em; color: #555; }
+.jcard-title { font-family: var(--sans); font-size: clamp(20px, 1.7vw, 26px); font-weight: 800; line-height: 1.3; letter-spacing: -.03em; color: #111; }
+.jcard:hover .jcard-title { color: var(--ember-deep); }
+.jcard-dek { font-size: 14.5px; line-height: 1.7; color: #444; }
+.jcard-foot { border-top: 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; color: #888; }
+.p-work-foot { margin-top: 48px; font-size: 14.5px; color: #555; }
+.p-work-foot a { font-weight: 700; color: #111; border-bottom: 1px solid #111; }
+
+/* 인용 블록: 화면 폭 큰 문장 + 출처 */
+.p-quote { padding: clamp(72px, 9vw, 140px) 0; }
+.p-quote-text { font-family: var(--serif); font-size: clamp(34px, 4.8vw, 72px); font-weight: 600; line-height: 1.35; letter-spacing: -.03em; color: #111; max-width: 1100px; }
+.p-quote-by { margin-top: 36px; font-family: var(--mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #555; }
+.p-quote--manifesto .p-quote-text { font-family: var(--sans); font-weight: 800; letter-spacing: -.04em; }
+.p-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 2px solid #111; margin-top: clamp(48px, 6vw, 80px); }
+.p-cols article { padding: 28px 36px 8px 0; }
+.p-cols article + article { border-left: 1px solid var(--line); padding-left: 36px; }
+.p-col-no { font-family: var(--mono); font-size: 12px; color: var(--ember-deep); }
+.p-cols h3 { font-size: 22px; font-weight: 800; letter-spacing: -.025em; color: #111; margin-top: 16px; }
+.p-cols p { font-size: 15px; line-height: 1.75; color: #444; margin-top: 12px; }
+
+/* 목록 행: 번호 | 제목+설명 | 분류 | 화살표, 행마다 상단선 */
+.p-rows { border-bottom: 1px solid #111; }
+.p-row { display: grid; grid-template-columns: 72px 1fr 180px 40px; align-items: center; gap: 24px; padding: clamp(24px, 3vw, 40px) 0; border-top: 1px solid #111; }
+.p-row-no { font-family: var(--mono); font-size: 13px; color: #555; }
+.p-row-main { display: flex; flex-direction: column; gap: 8px; }
+.p-row-title { font-size: clamp(24px, 2.8vw, 42px); font-weight: 800; letter-spacing: -.035em; line-height: 1.15; color: #111; }
+.p-row:hover .p-row-title { color: var(--ember-deep); }
+.p-row-desc { font-size: 15px; line-height: 1.7; color: #555; }
+.p-row-cat { font-family: var(--mono); font-size: 10.5px; letter-spacing: .2em; color: #555; text-align: right; }
+.p-row-go { font-size: 24px; text-align: right; color: #111; }
+.p-close { padding-bottom: clamp(72px, 9vw, 120px); }
+.rg-links { margin-top: 40px; }
+
+/* 타일 그리드: 작업물 그리드와 같은 문법 */
+.sauna-grid-sec { padding: clamp(56px, 7vw, 104px) 0 0; background: #fff; }
+.sg-head { align-items: flex-end; }
+.sg-tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 18px; }
+.sg-tab { border: 1px solid #111; background: #fff; color: #111; border-radius: 999px; padding: 8px 16px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.sg-tab.is-on { background: #111; color: #fff; }
+.sg-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(36px, 4vw, 56px) clamp(18px, 2vw, 30px); border: 0; }
+.sg-grid::before, .sg-grid::after { display: none; }
+.sg-tile { border: 0; background: transparent; position: relative; }
+.sg-tile:hover { background: transparent; }
+.sg-media { aspect-ratio: 4 / 3; overflow: hidden; background: #eee; }
+.sg-media img { width: 100%; height: 100%; object-fit: cover; }
+.sg-body { border-top: 2px solid #111; padding-top: 14px; }
+.sg-cat { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: #555; }
+.sg-name { font-size: 19px; font-weight: 800; letter-spacing: -.025em; color: #111; margin-top: 6px; }
+.sg-tile:hover .sg-name { color: var(--ember-deep); }
+.sg-row { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13.5px; color: #555; }
+.sg-book { position: absolute; top: 12px; right: 12px; background: #fff; color: #111; font-size: 12px; font-weight: 700; padding: 6px 10px; }
+.sg-no { position: absolute; top: 12px; right: 12px; background: #fff; color: #111; font-family: var(--mono); font-size: 11px; padding: 6px 10px; }
+.sg-foot { display: flex; justify-content: space-between; gap: 32px; margin-top: 48px; font-size: 14px; color: #555; }
+.sg-all { font-weight: 700; color: #111; border-bottom: 2px solid #111; white-space: nowrap; }
+
+/* 향기표 피처 */
+.scent-sec { background: #fff; padding: clamp(56px, 7vw, 104px) 0 0; }
+.scent-sec .grid-bg { display: none; }
+.scent-head { border-top: 2px solid #111; padding-top: 26px; }
+.scent-intro .legend { margin-top: 28px; }
+
+/* 지도: 피처 텍스트 + 국가 목록 행 */
+.p-map-text { padding-top: 0; }
+.p-map-foot { margin-top: 24px; font-size: 13px; line-height: 1.7; color: #888; }
+.p-countries { border-top: 2px solid #111; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: clamp(32px, 4vw, 72px); }
+.t-country { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding: 22px 0; }
+
+/* 검정 푸터 */
+.site-foot { background: #111; color: #fff; margin-top: 0; }
+.foot-main { padding-top: clamp(56px, 7vw, 96px); padding-bottom: 48px; display: grid; grid-template-columns: 1.2fr .8fr; gap: clamp(40px, 6vw, 120px); }
+.site-foot .brand-main, .site-foot .brand-lab, .site-foot .brand-ko { color: #fff; }
+.foot-desc { margin-top: 28px; font-size: 15px; line-height: 1.85; color: #bbb; max-width: 520px; }
+.foot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.foot-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: #888; display: block; margin-bottom: 20px; }
+.foot-nav a { display: block; padding: 7px 0; font-size: 15px; font-weight: 600; color: #fff; }
+.foot-nav a:hover { color: var(--ember-light); }
+.foot-base { border-top: 1px solid #333; padding-top: 28px; padding-bottom: 36px; display: flex; flex-wrap: wrap; gap: 16px 40px; font-size: 13px; color: #888; }
+.foot-base a { color: #ccc; }
+
+@media (max-width: 1020px) {
+  .p-jgrid { grid-template-columns: repeat(2, 1fr); }
+  .sg-grid { grid-template-columns: repeat(2, 1fr); }
+  .p-countries { grid-template-columns: repeat(2, 1fr); }
+  .p-row { grid-template-columns: 48px 1fr 32px; }
+  .p-row-cat { display: none; }
+}
+@media (max-width: 720px) {
+  .site-nav .ko { display: none; }
+  .brand-ko { display: none; }
+  .p-feature-media { margin: 0 20px; }
+  .p-feature-media img { aspect-ratio: 4 / 3; }
+  .p-feature-text { grid-template-columns: 1fr; gap: 28px; }
+  .p-sec-head { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .p-sec-note { text-align: left; }
+  .sg-tabs { justify-content: flex-start; }
+  .p-jgrid { grid-template-columns: 1fr; }
+  .p-cols { grid-template-columns: 1fr; }
+  .p-cols article + article { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); }
+  .p-countries { grid-template-columns: 1fr; }
+  .foot-main { grid-template-columns: 1fr; }
+  .sg-foot { flex-direction: column; }
+}

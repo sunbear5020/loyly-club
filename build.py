@@ -874,7 +874,7 @@ def home_grid_section() -> str:
   <div class="wrap">
     <div class="sg-head">
       <div>
-        <p class="kicker kicker--ink"><span class="rule"></span>SAUNA INDEX · 사우나 바로가기</p>
+        <p class="kicker kicker--ink"><span class="rule"></span>SAUNA INDEX</p>
         <h2 class="mega mega--ink mega--grid" id="saunas-title">
           <span class="heavy">FIND YOUR SAUNA</span>
           <span class="thin">TAP A TILE · OPEN ON THE MAP</span>
@@ -897,27 +897,28 @@ def home_grid_section() -> str:
 
 
 def pillars_section() -> str:
-    """히어로 아래 네 기둥 안내 — 지도·저널·향기 연구·가이드로 가는 길 안내."""
+    """네 기둥 — 펜타그램식 목록 행(index rows)."""
     items = [
-        ("01", "SAUNA MAP — 153 PLACES", "사우나 지도", f"6개국 {ALL_TOTAL}곳. 자리와 예약 길, 한 지도에.", "map/", "지도 열기"),
-        ("02", "JOURNAL — THREE A DAY", "저널", "09:00 국내. 14:00 일본. 17:00 국내. 하루 세 편.", "#journal", "저널 읽기"),
-        ("03", "SCENT TABLE — 20 ELEMENTS", "향기 연구", f"솔잎, 편백, 젖은 흙, 연기. 향 {len(SCENT_ELEMENTS)}종, 이름과 성분.", "#scent-table", "향기 원소표 보기"),
-        ("04", "GUIDES — TWO", "가이드", "사우나를 고르는 법. 향을 섞는 법. 안내서 두 편.", "#guides", "가이드 보기"),
+        ("01", "SAUNA MAP", "사우나 지도", f"6개국 {ALL_TOTAL}곳. 자리와 예약 길, 한 지도에.", "map/"),
+        ("02", "JOURNAL", "저널", "09:00 국내. 14:00 일본. 17:00 국내. 하루 세 편.", "#journal"),
+        ("03", "SCENT TABLE", "향기 연구", f"솔잎, 편백, 젖은 흙, 연기. 향 {len(SCENT_ELEMENTS)}종, 이름과 성분.", "#scent-table"),
+        ("04", "GUIDES", "가이드", "사우나를 고르는 법. 향을 섞는 법. 안내서 두 편.", "#guides"),
     ]
-    cards = "".join(
-        f'<a class="pillar" href="{href}">'
-        f'<span class="pillar-no">{no} —</span>'
-        f'<span class="pillar-k">{k}</span>'
-        f'<h3 class="pillar-title">{title}</h3>'
-        f'<p class="pillar-desc">{desc}</p>'
-        f'<span class="pillar-go">{go} <span aria-hidden="true">→</span></span></a>'
-        for no, k, title, desc, href, go in items
+    rows = "".join(
+        f'<a class="p-row" href="{href}">'
+        f'<span class="p-row-no">{no}</span>'
+        f'<span class="p-row-main"><span class="p-row-title">{title}</span>'
+        f'<span class="p-row-desc">{desc}</span></span>'
+        f'<span class="p-row-cat">{k}</span><span class="p-row-go" aria-hidden="true">→</span></a>'
+        for no, k, title, desc, href in items
     )
-    return f"""<section class="pillars" aria-labelledby="pillars-title">
+    return f"""<section class="p-index" aria-labelledby="pillars-title">
   <div class="wrap">
-    <p class="kicker kicker--ink"><span class="rule"></span>FOUR PILLARS · 네 개의 기둥</p>
-    <h2 class="pillars-title" id="pillars-title">네 개의 길.</h2>
-    <div class="pillars-grid">{cards}</div>
+    <div class="p-sec-head">
+      <h2 class="p-sec-title" id="pillars-title">Four ways in</h2>
+      <p class="p-sec-note">지도 {ALL_TOTAL}곳. 향 {len(SCENT_ELEMENTS)}종. 저널, 하루 세 편.</p>
+    </div>
+    <div class="p-rows">{rows}</div>
   </div>
 </section>"""
 
@@ -1034,180 +1035,112 @@ def build_home():
 """
 
     body = f"""
-<section class="hero" id="top">
-  <div class="wrap hero-in">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <p class="kicker kicker--light hero-kicker">THE LÖYLY SAUNA GUIDE</p>
-        <h1 class="hero-title">
-          <span class="heavy">SAUNA &amp; <span class="em">SCENT</span></span>
-          <span class="thin">RESEARCH JOURNAL</span>
-        </h1>
-        <p class="hero-ko">돌에 물을 부으면 증기가 오릅니다.<br>그 짧은 숨결을, 향의 이름으로 적어 둡니다.</p>
-        <p class="hero-lede">뢰일리(löyly) — 돌에 물을 부을 때 오르는 증기.<br>지도 {ALL_TOTAL}곳. 향 {len(SCENT_ELEMENTS)}종. 저널, 하루 세 편.</p>
-        <div class="hero-cta">
-          <a class="btn btn--ember" href="#saunas">사우나 바로 보기</a>
-          <a class="hero-textlink" href="#journal">저널 읽기 <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-      <aside class="hero-feat-wrap" aria-label="이번 호 저널">
-        <a class="hero-feat" href="journal/{latest["id"]}/">
-          <div class="hf-media">
-            <video class="hf-video" autoplay muted loop playsinline preload="metadata" poster="assets/{latest["hero"]}" width="1280" height="720" aria-hidden="true" tabindex="-1">
-              <source src="assets/video/intro.mp4" type="video/mp4">
-            </video>
-          </div>
-          <div class="hf-body">
-            <div class="hf-text">
-              <p class="hf-kicker">이번 호 저널 · {latest["no"]:02d} — {esc(latest["country"])} · {esc(latest["place"])}</p>
-              <p class="hf-title">{esc(latest["title"])}</p>
-            </div>
-            <span class="hf-go" aria-hidden="true">→</span>
-          </div>
-        </a>
-      </aside>
+<!-- Pentagram식 편집 스트림: 전면 피처 → 작업물 그리드 → 인용 → 목록 행 반복 -->
+<section class="p-feature" id="top" aria-labelledby="feature-title">
+  <a class="p-feature-media" href="journal/{latest["id"]}/" aria-label="{attr(latest["title"])} 저널 읽기">
+    <img src="assets/{latest["hero"]}" alt="{attr(alt_from_cap(latest["heroCap"], latest["title"]))}" fetchpriority="high" decoding="async" width="2000" height="1125">
+  </a>
+  <div class="wrap p-feature-text">
+    <div class="p-feature-main">
+      <p class="p-label">JOURNAL {latest["no"]:02d} — {esc(latest["country"])} · {esc(latest["place"])}</p>
+      <h1 class="p-feature-title" id="feature-title">{esc(latest["title"])}</h1>
     </div>
-    <div class="hero-meta">
-      <div class="hm"><b>매일 3편</b><span>09:00 국내 · 14:00 일본 · 17:00 국내</span></div>
-      <div class="hm"><b>{ALL_TOTAL}<small>곳</small></b><span>사우나 지도 · 6개국</span></div>
-      <div class="hm"><b>{len(SCENT_ELEMENTS)}<small>종</small></b><span>향기 원소표</span></div>
+    <div class="p-feature-side">
+      <p class="p-feature-dek">{esc(latest["dek"])}</p>
+      <p class="p-feature-decl">뢰일리(löyly) — 돌에 물을 부을 때 오르는 증기. 지도 {ALL_TOTAL}곳. 향 {len(SCENT_ELEMENTS)}종. 저널, 하루 세 편.</p>
+      <a class="p-more" href="#journal">See latest journals <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
 
+<section class="p-work" id="journal" aria-labelledby="journal-title">
+  <div class="wrap">
+    <div class="p-sec-head">
+      <h2 class="p-sec-title" id="journal-title">Latest journals</h2>
+      <p class="p-sec-note">09:00 국내. 14:00 일본 온천. 17:00 국내. 주말엔 해외 사우나 한 편 더. <a href="rss.xml">RSS ↗</a></p>
+    </div>
+    <div class="jgrid p-jgrid">
+      {''.join(cards)}
+    </div>
+    <p class="p-work-foot">최신 여섯 편. 지난 글은 <a href="rss.xml">RSS</a>로.</p>
+  </div>
+</section>
+
+<section class="p-quote" aria-label="선언">
+  <div class="wrap">
+    <blockquote class="p-quote-text">돌에 물을 부으면 증기가 오릅니다.<br>그 짧은 숨결을, 향의 이름으로 적어 둡니다.</blockquote>
+    <p class="p-quote-by">THE LÖYLY SAUNA GUIDE — 사우나와 향의 기록</p>
+  </div>
+</section>
 
 {pillars_section()}
 
 {home_grid_section()}
-<section class="journal-sec" id="journal" aria-labelledby="journal-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="kicker kicker--ink"><span class="rule"></span>LÖYLY JOURNAL · 사우나 저널</p>
-        <h2 class="mega mega--ink" id="journal-title">
-          <span class="heavy">LÖYLY JOURNAL</span>
-          <span class="thin">ESSAYS ON SAUNA &amp; SCENT</span>
-        </h2>
-      </div>
-      <div class="sec-side">
-        <p class="sec-sub">09:00 국내. 14:00 일본 온천. 17:00 국내. 주말엔 해외 사우나 한 편 더.</p>
-        <div class="sec-links">
-          <span class="issue-badge">매일 09:00 · 14:00 · 17:00</span>
-          <a class="textlink" href="rss.xml">RSS로 구독하기 <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-    </div>
-
-    <a class="feature" href="journal/{latest["id"]}/" aria-label="{attr(latest["title"])} 저널 읽기">
-      <div class="feature-media">
-        <img src="assets/{latest["hero"]}" alt="{attr(alt_from_cap(latest["heroCap"], latest["title"]))}" fetchpriority="high" decoding="async" width="1600" height="1067">
-        <span class="feature-tag">JOURNAL {latest["no"]:02d} · 이번 호</span>
-      </div>
-      <div class="feature-copy">
-        <p class="kicker kicker--ink"><span class="rule"></span>FEATURED JOURNAL · {esc(latest["country"])} · {esc(latest["place"])}</p>
-        <h3 class="feature-title">{esc(latest["title"])}</h3>
-        <p class="feature-dek">{esc(latest["dek"])}</p>
-        <div class="feature-meta"><b>{esc(AUTHOR)}</b><span class="sep"></span><span>{esc(latest["date"])}</span><span class="sep"></span><span>읽는 데 {reading_time(latest)}분</span></div>
-        <span class="btn btn--ink">이번 호 읽기 <span class="arr" aria-hidden="true">→</span></span>
-      </div>
-    </a>
-
-    <div class="jgrid">
-      {''.join(cards)}
-    </div>
-    <p class="journal-more">최신 여섯 편. 지난 글은 <a href="rss.xml">RSS</a>로.</p>
-  </div>
-</section>
 
 {scent_section}
 
 {ad_slot("home", wrap=True)}
 
-<section class="guide-banner" id="guides" aria-labelledby="guides-title">
+<section class="p-index" id="guides" aria-labelledby="guides-title">
   <div class="wrap">
-    <p class="kicker kicker--ink"><span class="rule"></span>LÖYLY GUIDES · 연구 가이드</p>
-    <h2 class="mega mega--ink gb-title" id="guides-title">
-      <span class="heavy">READ BEFORE YOU GO</span>
-      <span class="thin">TWO FIELD GUIDES</span>
-    </h2>
-    <div class="gb-grid">
-      <a class="gb-card" href="guide/private-sauna/">
-        <span class="gb-k">GUIDE 01 · SAUNA RECOMMENDATION</span>
-        <h3>사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드</h3>
-        <p>다섯 가지로 사우나를 읽는 법. 예약 후보 {cand_total}곳.</p>
-        <div class="gb-tags"><span>사우나 추천</span><span>개인 사우나</span><span>프라이빗 사우나</span><span>독채·대관</span></div>
-        <span class="gb-go">가이드 읽기 <span aria-hidden="true">→</span></span>
+    <div class="p-sec-head">
+      <h2 class="p-sec-title" id="guides-title">Guides &amp; regions</h2>
+      <p class="p-sec-note">가기 전에 읽는 안내서 두 편. 지역별 추천 페이지.</p>
+    </div>
+    <div class="p-rows">
+      <a class="p-row" href="guide/private-sauna/">
+        <span class="p-row-no">01</span>
+        <span class="p-row-main"><span class="p-row-title">사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드</span><span class="p-row-desc">다섯 가지로 사우나를 읽는 법. 예약 후보 {cand_total}곳.</span></span>
+        <span class="p-row-cat">GUIDE</span><span class="p-row-go" aria-hidden="true">→</span>
       </a>
-      <a class="gb-card" href="guide/scent-blending/">
-        <span class="gb-k">GUIDE 02 · SCENT BLENDING</span>
-        <h3>향 조합 · 향수 만들기 가이드 &amp; 인터랙티브 블렌더</h3>
-        <p>향 두세 가지를 섞어 보는 블렌더. 레시피 여섯 편.</p>
-        <div class="gb-tags"><span>향</span><span>향 조합</span><span>향수 만들기</span><span>향기 원소표</span></div>
-        <span class="gb-go">가이드 읽기 <span aria-hidden="true">→</span></span>
+      <a class="p-row" href="guide/scent-blending/">
+        <span class="p-row-no">02</span>
+        <span class="p-row-main"><span class="p-row-title">향 조합 · 향수 만들기 가이드 &amp; 인터랙티브 블렌더</span><span class="p-row-desc">향 두세 가지를 섞어 보는 블렌더. 레시피 여섯 편.</span></span>
+        <span class="p-row-cat">GUIDE</span><span class="p-row-go" aria-hidden="true">→</span>
       </a>
     </div>
     {region_links_html("")}
   </div>
 </section>
 
-<section class="map-teaser" aria-labelledby="map-title">
-  <div class="grid-bg grid-bg--faint" aria-hidden="true"></div>
-  <div class="wrap teaser-grid">
-    <div>
-      <p class="kicker kicker--light"><span class="rule"></span>SAUNA MAP · 사우나 지도</p>
-      <h2 class="mega mega--map" id="map-title">
-        <span class="heavy">{ALL_TOTAL} PLACES</span>
-        <span class="thin">SIX COUNTRIES, ONE MAP</span>
-      </h2>
-      <p class="t-lede">국내 사우나 {len(KR_SAUNAS)}곳. 휴양림 {len(KR_FORESTS)}곳. 온천 {len(KR_ONSEN_ALL)}곳. 스파 호텔 {len(KR_HOTELS)}곳.<br>
-        일본 {CC_COUNT["jp"]}곳. 아이슬란드 {CC_COUNT["isl"]}곳. 뉴질랜드 {CC_COUNT["nz"]}곳. 중국 {CC_COUNT["cn"]}곳. 대만 {CC_COUNT["tw"]}곳.<br>
-        핀을 누르면 길찾기가 열립니다.</p>
-      <a class="btn btn--white" href="map/">사우나 지도 둘러보기 <span class="arr" aria-hidden="true">→</span></a>
-      <p class="t-foot">핀 위치는 시설 소재지의 대략값입니다. 시설 정보는 공개 자료를 바탕으로 정리했으며, 방문 전에 운영시간·요금을 확인하시길 권합니다.</p>
-    </div>
-    <div class="t-countries">
-      {''.join(countries)}
-    </div>
-  </div>
-</section>
-
-<section class="manifesto" aria-labelledby="manifesto-title">
-  <div class="grid-bg grid-bg--faint" aria-hidden="true"></div>
+<section class="p-map" aria-labelledby="map-title">
   <div class="wrap">
-    <p class="kicker kicker--light"><span class="rule"></span>WHY THIS EXISTS · 왜 이것을 만드는가</p>
-    <h2 class="mega" id="manifesto-title">
-      <span class="heavy">HEAT HAS A SCENT.</span>
-      <span class="thin">WE WRITE IT DOWN.</span>
-    </h2>
-    <p class="manifesto-ko">뜨거운 돌 위로 물이 닿으면, 방 안에 향이 번집니다.<br>우리는 그 순간을 적습니다.</p>
-    <div class="manifesto-cols">
-      <article class="mcol">
-        <span class="no">01 —</span>
-        <h3>공간과 열의 물리학</h3>
-        <p>같은 온도라도 방마다 열은 다르게 앉습니다. 그 차이를 먼저 봅니다.</p>
-      </article>
-      <article class="mcol">
-        <span class="no">02 —</span>
-        <h3>사우나 · 숲 향기 화학</h3>
-        <p>α-pinene. geosmin. guaiacol. 코가 아는 것을 성분의 이름으로. <strong>LÖYLY SCENT TABLE</strong>.</p>
-      </article>
-      <article class="mcol">
-        <span class="no">03 —</span>
-        <h3>하루 세 편, 열어 둔 데이터</h3>
-        <p>하루 세 편. 향기 데이터는 CC BY 4.0, 열어 두었습니다.</p>
-      </article>
+    <div class="p-feature-text p-map-text">
+      <div class="p-feature-main">
+        <p class="p-label">SAUNA MAP — SIX COUNTRIES</p>
+        <h2 class="p-feature-title" id="map-title">{ALL_TOTAL} places.<br>One map.</h2>
+      </div>
+      <div class="p-feature-side">
+        <p class="p-feature-dek">국내 사우나 {len(KR_SAUNAS)}곳. 휴양림 {len(KR_FORESTS)}곳. 온천 {len(KR_ONSEN_ALL)}곳. 스파 호텔 {len(KR_HOTELS)}곳. 핀을 누르면 길찾기가 열립니다.</p>
+        <a class="p-more" href="map/">Open the map <span aria-hidden="true">→</span></a>
+        <p class="p-map-foot">핀 위치는 시설 소재지의 대략값입니다. 방문 전에 운영시간·요금을 확인해 주세요.</p>
+      </div>
+    </div>
+    <div class="p-countries">{''.join(countries)}</div>
+  </div>
+</section>
+
+<section class="p-quote p-quote--manifesto" aria-labelledby="manifesto-title">
+  <div class="wrap">
+    <blockquote class="p-quote-text" id="manifesto-title">Heat has a scent.<br>We write it down.</blockquote>
+    <p class="p-quote-by">뜨거운 돌 위로 물이 닿으면, 방 안에 향이 번집니다. 우리는 그 순간을 적습니다.</p>
+    <div class="p-cols">
+      <article><span class="p-col-no">01 —</span><h3>공간과 열의 물리학</h3><p>같은 온도라도 방마다 열은 다르게 앉습니다. 그 차이를 먼저 봅니다.</p></article>
+      <article><span class="p-col-no">02 —</span><h3>사우나 · 숲 향기 화학</h3><p>α-pinene. geosmin. guaiacol. 코가 아는 것을 성분의 이름으로. <strong>LÖYLY SCENT TABLE</strong>.</p></article>
+      <article><span class="p-col-no">03 —</span><h3>하루 세 편, 열어 둔 데이터</h3><p>하루 세 편. 향기 데이터는 CC BY 4.0, 열어 두었습니다.</p></article>
     </div>
   </div>
 </section>
 
-<section class="home-close" aria-labelledby="close-title">
-  <div class="wrap home-close-grid">
-    <div>
-      <p class="kicker kicker--ink"><span class="rule"></span>EDITORIAL · 편집 원칙</p>
-      <h2 class="close-title" id="close-title">직접 가 보고,<br>직접 확인해서 씁니다</h2>
-      <p>가 보지 않은 곳은, 가 본 것처럼 쓰지 않습니다. 제휴 글에는 ‘스폰서’. 사진 출처는 캡션에.</p>
+<section class="p-index p-close" aria-labelledby="close-title">
+  <div class="wrap">
+    <div class="p-rows">
+      <a class="p-row" href="about/">
+        <span class="p-row-no">—</span>
+        <span class="p-row-main"><span class="p-row-title" id="close-title">직접 가 보고, 직접 확인해서 씁니다</span><span class="p-row-desc">가 보지 않은 곳은, 가 본 것처럼 쓰지 않습니다. 제휴 글에는 ‘스폰서’. 사진 출처는 캡션에.</span></span>
+        <span class="p-row-cat">EDITORIAL</span><span class="p-row-go" aria-hidden="true">→</span>
+      </a>
     </div>
-    <a class="textlink" href="about/">사이트 소개와 입점·홍보 안내 <span aria-hidden="true">→</span></a>
   </div>
 </section>
 

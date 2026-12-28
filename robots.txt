@@ -1,4 +1,4 @@
-# 더 뢰일리 사우나 가이드 | THE LÖYLY SAUNA GUIDE — robots.txt
+# 더 로일리 사우나 가이드 | THE LÖYLY SAUNA GUIDE — robots.txt
 # 네이버 서치어드바이저(Yeti)와 일반 검색 로봇 모두에게 전체 공개합니다.
 
 User-agent: *

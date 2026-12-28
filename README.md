@@ -1,10 +1,10 @@
-# 더 뢰일리 사우나 가이드 (THE LÖYLY SAUNA GUIDE)
+# 더 로일리 사우나 가이드 (THE LÖYLY SAUNA GUIDE)
 
 `https://sunbear5020.github.io/loyly-club/` — GitHub Pages로 배포하는 정적 사이트입니다.
 이전 이름 **뢰일리 클럽(LÖYLY CLUB)** 을 대표 브랜드로 이어 가며, **사우나 저널 + 전국·해외 사우나 지도 154곳 + LÖYLY SCENT TABLE(향기 원소표 20종) + 소개**를 담은 매거진형 웹 저널입니다.
 2026-12 리디자인은 Oo La Lab(`oola-lab.com/pages/chemistry-of-oo`) 스타일을 따릅니다 — 화이트 바 · 다크 `#0F0F0E` 히어로/매니페스토 · 직교 그리드와 레지스트레이션 크로스 · Anton(초고굵기) + Barlow Condensed Italic(얇은 이탤릭) · 인터랙티브 향기 원소표.
 
-- 브랜드 표기: `더 뢰일리 사우나 가이드 | THE LÖYLY SAUNA GUIDE` (SEO alternateName 에 `뢰일리 클럽`, `뢰일리클럽`, `로일리`, `LÖYLY CLUB`, `사우나 추천`, `프라이빗 사우나` 유지)
+- 브랜드 표기: `더 로일리 사우나 가이드 | THE LÖYLY SAUNA GUIDE` (SEO alternateName·keywords 에 옛 표기 `더 뢰일리 사우나 가이드` 도 함께 유지 — `뢰일리 클럽`, `뢰일리클럽`, `뢰일리`, `로일리 클럽`, `로일리클럽`, `로일리`, `LÖYLY`, `사우나 추천`, `프라이빗 사우나`)
 - 저널 연재 주기: **매일 오전 9시 · 오후 5시 (하루 2편)** — 스케줄러 기준 09:00 · 17:00
 - 예약 연결: 자체 예약 시스템 없이 각 시설의 **네이버 예약·공식 예약 페이지로 바로 연결** (지도 카드·목록·홈 바둑판 타일)
 

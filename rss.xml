@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
 <channel>
-  <title>더 뢰일리 사우나 가이드 | THE LÖYLY SAUNA GUIDE — 사우나 저널</title>
+  <title>더 로일리 사우나 가이드 | THE LÖYLY SAUNA GUIDE — 사우나 저널</title>
   <link>https://sunbear5020.github.io/loyly-club/</link>
   <atom:link href="https://sunbear5020.github.io/loyly-club/rss.xml" rel="self" type="application/rss+xml" />
   <description>프라이빗 사우나와 핀란드식 사우나, 온천을 기록하는 사우나 저널. 헬싱키 뢰일리·솜파사우나 등 세계의 사우나와 온천 에세이를 매일 오전 9시·오후 5시 하루 2편 연재합니다.</description>
@@ -10,7 +10,7 @@
   <generator>THE LÖYLY SAUNA GUIDE static builder</generator>
   <image>
     <url>https://sunbear5020.github.io/loyly-club/assets/brand/favicon.png</url>
-    <title>더 뢰일리 사우나 가이드 | THE LÖYLY SAUNA GUIDE</title>
+    <title>더 로일리 사우나 가이드 | THE LÖYLY SAUNA GUIDE</title>
     <link>https://sunbear5020.github.io/loyly-club/</link>
   </image>
   <item>

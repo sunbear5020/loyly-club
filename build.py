@@ -835,6 +835,33 @@ def home_grid_section() -> str:
 </section>"""
 
 
+
+def pillars_section() -> str:
+    """히어로 아래 네 기둥 안내 — 지도·저널·향기 연구·가이드로 가는 길 안내."""
+    items = [
+        ("01", "SAUNA MAP", "사우나 지도", f"6개국 {ALL_TOTAL}곳의 프라이빗 사우나·온천·자연휴양림을 한 지도에 담았습니다.", "map/", "지도 열기"),
+        ("02", "LÖYLY JOURNAL", "저널", "국내 사우나와 일본 온천, 세계의 유명 사우나를 매일 세 편씩 기록합니다.", "#journal", "저널 읽기"),
+        ("03", "SCENT RESEARCH", "향기 연구", f"사우나·온천·숲의 향기 요소 {len(SCENT_ELEMENTS)}종을 성분과 휘발 단계로 분류했습니다.", "#scent-table", "향기 원소표 보기"),
+        ("04", "FIELD GUIDES", "가이드", "프라이빗 사우나 고르는 법과 향 조합·향수 만들기, 두 편의 실전 가이드입니다.", "#guides", "가이드 보기"),
+    ]
+    cards = "".join(
+        f'<a class="pillar" href="{href}">'
+        f'<span class="pillar-no">{no} —</span>'
+        f'<span class="pillar-k">{k}</span>'
+        f'<h3 class="pillar-title">{title}</h3>'
+        f'<p class="pillar-desc">{desc}</p>'
+        f'<span class="pillar-go">{go} <span aria-hidden="true">→</span></span></a>'
+        for no, k, title, desc, href, go in items
+    )
+    return f"""<section class="pillars" aria-labelledby="pillars-title">
+  <div class="wrap">
+    <p class="kicker kicker--ink"><span class="rule"></span>FOUR PILLARS · 네 개의 기둥</p>
+    <h2 class="pillars-title" id="pillars-title">사우나와 향기를, 네 갈래로 기록합니다</h2>
+    <div class="pillars-grid">{cards}</div>
+  </div>
+</section>"""
+
+
 def build_home():
     latest = LATEST
     _single, _team, _room, _others, _rental_ov = private_sauna_groups()
@@ -877,9 +904,9 @@ def build_home():
         ),
     )
 
-    # archive cards (newest first) — 1~N호 전수
+    # archive cards (newest first) — 홈에는 최신 6편만, 전체는 각 저널 페이지·RSS로
     cards = []
-    for j in sorted(JOURNALS, key=lambda x: -x["no"]):
+    for j in sorted(JOURNALS, key=lambda x: -x["no"])[:6]:
         cards.append(
             f'<a class="jcard" href="journal/{j["id"]}/">'
             f'<div class="jcard-img"><img src="assets/{j["hero"]}" alt="{attr(alt_from_cap(j["heroCap"], j["title"]))}" loading="lazy" decoding="async" width="1200" height="900">'
@@ -898,6 +925,54 @@ def build_home():
             f'<div class="t-country"><span class="cn">{CCNAME[cc]}<small>{CCEN[cc]}</small></span>'
             f'<span class="cv">{CC_COUNT[cc]}<small>곳</small></span></div>'
         )
+
+    scent_section = f"""
+<section class="scent-sec" id="scent-table" aria-labelledby="scent-title">
+  <div class="grid-bg grid-bg--faint" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="scent-head">
+      <div>
+        <p class="kicker kicker--light"><span class="rule"></span>THE LÖYLY SCENT TABLE · OLFACTIVE TAXONOMY · V1.0</p>
+        <h2 class="mega mega--scent" id="scent-title">
+          <span class="heavy">SELECT ANY ELEMENT</span>
+          <span class="thin">TO EXPLORE IT</span>
+        </h2>
+      </div>
+      <div class="scent-intro">
+        <p>사우나 · 온천 · 숲에서 맡는 향기 요소 {len(SCENT_ELEMENTS)}종을 휘발 단계로 정리했습니다.
+          타일을 누르면 <strong>식물·환경 원천</strong>, <strong>대표 휘발성 성분</strong>, <strong>향의 결</strong>, 어울리는 <strong>사우나·온천 맥락</strong>이 열립니다.</p>
+        <ul class="legend" aria-label="휘발 단계 범례">
+          {''.join(f'<li class="lg lg--{s["key"]}"><i aria-hidden="true">{s["mark"]}</i>{esc(s["name"])} <span>{esc(s["name_ko"])}</span></li>' for s in SCENT["stages"])}
+        </ul>
+      </div>
+    </div>
+
+    <div class="scent-layout">
+      <div class="scent-grid" role="listbox" aria-label="사우나 · 숲 향기 원소표 — 타일을 눌러 원소를 살펴보세요">
+        {scent_tiles()}
+      </div>
+      <aside class="scent-detail" id="scentDetail" data-stage="{SCENT_ELEMENTS[0]['stage']}" aria-label="향기 원소 상세">
+        {scent_panels()}
+      </aside>
+    </div>
+
+    <div class="scent-foot">
+      <p><strong>읽는 법</strong> — 휘발 단계(Top · Heart · Base · Earth/Smoke)는 대표 성분의 일반적인 증발 거동과 후각적 인상을 바탕으로 한 이 표의 분류이며, 엄밀한 물리·화학 상수가 아닙니다.
+        이 표는 향의 화학과 후각 설명을 위한 것이고, 치료·예방 등 의학적 효능을 뜻하지 않습니다.
+        기계 판독용 데이터: <a href="data/scent_elements.json" download>data/scent_elements.json</a> · 라이선스 CC BY 4.0.</p>
+    </div>
+
+    <div class="scent-dictionary" aria-labelledby="dict-title">
+      <div class="dict-head">
+        <h3 id="dict-title">SCENT ELEMENTS <span>전체 원소 사전</span></h3>
+        <p>스크립트 없이도 읽히도록 {len(SCENT_ELEMENTS)}종 원소의 원천 · 성분 · 향의 결 · 맥락을 모두 적었습니다.</p>
+      </div>
+      <div class="dict-grid">{scent_dictionary()}</div>
+    </div>
+  </div>
+</section>
+
+"""
 
     body = f"""
 <section class="hero" id="top">
@@ -945,7 +1020,7 @@ def build_home():
       </aside>
     </div>
     <div class="hero-meta">
-      <div class="hm"><b>매일 2편</b><span>09:00 · 17:00 연재</span></div>
+      <div class="hm"><b>매일 3편</b><span>09:00 국내 · 14:00 일본 · 17:00 국내</span></div>
       <div class="hm"><b>{ALL_TOTAL}<small>곳</small></b><span>사우나 지도 · 6개국</span></div>
       <div class="hm"><b>{len(SCENT_ELEMENTS)}<small>종</small></b><span>LÖYLY SCENT TABLE</span></div>
       <div class="hm"><b>LÖYLY</b><span>핀란드어 · 사우나의 증기</span></div>
@@ -953,6 +1028,8 @@ def build_home():
   </div>
 </section>
 
+
+{pillars_section()}
 
 {home_grid_section()}
 <section class="journal-sec" id="journal" aria-labelledby="journal-title">
@@ -967,9 +1044,9 @@ def build_home():
       </div>
       <div class="sec-side">
         <p class="sec-sub">헬싱키의 항구와 솜파사우나에서 시작해, 나가노의 호숫가, 규슈의 온천, 스웨덴 설원의 사우나, 알프스의 돌 목욕탕, 부다페스트의 온천, 아이슬란드의 우유빛 물까지.
-          매일 오전 9시와 오후 5시, 하루 두 편씩 새로운 저널이 올라옵니다.</p>
+          매일 오전 9시 국내 사우나, 오후 2시 일본 온천(주말에는 해외 유명 사우나 추가), 오후 5시 국내 사우나까지 하루 세 편씩 새로운 저널이 올라옵니다.</p>
         <div class="sec-links">
-          <span class="issue-badge">매일 09:00 · 17:00</span>
+          <span class="issue-badge">매일 09:00 · 14:00 · 17:00</span>
           <a class="textlink" href="rss.xml">RSS로 구독하기 <span aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -992,8 +1069,11 @@ def build_home():
     <div class="jgrid">
       {''.join(cards)}
     </div>
+    <p class="journal-more">홈에는 최신 6편만 싣습니다. 지난 저널 전체는 <a href="rss.xml">RSS</a>로 구독하거나, 각 글 아래의 이전·다음 글 링크로 이어 읽을 수 있습니다.</p>
   </div>
 </section>
+
+{scent_section}
 
 {ad_slot("home", wrap=True)}
 
@@ -1068,8 +1148,8 @@ def build_home():
       </article>
       <article class="mcol">
         <span class="no">03 —</span>
-        <h3>매일 2편 연재 · 오픈 데이터</h3>
-        <p>매일 오전 9시와 오후 5시, 세계의 사우나와 온천을 직접 찾아 쓴 에세이를 하루 두 편씩 연재합니다. 향기 원소표 데이터는 CC BY 4.0으로 열어 두어
+        <h3>매일 3편 연재 · 오픈 데이터</h3>
+        <p>매일 오전 9시와 오후 5시에는 국내 사우나를, 오후 2시에는 일본 온천과 주말 해외 유명 사우나를 직접 찾아 쓴 에세이를 하루 세 편씩 연재합니다. 향기 원소표 데이터는 CC BY 4.0으로 열어 두어
           연구자와 기획자 누구나 그대로 읽고 인용할 수 있습니다. 지도에서는 각 시설의 공식·네이버 예약 페이지로 연결합니다.</p>
       </article>
     </div>
@@ -1085,50 +1165,6 @@ def build_home():
         제휴로 소개한 글에는 ‘스폰서’ 표시를 붙입니다. 글과 사진의 출처는 각 글과 캡션에 적습니다.</p>
     </div>
     <a class="textlink" href="about/">사이트 소개와 입점·홍보 안내 <span aria-hidden="true">→</span></a>
-  </div>
-</section>
-<section class="scent-sec" id="scent-table" aria-labelledby="scent-title">
-  <div class="grid-bg grid-bg--faint" aria-hidden="true"></div>
-  <div class="wrap">
-    <div class="scent-head">
-      <div>
-        <p class="kicker kicker--light"><span class="rule"></span>THE LÖYLY SCENT TABLE · OLFACTIVE TAXONOMY · V1.0</p>
-        <h2 class="mega mega--scent" id="scent-title">
-          <span class="heavy">SELECT ANY ELEMENT</span>
-          <span class="thin">TO EXPLORE IT</span>
-        </h2>
-      </div>
-      <div class="scent-intro">
-        <p>사우나 · 온천 · 숲에서 맡는 향기 요소 {len(SCENT_ELEMENTS)}종을 휘발 단계로 정리했습니다.
-          타일을 누르면 <strong>식물·환경 원천</strong>, <strong>대표 휘발성 성분</strong>, <strong>향의 결</strong>, 어울리는 <strong>사우나·온천 맥락</strong>이 열립니다.</p>
-        <ul class="legend" aria-label="휘발 단계 범례">
-          {''.join(f'<li class="lg lg--{s["key"]}"><i aria-hidden="true">{s["mark"]}</i>{esc(s["name"])} <span>{esc(s["name_ko"])}</span></li>' for s in SCENT["stages"])}
-        </ul>
-      </div>
-    </div>
-
-    <div class="scent-layout">
-      <div class="scent-grid" role="listbox" aria-label="사우나 · 숲 향기 원소표 — 타일을 눌러 원소를 살펴보세요">
-        {scent_tiles()}
-      </div>
-      <aside class="scent-detail" id="scentDetail" data-stage="{SCENT_ELEMENTS[0]['stage']}" aria-label="향기 원소 상세">
-        {scent_panels()}
-      </aside>
-    </div>
-
-    <div class="scent-foot">
-      <p><strong>읽는 법</strong> — 휘발 단계(Top · Heart · Base · Earth/Smoke)는 대표 성분의 일반적인 증발 거동과 후각적 인상을 바탕으로 한 이 표의 분류이며, 엄밀한 물리·화학 상수가 아닙니다.
-        이 표는 향의 화학과 후각 설명을 위한 것이고, 치료·예방 등 의학적 효능을 뜻하지 않습니다.
-        기계 판독용 데이터: <a href="data/scent_elements.json" download>data/scent_elements.json</a> · 라이선스 CC BY 4.0.</p>
-    </div>
-
-    <div class="scent-dictionary" aria-labelledby="dict-title">
-      <div class="dict-head">
-        <h3 id="dict-title">SCENT ELEMENTS <span>전체 원소 사전</span></h3>
-        <p>스크립트 없이도 읽히도록 {len(SCENT_ELEMENTS)}종 원소의 원천 · 성분 · 향의 결 · 맥락을 모두 적었습니다.</p>
-      </div>
-      <div class="dict-grid">{scent_dictionary()}</div>
-    </div>
   </div>
 </section>
 

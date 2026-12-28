@@ -1613,3 +1613,24 @@ a.sg-book--ext:hover, a.sg-book--ext:focus-visible { background: var(--ember); }
   .affiliate-box .af-list a { grid-template-columns: 1fr; }
   .affiliate-box .af-go { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 4px; }
 }
+
+/* 홈 네 기둥 안내 — 지도·저널·향기 연구·가이드 길 안내 */
+.pillars { background: var(--bg); color: var(--ink); padding: clamp(44px, 5.6vw, 76px) 0 clamp(36px, 4.4vw, 60px); }
+.pillars-title { margin-top: 14px; font-family: var(--serif); font-size: clamp(24px, 3.2vw, 38px); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; word-break: keep-all; }
+.pillars-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); margin-top: clamp(24px, 3vw, 40px); }
+.pillar { display: flex; flex-direction: column; gap: 8px; padding: clamp(18px, 2vw, 26px); background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); color: inherit; transition: border-color .18s ease, transform .18s ease; }
+.pillar:hover { border-top-color: var(--ember); transform: translateY(-2px); }
+.pillar-no { font-family: var(--mono); font-size: 12px; color: var(--ember-deep); }
+.pillar-k { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.pillar-title { font-family: var(--serif); font-size: clamp(20px, 2vw, 26px); font-weight: 700; letter-spacing: -.02em; }
+.pillar-desc { font-size: 14px; line-height: 1.7; color: var(--muted); word-break: keep-all; }
+.pillar-go { margin-top: auto; padding-top: 10px; font-family: var(--mono); font-size: 12px; color: var(--ember-deep); }
+.journal-more { margin-top: clamp(22px, 3vw, 36px); font-size: 14px; line-height: 1.7; color: var(--muted); word-break: keep-all; }
+.journal-more a { color: var(--ember-deep); border-bottom: 1px solid var(--ember); }
+@media (max-width: 1020px) {
+  .pillars-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .pillars-grid { grid-template-columns: 1fr; }
+  .pillar { padding: 18px; }
+}

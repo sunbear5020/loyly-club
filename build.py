@@ -161,7 +161,7 @@ KR_FORESTS = [p for p in PLACES if p["cat"] == "forest"]
 KR_ONSEN_PLACES = [p for p in PLACES if p["cat"] == "onsen"]
 KR_HOTELS = [p for p in PLACES if p["cat"] == "hotel"]
 KR_ONSEN_ALL = KR_ONSEN_PLACES + SPRINGS  # 2 + 12 = 14
-KR_TOTAL = len(PLACES) + len(SPRINGS)      # 93
+KR_TOTAL = len(PLACES) + len(SPRINGS)      # 92 (위크엔더스 바쓰 폐업 제외)
 OV_BY_CC = {cc: [o for o in OVERSEAS if o["country"] == cc] for cc in CCNAME if cc != "kr"}
 OV_TOTAL = len(OVERSEAS)
 ALL_TOTAL = KR_TOTAL + OV_TOTAL
@@ -169,8 +169,8 @@ CC_ORDER = ["kr", "jp", "cn", "tw", "isl", "nz"]
 CC_COUNT = {"kr": KR_TOTAL}
 CC_COUNT.update({cc: len(v) for cc, v in OV_BY_CC.items()})
 
-assert KR_TOTAL == 93 and len(KR_SAUNAS) == 56 and len(KR_FORESTS) == 15 and len(KR_ONSEN_ALL) == 14 and len(KR_HOTELS) == 8
-assert OV_TOTAL == 61 and ALL_TOTAL == 154
+assert KR_TOTAL == 92 and len(KR_SAUNAS) == 55 and len(KR_FORESTS) == 15 and len(KR_ONSEN_ALL) == 14 and len(KR_HOTELS) == 8
+assert OV_TOTAL == 61 and ALL_TOTAL == 153
 
 
 # ------------------------------------------------------------------ asset version & og
@@ -550,7 +550,7 @@ HOME_GRID_TILES = [
     ("kr", "toba", "sauna", "서울 서초 · 프라이빗", None),
     ("kr", "finn", "sauna", "경기 광주 · 핀란드식", None),
     ("kr", "mul", "sauna", "경기 양평 · 프라이빗", None),
-    ("kr", "weekenders", "sauna", "서울 성동 · 프라이빗", None),
+    ("kr", "ganghwa", "sauna", "인천 강화 · 핀란드식", None),
     ("kr", "onsum", "sauna", "제주 조천 · 프라이빗", None),
     ("kr", "chiyu", "sauna", "강원 춘천 · 프라이빗", None),
     ("kr", "baden", "sauna", "부산 서면 · 1인 사우나", None),

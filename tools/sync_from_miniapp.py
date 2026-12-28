@@ -49,6 +49,17 @@ PUBLISHED = {
 
 
 
+# 웹에서 영업 종료(폐업)로 확인해 뺀 시설. 미니앱 원본 PLACES 에 남아 있어도
+# 동기화 때 다시 넣지 않는다. (id: 사유)
+EXCLUDED_PLACE_IDS = {
+    "weekenders": "위크엔더스 바쓰 — 2025-12-25 폐업(네이버 플레이스 페이지 삭제), 2026-12-28 웹에서 제거",
+}
+
+
+def is_excluded_place(place: dict) -> bool:
+    return str(place.get("id") or "") in EXCLUDED_PLACE_IDS
+
+
 # 웹 저널에서 따로 바로잡은 내용(오기 수정 등). 미니앱 원문보다 우선한다.
 # sync 때마다 미니앱의 옛 문장으로 되돌아가지 않도록 여기서 덮어쓴다.
 WEB_OVERRIDES = {
@@ -453,7 +464,11 @@ def sync_places(html: str, inline: dict):
         except Exception:
             prev = {}
     result = []
+    skipped = []
     for p in places:
+        if is_excluded_place(p):
+            skipped.append(str(p.get("id")))
+            continue
         src = p["img"]
         raw = image_ref_to_bytes(src, inline)
         dst = out_dir / f"{p['id']}.jpg"
@@ -472,6 +487,9 @@ def sync_places(html: str, inline: dict):
     extra_p = DATA / "places_extra.json"
     n_extra = len(json.loads(extra_p.read_text(encoding="utf-8"))) if extra_p.exists() else 0
     print(f"  places: {len(result)} (+ places_extra.json {n_extra} = {len(result) + n_extra})")
+    if skipped:
+        for sid in skipped:
+            print(f"  places: 제외 {sid} — {EXCLUDED_PLACE_IDS.get(sid, '')}")
     return result
 
 

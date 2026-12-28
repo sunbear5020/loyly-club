@@ -1,7 +1,7 @@
 # 더 뢰일리 사우나 가이드 (THE LÖYLY SAUNA GUIDE)
 
 `https://sunbear5020.github.io/loyly-club/` — GitHub Pages로 배포하는 정적 사이트입니다.
-이전 이름 **뢰일리 클럽(LÖYLY CLUB)** 을 대표 브랜드로 이어 가며, **사우나 저널 + 전국·해외 사우나 지도 114곳 + LÖYLY SCENT TABLE(향기 원소표 20종) + 소개**를 담은 매거진형 웹 저널입니다.
+이전 이름 **뢰일리 클럽(LÖYLY CLUB)** 을 대표 브랜드로 이어 가며, **사우나 저널 + 전국·해외 사우나 지도 154곳 + LÖYLY SCENT TABLE(향기 원소표 20종) + 소개**를 담은 매거진형 웹 저널입니다.
 2026-12 리디자인은 Oo La Lab(`oola-lab.com/pages/chemistry-of-oo`) 스타일을 따릅니다 — 화이트 바 · 다크 `#0F0F0E` 히어로/매니페스토 · 직교 그리드와 레지스트레이션 크로스 · Anton(초고굵기) + Barlow Condensed Italic(얇은 이탤릭) · 인터랙티브 향기 원소표.
 
 - 브랜드 표기: `더 뢰일리 사우나 가이드 | THE LÖYLY SAUNA GUIDE` (SEO alternateName 에 `뢰일리 클럽`, `뢰일리클럽`, `로일리`, `LÖYLY CLUB`, `사우나 추천`, `프라이빗 사우나` 유지)
@@ -25,7 +25,8 @@ projects/loyly-club-web/
 ├─ data/
 │  ├─ site.json             # 사이트 주소·브랜드명·작성자·제휴 이메일·네이버 확인 토큰·giscus 설정
 │  ├─ journals.json         # 저널 1~9호(본문 블록·사진 경로·발행일)
-│  ├─ places.json           # 국내 사우나·휴양림·온천·호텔 41곳
+│  ├─ places.json           # 국내 사우나·휴양림·온천·호텔 41곳 (미니앱 동기화 대상)
+│  ├─ places_extra.json     # 2026-12-28 추가 발굴 국내 사우나 40곳 (build.py가 places.json과 병합 — 동기화해도 유지)
 │  ├─ springs.json          # 국내 온천지구 12곳
 │  ├─ overseas.json         # 해외 5개국 61곳
 │  ├─ map.json              # 한국 SVG 경계·투영 상수 + 해외 지도 5개국
@@ -40,7 +41,7 @@ projects/loyly-club-web/
 │  └─ images/{journal,places,overseas,og}/
 ├─ index.html               # 홈 (히어로 · 매니페스토 · 향기 원소표 · 저널 아카이브 · 앱 출시 준비 중)
 ├─ journal/<id>/index.html  # 저널 개별 URL (하단 댓글 포함)
-├─ map/index.html           # 사우나 지도 (+ 크롤러용 정적 전체 목록 114곳, 예약·정보 링크)
+├─ map/index.html           # 사우나 지도 (+ 크롤러용 정적 전체 목록 154곳, 예약·정보 링크)
 ├─ about/index.html         # 소개 · 이중 수익화(통합 예약 트랙 / 홍보·스폰서 트랙) · 앱 출시 준비 중 (#partnership, #app)
 ├─ guide/private-sauna/index.html  # 사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드 (하단 댓글)
 ├─ guide/scent-blending/index.html # 향 조합 · 향수 만들기 가이드 + 인터랙티브 향 블렌더 (하단 댓글)
@@ -105,9 +106,11 @@ projects/loyly-club-web/
 
    GitHub Pages가 `gh-pages` 브랜치 `/` 루트를 서빙하므로 푸시 후 1~2분 안에 반영된다.
 
-> 미니앱 데이터 전체(지도 114곳·해외 지도·사진)까지 다시 맞추려면 `--journals` 없이
+> 미니앱 데이터 전체(지도 154곳·해외 지도·사진)까지 다시 맞추려면 `--journals` 없이
 > `python3 projects/loyly-club-web/tools/sync_from_miniapp.py` 를 실행한다.
 > (이때 `assets/images/*`의 기존 파일은 덮어쓰지 않으며, 새 이미지·변경된 이미지만 채워진다.)
+> 전체 동기화는 미니앱 원본인 `places.json`(41곳)만 다시 쓰고, `places_extra.json`(40곳)은 건드리지 않는다.
+> `build.py`가 둘을 합쳐 읽으므로 동기화 뒤에도 국내 93곳·전체 154곳이 유지된다.
 
 ## LÖYLY SCENT TABLE (사우나 · 숲 향기 원소표)
 

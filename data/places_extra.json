@@ -1,0 +1,1642 @@
+[
+ {
+  "id": "nid_studio",
+  "name": "니드 스튜디오 (NID STUDIO)",
+  "cat": "sauna",
+  "catLabel": "프라이빗 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "서울 강남구",
+  "address": "서울특별시 강남구 학동로5길 16 1층",
+  "lat": 37.512859,
+  "lng": 127.023016,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": false,
+  "bookable": true,
+  "cap": "1인 프라이빗 · 약 50명 한정 멤버십",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "1인 프라이빗 사우나(건식·습식·적외선)와 콜드 플런지, 전문 트리트먼트·라운지를 갖춘 프라이빗 웰니스 스튜디오. 약 50명 한정 멤버십·예약제로 운영한다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "프라이빗 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "서울특별시 강남구 학동로5길 16 1층"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "cosmopolitan.co.kr · 2026-12-28 확인",
+  "source_url": "https://www.cosmopolitan.co.kr/article/1913215",
+  "booking_url": "https://www.instagram.com/nidstudio.official/",
+  "booking_type": "instagram",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "loop_hongdae",
+  "name": "루프 사우나 프라이빗 서울 홍대",
+  "cat": "sauna",
+  "catLabel": "프라이빗 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "서울 마포구",
+  "address": "서울특별시 마포구 홍익로 3-28 지하1층",
+  "lat": 37.552914,
+  "lng": 126.923188,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": false,
+  "bookable": true,
+  "cap": "1인 전용 · 90분",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "1인 전용 프라이빗 사우나 90분 88,000원. 안개샤워와 냉수, 휴식 공간을 갖췄고 사우나 용품 스토어를 함께 운영한다. 07:30~24:00.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "프라이빗 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "서울특별시 마포구 홍익로 3-28 지하1층"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "daejeon.ferrorium.com · 2026-12-28 확인",
+  "source_url": "https://daejeon.ferrorium.com/p/sauna/3116745628",
+  "booking_url": "https://m.booking.naver.com/booking/12/bizes/1807892",
+  "booking_type": "naver",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "loop_gangseo",
+  "name": "루프 사우나 프라이빗 강서 화곡",
+  "cat": "sauna",
+  "catLabel": "프라이빗 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "서울 강서구",
+  "address": "서울특별시 강서구 화곡로42가길 10 지하1층",
+  "lat": 37.546295,
+  "lng": 126.845687,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": false,
+  "bookable": true,
+  "cap": "1인 · 커플·가족룸 · 반려동물 동반",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "1인 프라이빗 사우나 90분 88,000원(할인가 70,000원), 커플·가족룸 운영. 안개샤워·냉수·휴식 공간, 반려동물 동반 가능. 2026년 개업.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "프라이빗 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "서울특별시 강서구 화곡로42가길 10 지하1층"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "sauna-log.co.kr · 2026-12-28 확인",
+  "source_url": "https://sauna-log.co.kr/saunas/bath-3150000-202-2026-00001",
+  "booking_url": "https://m.booking.naver.com/booking/12/bizes/1793690",
+  "booking_type": "naver",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "loop_sinchon",
+  "name": "루프 사우나 프라이빗 신촌",
+  "cat": "sauna",
+  "catLabel": "프라이빗 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "서울 서대문구",
+  "address": "서울특별시 서대문구 연세로2길 49 지하1층",
+  "lat": 37.556618,
+  "lng": 126.939478,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": false,
+  "bookable": false,
+  "cap": "약 43평 · 욕실 3개",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "2026년 12월 개업한 루프 사우나 프라이빗 3호점. 약 43평에 욕실 3개, 07:30~24:00 운영. 신촌역 2호선 도보 약 4분.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "프라이빗 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "서울특별시 서대문구 연세로2길 49 지하1층"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "fbh.purpleo.co.kr · 2026-12-28 확인",
+  "source_url": "https://fbh.purpleo.co.kr/view/6742",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "mygb_cheongdam",
+  "name": "면역공방 SPA 청담",
+  "cat": "sauna",
+  "catLabel": "프라이빗 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "서울 강남구",
+  "address": "서울특별시 강남구 학동로55길 12-11 지하1층",
+  "lat": 37.519081,
+  "lng": 127.041992,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": false,
+  "bookable": true,
+  "cap": "1인 지정석 · 1시간",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "편백나무 룸의 테라스톤 베드에서 즐기는 1인 지정석 스톤 사우나(건식 온열욕). 1시간 입장 20,000원부터, 사전 예약 필수.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "프라이빗 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "서울특별시 강남구 학동로55길 12-11 지하1층"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "hantang.kr · 2026-12-28 확인",
+  "source_url": "https://hantang.kr/ko/baths/private/",
+  "booking_url": "https://www.instagram.com/mygb__official/",
+  "booking_type": "instagram",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "raku_jae",
+  "name": "라쿠재 (북촌 한옥 스테이)",
+  "cat": "sauna",
+  "catLabel": "자연·독채 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "서울 종로구",
+  "address": "서울특별시 종로구 북촌로15길 37",
+  "lat": 37.585232,
+  "lng": 126.983604,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "독채 한옥 스테이 · 최대 4인",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "2026년 12월 한옥체험업으로 등록된 북촌 독채 한옥 스테이. 프라이빗 핀란드식 사우나와 욕조를 갖췄고 최대 4인 이용.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "자연·독채 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "서울특별시 종로구 북촌로15길 37"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "heb.purpleo.kr · 2026-12-28 확인",
+  "source_url": "https://heb.purpleo.kr/article/3432",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "fourseasons_seoul",
+  "name": "포시즌스 호텔 서울 사우나",
+  "cat": "hotel",
+  "catLabel": "호텔·리조트 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "서울 종로구",
+  "address": "서울특별시 종로구 새문안로 97",
+  "lat": 37.57071,
+  "lng": 126.975414,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "9층 사우나 · 투숙객·클럽 멤버십 전용",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "9층 사우나에 약 87℃ 핀란드식 건식 사우나(소금벽돌)와 습식 사우나, 냉·온·열탕이 있다. 투숙객·클럽 멤버십 전용으로 추가 요금을 낸다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "호텔·리조트 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "서울특별시 종로구 새문안로 97"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "space-textbook.com · 2026-12-28 확인",
+  "source_url": "https://www.space-textbook.com/stories/DTg77ZJE7Xy/",
+  "booking_url": "https://www.fourseasons.com/seoul/",
+  "booking_type": "official",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "ananti_gangnam",
+  "name": "아난티 앳 강남",
+  "cat": "hotel",
+  "catLabel": "호텔·리조트 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "서울 강남구",
+  "address": "서울특별시 강남구 논현로 659 (논현동 74-6)",
+  "lat": 37.51747,
+  "lng": 127.029481,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "호텔 · 수영장·사우나·필라테스",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "붉은 벽돌 아치 아래 실내 수영장과 함께 밝은 목재 마감의 핀란드식 사우나·냉탕·필라테스 스튜디오를 운영한다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "호텔·리조트 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "서울특별시 강남구 논현로 659 (논현동 74-6)"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "hotelplease.co · 2026-12-28 확인",
+  "source_url": "https://hotelplease.co/ko/ananti-at-gangnam-8115",
+  "booking_url": "https://ananti.kr/ko/ganm",
+  "booking_type": "official",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "novotel_gangnam",
+  "name": "노보텔 앰배서더 서울 강남 사우나",
+  "cat": "hotel",
+  "catLabel": "호텔·리조트 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "서울 강남구",
+  "address": "서울특별시 강남구 봉은사로 130",
+  "lat": 37.505303,
+  "lng": 127.028867,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "3층 사우나 · 15세 이하 입장 불가",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "3층 사우나에 핀란드식 사우나와 습식 사우나, 온탕·냉탕·열탕을 갖췄고 세신 서비스(35,000원)를 운영한다. 15세 이하 입장 불가.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "호텔·리조트 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "서울특별시 강남구 봉은사로 130"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "ambatel.com · 2026-12-28 확인",
+  "source_url": "https://www.ambatel.com/novotel/Gangnam/ko/facilitiesView.do?facilities_contents_seq=36",
+  "booking_url": "https://www.ambatel.com/novotel/Gangnam/ko/facilitiesView.do?facilities_contents_seq=36",
+  "booking_type": "official",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "heypinland_gapyeong",
+  "name": "가평 헤이핀란드",
+  "cat": "sauna",
+  "catLabel": "자연·독채 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "경기 가평군",
+  "address": "경기도 가평군 조종면 운악청계로490번길 29-27",
+  "lat": 37.861955,
+  "lng": 127.356899,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "복층 독채 · 사우나 3채 · 1팀 90분",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "복층 독채 102~109호와 마당의 세모 지붕 핀란드식 사우나 3채. 한 팀씩 1시간 30분(15:30·17:30·19:30 타임), 사우나복 대여 1인 1만원.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "자연·독채 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "경기도 가평군 조종면 운악청계로490번길 29-27"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "rchat.co.kr · 2026-12-28 확인",
+  "source_url": "https://www.rchat.co.kr/accommodation/stay/23388",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "hanoktake",
+  "name": "하녹타케",
+  "cat": "sauna",
+  "catLabel": "장작·야외 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "경기 가평군",
+  "address": "경기도 가평군 가평읍 가화로 440-57",
+  "lat": 37.856632,
+  "lng": 127.510616,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "독채 3동 · 각 100평 마당",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "한옥 '타케'와 롯지형 '우드·스톤' 독채 3동(각 100평 마당). 전 객실 장작을 때는 핀란드식 사우나와 화덕 자쿠지, 불멍 공간을 갖췄다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "장작·야외 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "경기도 가평군 가평읍 가화로 440-57"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "relaxweek.kr · 2026-12-28 확인",
+  "source_url": "https://relaxweek.kr/_subpage/kor/popup/corpinfo.window2026.php?wm_id=984",
+  "booking_url": "https://naver.me/xrSOhLXv",
+  "booking_type": "naver",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "staymallae",
+  "name": "스테이말래",
+  "cat": "sauna",
+  "catLabel": "자연·독채 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "경기 가평군",
+  "address": "경기도 가평군 청평면 말래골길 48",
+  "lat": 37.716038,
+  "lng": 127.497312,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "한옥동+4침실 숙소동 독채 풀빌라",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "한옥동과 4침실 숙소동으로 된 프라이빗 독채 풀빌라. 핀란드식 사우나, 온수 수영장, 불멍 공간을 갖췄다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "자연·독채 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "경기도 가평군 청평면 말래골길 48"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "pf.kakao.com · 2026-12-28 확인",
+  "source_url": "https://pf.kakao.com/_zPxdXxj",
+  "booking_url": "http://www.staymallae.co.kr/",
+  "booking_type": "official",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "boost_immunity",
+  "name": "부스트이뮤니티",
+  "cat": "sauna",
+  "catLabel": "장작·야외 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "경기 가평군",
+  "address": "경기도 가평군 청평면 신청평로 102",
+  "lat": 37.727751,
+  "lng": 127.407824,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "1~6인 · 170분",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "편백 통나무로 지은 핀란드식 사우나 동을 한 팀씩 170분 사용한다. 장작 난로와 창이 있고 1~6인, 1~2인 평일 40,000원·주말 50,000원.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "장작·야외 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "경기도 가평군 청평면 신청평로 102"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "yourfriendinkorea.com · 2026-12-28 확인",
+  "source_url": "https://www.yourfriendinkorea.com/ko/posts/gapyeong-boost-immunity",
+  "booking_url": "https://naver.me/GhbUMOuC",
+  "booking_type": "naver",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "aneuk_seojong",
+  "name": "아늑서종",
+  "cat": "sauna",
+  "catLabel": "자연·독채 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "경기 양평군",
+  "address": "경기도 양평군 서종면 황순원로 238",
+  "lat": 37.590459,
+  "lng": 127.380734,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "한 팀 단독 독채 펜션",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "한 팀만 쓰는 독채 펜션. 60년 이상 된 히노끼 편백나무 사우나를 야외에서 1인당 5,000원(찜질방옷 대여)에 시간제로 이용한다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "자연·독채 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "경기도 양평군 서종면 황순원로 238"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "airbnb.co.kr · 2026-12-28 확인",
+  "source_url": "https://www.airbnb.co.kr/rooms/906289835315292686",
+  "booking_url": "https://www.airbnb.co.kr/rooms/906289835315292686",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "myforet_cabanon",
+  "name": "마이포레 더 카바농",
+  "cat": "sauna",
+  "catLabel": "자연·독채 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "경기 양평군",
+  "address": "경기도 양평군 옥천면 중미산로 1190",
+  "lat": 37.585605,
+  "lng": 127.457813,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "6평 독채 · 사우나+자쿠지",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "르 코르뷔지에 카바농에서 영감을 받은 6평 독채에 프라이빗 사우나와 자쿠지(1회 50,000원). 중미산 자연휴양림 산책로와 바로 연결된다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "자연·독채 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "경기도 양평군 옥천면 중미산로 1190"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "airbnb.co.kr · 2026-12-28 확인",
+  "source_url": "https://www.airbnb.co.kr/rooms/1029999312953957323",
+  "booking_url": "https://www.airbnb.co.kr/rooms/1029999312953957323",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "solbat_haesu",
+  "name": "솔밭해수방",
+  "cat": "sauna",
+  "catLabel": "프라이빗 사우나",
+  "isExtra": true,
+  "region": "서울·수도권",
+  "area": "인천 중구",
+  "address": "인천광역시 중구 공항서로163번길 26",
+  "lat": 37.440112,
+  "lng": 126.429715,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": false,
+  "bookable": false,
+  "cap": "일반실 2~5인 · 특실 5~10인",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "약초를 넣은 75℃ 바닷물로 찜질하는 프라이빗 해수 찜질방. 일반실 2~5인·특실 5~10인, 찜질 뒤 반신욕과 족욕을 한다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "프라이빗 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "인천광역시 중구 공항서로163번길 26"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "hantang.kr · 2026-12-28 확인",
+  "source_url": "https://hantang.kr/ko/baths/private/",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "mybreath_sauna",
+  "name": "마이브레스 사우나",
+  "cat": "sauna",
+  "catLabel": "프라이빗 사우나",
+  "isExtra": true,
+  "region": "충청·전라",
+  "area": "충남 천안시",
+  "address": "충청남도 천안시 서북구 불당25로 192 골든프라자2 2층 201호",
+  "lat": 36.818294,
+  "lng": 127.108989,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": false,
+  "bookable": true,
+  "cap": "1인실·2인실·가족룸 · 90분",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "1인실·2인실·가족룸으로 나뉜 프라이빗 핀란드식 건식 사우나(90℃). 히노끼 향이 나고 룸마다 욕조·샤워실이 있으며 1인 90분 55,000원, 월요일 휴무.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "프라이빗 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "충청남도 천안시 서북구 불당25로 192 골든프라자2 2층 201호"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "daejeon.ferrorium.com · 2026-12-28 확인",
+  "source_url": "https://daejeon.ferrorium.com/p/sauna/2022676951",
+  "booking_url": "https://m.booking.naver.com/booking/12/bizes/1594630",
+  "booking_type": "naver",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "seojibyeoldam",
+  "name": "서지별담",
+  "cat": "sauna",
+  "catLabel": "자연·독채 사우나",
+  "isExtra": true,
+  "region": "강원",
+  "area": "강원 강릉시",
+  "address": "강원특별자치도 강릉시 경포로463번안길 9-4",
+  "lat": 37.801623,
+  "lng": 128.901309,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "벽돌 독채 4채",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "2025년 1월 오픈한 벽돌 독채 4채(서·지·별·담). 서채·지채에 히노끼탕이 있고 정원에 핀란드식 배럴 사우나(2인 20,000원)와 인공폭포가 있다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "자연·독채 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "강원특별자치도 강릉시 경포로463번안길 9-4"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "yeogi.com · 2026-12-28 확인",
+  "source_url": "https://www.yeogi.com/domestic-accommodations/82852",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "everstay",
+  "name": "에버스테이",
+  "cat": "sauna",
+  "catLabel": "핀란드식 사우나",
+  "isExtra": true,
+  "region": "강원",
+  "area": "강원 강릉시",
+  "address": "강원특별자치도 강릉시 연곡면 진고개로 818",
+  "lat": 37.829046,
+  "lng": 128.641567,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "독채 3동 · 전용 사우나",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "독채 3동 테라스마다 전용 건식 사우나(1박 50,000원)와 핀란드식 야외 욕조(70,000원)를 따로 둔다. 전용 바베큐 시설과 계곡 산책로가 있다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "핀란드식 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "강원특별자치도 강릉시 연곡면 진고개로 818"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "miritip.com · 2026-12-28 확인",
+  "source_url": "https://miritip.com/guides/gangneung-everstay-guide",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "stay_hwangi",
+  "name": "스테이 환기",
+  "cat": "sauna",
+  "catLabel": "자연·독채 사우나",
+  "isExtra": true,
+  "region": "강원",
+  "area": "강원 강릉시",
+  "address": "강원특별자치도 강릉시 임영로 196-6",
+  "lat": 37.758403,
+  "lng": 128.892188,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "2인용 한옥 독채",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "강릉 교동의 2인용 한옥 독채. 소나무·대나무·바위·이끼 정원, 천연 석재 욕조, 다도 공간이 있고 사우나는 2026년 하반기에 새로 고쳤다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "자연·독채 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "강원특별자치도 강릉시 임영로 196-6"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "yourfriendinkorea.com · 2026-12-28 확인",
+  "source_url": "https://www.yourfriendinkorea.com/ko/posts/korea-private-sauna-stays",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "byeolbyeol_villa",
+  "name": "별별별장",
+  "cat": "sauna",
+  "catLabel": "자연·독채 사우나",
+  "isExtra": true,
+  "region": "강원",
+  "area": "강원 강릉시",
+  "address": "강원특별자치도 강릉시 하남길 197-18",
+  "lat": 37.807994,
+  "lng": 128.886227,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "목조 풀빌라",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "경포호 가까운 소나무 숲 목조 풀빌라. 사우나(사우나복 제공), 야외 온수 수영장, 작은 책방·노래방·게임방·바비큐장을 갖췄다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "자연·독채 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "강원특별자치도 강릉시 하남길 197-18"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "yourfriendinkorea.com · 2026-12-28 확인",
+  "source_url": "https://www.yourfriendinkorea.com/ko/posts/korea-private-sauna-stays",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "chwihoga",
+  "name": "취호가",
+  "cat": "sauna",
+  "catLabel": "장작·야외 사우나",
+  "isExtra": true,
+  "region": "강원",
+  "area": "강원 평창군",
+  "address": "강원특별자치도 평창군 진부면 호명길 313-31",
+  "lat": 37.638469,
+  "lng": 128.597392,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "독채 3동 · 4인용 '평온'",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "해발 700m 독채 3동. 4인용 '평온'에 실내 히노끼탕, 장작을 때는 야외 노천탕, 핀란드식 사우나가 함께 있다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "장작·야외 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "강원특별자치도 평창군 진부면 호명길 313-31"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "chwihoga.com · 2026-12-28 확인",
+  "source_url": "https://www.chwihoga.com/calm",
+  "booking_url": "https://www.chwihoga.com/",
+  "booking_type": "official",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "nook_hongcheon",
+  "name": "누크 (NOOK)",
+  "cat": "sauna",
+  "catLabel": "장작·야외 사우나",
+  "isExtra": true,
+  "region": "강원",
+  "area": "강원 홍천군",
+  "address": "강원특별자치도 홍천군 내면 내린천로 399",
+  "lat": 37.828314,
+  "lng": 128.391797,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "글램핑 · 사우나 1회 90분",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "내린천 앞 산속 글램핑장. 예약제 프라이빗 핀란드식 사우나를 1회 90분 이용하고, 히노끼 향 사우나와 2인용 스파 욕조, 전용 계곡이 이어진다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "장작·야외 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "강원특별자치도 홍천군 내면 내린천로 399"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "m.blog.naver.com · 2026-12-28 확인",
+  "source_url": "https://m.blog.naver.com/xjvm9026/224272567560",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "lastella",
+  "name": "라스텔라",
+  "cat": "sauna",
+  "catLabel": "핀란드식 사우나",
+  "isExtra": true,
+  "region": "강원",
+  "area": "강원 양양군",
+  "address": "강원특별자치도 양양군 강현면 강선중앙길 198-70",
+  "lat": 38.158913,
+  "lng": 128.579122,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "신축 독채 풀빌라",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "물치해변 3분 거리의 신축 독채 풀빌라. 핀란드식 건식 사우나를 무료로 쓰고 사계절 미온수 풀, 노래방·게임룸, 실내 바베큐장이 있다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "핀란드식 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "강원특별자치도 양양군 강현면 강선중앙길 198-70"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "rchat.co.kr · 2026-12-28 확인",
+  "source_url": "https://www.rchat.co.kr/accommodation/stay/30054",
+  "booking_url": "https://www.airbnb.co.kr/rooms/1755763738642295632",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "turtle_house",
+  "name": "집나온거북이",
+  "cat": "sauna",
+  "catLabel": "자연·독채 사우나",
+  "isExtra": true,
+  "region": "강원",
+  "area": "강원 양양군",
+  "address": "강원특별자치도 양양군 서면 구룡령로 787",
+  "lat": 37.904385,
+  "lng": 128.519806,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "독채 · 2인 기준 최대 4인",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "해발 1013m 구룡령 중턱의 숲속 독채(2인 기준 최대 4인). 사우나 옵션, 화목 벽난로, 항아리 바베큐, 전용 계곡과 대형 통창이 있다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "자연·독채 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "강원특별자치도 양양군 서면 구룡령로 787"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "kmh.purpleo.kr · 2026-12-28 확인",
+  "source_url": "https://kmh.purpleo.kr/article/37595",
+  "booking_url": "https://www.airbnb.co.kr/rooms/1650532562564263529",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "queens_stay_chuncheon",
+  "name": "춘천 퀸스테이 (쏠)",
+  "cat": "sauna",
+  "catLabel": "장작·야외 사우나",
+  "isExtra": true,
+  "region": "강원",
+  "area": "강원 춘천시",
+  "address": "강원특별자치도 춘천시 동면 춘천순환로 869-9",
+  "lat": 37.915837,
+  "lng": 127.749837,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "독채 5동 펜션",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "독채 5동 펜션. 핀란드식 참나무 장작 사우나(한 팀 단독, 평일 투숙객 무료)와 맥반석 핀란드 사우나(1인 10,000원, 찜질복 제공)를 운영한다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "장작·야외 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "강원특별자치도 춘천시 동면 춘천순환로 869-9"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "nol.yanolja.com · 2026-12-28 확인",
+  "source_url": "https://nol.yanolja.com/stay/domestic/10061507",
+  "booking_url": "https://www.airbnb.co.kr/rooms/53117095",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "chapter_busan",
+  "name": "챕터",
+  "cat": "sauna",
+  "catLabel": "프라이빗 사우나",
+  "isExtra": true,
+  "region": "경상·제주",
+  "area": "부산 중구",
+  "address": "부산광역시 중구 동광길 3-1 1층",
+  "lat": 35.103032,
+  "lng": 129.034001,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": false,
+  "bookable": true,
+  "cap": "한 팀 최대 3인 · 2시간",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "2026년 11월 동광동 인쇄골목에 문 연 예약제 프라이빗 사우나. 편백 3단 벤치 핀란드식 사우나(약 80℃)와 냉탕(약 16℃), 콜드 버킷, 온돌 쉼터를 갖췄고 한 팀 최대 3인·2시간, 예약 시 온도를 요청한다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "프라이빗 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "부산광역시 중구 동광길 3-1 1층"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "harpersbazaar.co.kr · 2026-12-28 확인",
+  "source_url": "https://www.harpersbazaar.co.kr/article/1914287",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "stay_sunhee",
+  "name": "스테이선희",
+  "cat": "sauna",
+  "catLabel": "자연·독채 사우나",
+  "isExtra": true,
+  "region": "경상·제주",
+  "area": "부산 기장군",
+  "address": "부산광역시 기장군 장안읍 개천2길 18",
+  "lat": 35.353919,
+  "lng": 129.275738,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "독채 2동 · Sunhee A 단독 사우나",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "숲을 품은 독채 2동. Sunhee A에 단독 건식 사우나, 야외 자쿠지, 스파, 개별 바베큐가 있고 불멍 공간을 무료로 쓴다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "자연·독채 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "부산광역시 기장군 장안읍 개천2길 18"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "staysunhee.com · 2026-12-28 확인",
+  "source_url": "http://staysunhee.com/",
+  "booking_url": "http://staysunhee.com/",
+  "booking_type": "official",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "eternalblue",
+  "name": "이터널블루 풀빌라",
+  "cat": "sauna",
+  "catLabel": "핀란드식 사우나",
+  "isExtra": true,
+  "region": "경상·제주",
+  "area": "부산 서구",
+  "address": "부산광역시 서구 송도해변로 27 4층",
+  "lat": 35.071605,
+  "lng": 129.017207,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "오션뷰 독채 풀빌라",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "송도해수욕장 앞 오션뷰 독채 풀빌라. 객실 안 핀란드식 사우나에서 맥반석에 물을 부어 뢰일리를 즐기고 바로 옆 프라이빗 온수 풀에 들어간다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "핀란드식 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "부산광역시 서구 송도해변로 27 4층"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "m.blog.naver.com · 2026-12-28 확인",
+  "source_url": "https://m.blog.naver.com/midwings/224331174006",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "gwangalli_janullim",
+  "name": "광안리 풀빌라 잔울림",
+  "cat": "sauna",
+  "catLabel": "프라이빗 사우나",
+  "isExtra": true,
+  "region": "경상·제주",
+  "area": "부산 수영구",
+  "address": "부산광역시 수영구 광안해변로344번길 17-11",
+  "lat": 35.15528,
+  "lng": 129.131366,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "광안대교 뷰 프라이빗 풀빌라",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "광안대교 뷰 프라이빗 풀빌라. 2026년 11월 리모델링 후 객실 안에서 5성급 호텔형 스팀 사우나를 단독으로 쓰고 자쿠지·와인 서비스를 제공한다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "프라이빗 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "부산광역시 수영구 광안해변로344번길 17-11"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "airbnb.co.kr · 2026-12-28 확인",
+  "source_url": "https://www.airbnb.co.kr/rooms/1491755286281526716",
+  "booking_url": "https://www.airbnb.co.kr/rooms/1491755286281526716",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "blossom_gyeongsan",
+  "name": "블로썸웰니스라운지",
+  "cat": "sauna",
+  "catLabel": "프라이빗 사우나",
+  "isExtra": true,
+  "region": "경상·제주",
+  "area": "경북 경산시",
+  "address": "경상북도 경산시 진량읍 낙산길 29 2층 201호",
+  "lat": 35.875324,
+  "lng": 128.814732,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": false,
+  "bookable": true,
+  "cap": "1인 프라이빗 · 90분",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "대구 옆 경산 진량의 1인 프라이빗 사우나. 핀란드식 돌 사우나와 쑥 입욕제를 푼 반신욕(온탕·냉탕 선택)이 있고 90분 100,000원, 카카오톡 채널로만 예약한다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "프라이빗 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "경상북도 경산시 진량읍 낙산길 29 2층 201호"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "bonbleseoul.com · 2026-12-28 확인",
+  "source_url": "https://www.bonbleseoul.com/ko/spot/blossom-wellness-lounge-gyeongsan",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "stay_meomeo",
+  "name": "스테이 머머",
+  "cat": "sauna",
+  "catLabel": "장작·야외 사우나",
+  "isExtra": true,
+  "region": "충청·전라",
+  "area": "전남 구례군",
+  "address": "전라남도 구례군 산동면 위안월계길 12",
+  "lat": 35.336965,
+  "lng": 127.483741,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "숲속 독채 · 최대 4인",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "지리산 자락 숲속 독채(최대 4인). 장작으로 데우는 사우나 창 너머로 계곡 물과 숲이 보이고, 계곡을 마주한 전용 자쿠지도 장작으로 데운다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "장작·야외 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "전라남도 구례군 산동면 위안월계길 12"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "yourfriendinkorea.com · 2026-12-28 확인",
+  "source_url": "https://www.yourfriendinkorea.com/ko/posts/korea-private-sauna-stays",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "aneuk_ryokan_jeonju",
+  "name": "아늑료칸호텔 전주점",
+  "cat": "hotel",
+  "catLabel": "호텔·리조트 사우나",
+  "isExtra": true,
+  "region": "충청·전라",
+  "area": "전북 전주시",
+  "address": "전북특별자치도 전주시 덕진구 용산2길 17",
+  "lat": 35.835506,
+  "lng": 127.132067,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "료칸풍 호텔 · 별채탕·전용 스파 객실",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "전주터미널 도보 3분의 료칸풍 호텔. 지하 별채탕에 프라이빗 조적욕조·사우나·자쿠지가 있고 전용 사우나·스파를 갖춘 객실을 운영한다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "호텔·리조트 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "전북특별자치도 전주시 덕진구 용산2길 17"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "m.blog.naver.com · 2026-12-28 확인",
+  "source_url": "https://m.blog.naver.com/ppicppic/224287962134",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "heulae",
+  "name": "흐레",
+  "cat": "sauna",
+  "catLabel": "핀란드식 사우나",
+  "isExtra": true,
+  "region": "경상·제주",
+  "area": "제주 제주시",
+  "address": "제주특별자치도 제주시 조천읍 선진안길 23",
+  "lat": 33.457602,
+  "lng": 126.704658,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "안채·별채 독채",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "제주 조천 선흘의 안채·별채 독채. 돌담 정원에 프라이빗 핀란드 사우나가 있고 '안' 또는 '안+별' 예약 시 이용한다(현재 오픈 이벤트 무료, 조건은 예약 옵션 확인).",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "핀란드식 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "제주특별자치도 제주시 조천읍 선진안길 23"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "heulae.netlify.app · 2026-12-28 확인",
+  "source_url": "https://heulae.netlify.app/",
+  "booking_url": "https://heulae.netlify.app/",
+  "booking_type": "official",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "hado_semi",
+  "name": "하도세미",
+  "cat": "sauna",
+  "catLabel": "핀란드식 사우나",
+  "isExtra": true,
+  "region": "경상·제주",
+  "area": "제주 제주시",
+  "address": "제주특별자치도 제주시 구좌읍 문주란로5길 23-36",
+  "lat": 33.521481,
+  "lng": 126.888492,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "독채 2동 (A·B동)",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "해녀마을 하도리 돌담길의 독채 2동. A동은 사계절 야외 온수풀과 핀란드식 편백 사우나, B동은 실내 자쿠지와 건식 사우나를 갖췄다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "핀란드식 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "제주특별자치도 제주시 구좌읍 문주란로5길 23-36"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "m.blog.naver.com · 2026-12-28 확인",
+  "source_url": "https://m.blog.naver.com/leetk0217/224359666470",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "omatila",
+  "name": "오마틸라",
+  "cat": "sauna",
+  "catLabel": "핀란드식 사우나",
+  "isExtra": true,
+  "region": "경상·제주",
+  "area": "제주 제주시",
+  "address": "제주특별자치도 제주시 애월읍 수산서4길 10-26",
+  "lat": 33.467222,
+  "lng": 126.383992,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "기준 4인 · 최대 8인",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "애월 수산리 독채(기준 4인·최대 8인). 실내 온수 자쿠지와 핀란드식 사우나가 있고 6~9월 마당 수영장, 장작 화로·바비큐를 쓴다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "핀란드식 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "제주특별자치도 제주시 애월읍 수산서4길 10-26"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "airbnb.co.kr · 2026-12-28 확인",
+  "source_url": "https://www.airbnb.co.kr/rooms/954706173851735572",
+  "booking_url": "https://www.airbnb.co.kr/rooms/954706173851735572",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "roily_jeju",
+  "name": "로일리 제주",
+  "cat": "sauna",
+  "catLabel": "핀란드식 사우나",
+  "isExtra": true,
+  "region": "경상·제주",
+  "area": "제주 제주시",
+  "address": "제주특별자치도 제주시 아란서길 54",
+  "lat": 33.473408,
+  "lng": 126.538844,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "단층·복층 독채 2동",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "제주 아라동의 단층·복층 독채 2동. 집 앞 잔디 마당에 개별 핀란드식 사우나가 있고 공항까지 차로 약 20분, 한라산 주요 탐방로와 가깝다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "핀란드식 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "제주특별자치도 제주시 아란서길 54"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "airbnb.co.kr · 2026-12-28 확인",
+  "source_url": "https://www.airbnb.co.kr/rooms/1832318844933884947",
+  "booking_url": "https://www.airbnb.co.kr/rooms/1832318844933884947",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "amabile_jeju",
+  "name": "제주 아마빌레 풀빌라",
+  "cat": "sauna",
+  "catLabel": "핀란드식 사우나",
+  "isExtra": true,
+  "region": "경상·제주",
+  "area": "제주 제주시",
+  "address": "제주특별자치도 제주시 구좌읍 하도13길 18-1",
+  "lat": 33.509487,
+  "lng": 126.889119,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "45평 독채 풀빌라",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "하도리 독채 풀빌라(45평). 핀란드식 건식 사우나와 야외 자쿠지, 사계절 온수 풀(온수 추가 요금), 250인치 홈시네마를 갖췄다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "핀란드식 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "제주특별자치도 제주시 구좌읍 하도13길 18-1"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "airbnb.co.kr · 2026-12-28 확인",
+  "source_url": "https://www.airbnb.co.kr/rooms/50865129",
+  "booking_url": "https://www.airbnb.co.kr/rooms/50865129",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "wild_lucent",
+  "name": "와일드루센트 (Wild Lucent)",
+  "cat": "sauna",
+  "catLabel": "자연·독채 사우나",
+  "isExtra": true,
+  "region": "경상·제주",
+  "area": "제주 제주시",
+  "address": "제주특별자치도 제주시 한경면 판포2길 6",
+  "lat": 33.363596,
+  "lng": 126.198936,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "50년 구옥 리모델링 독채",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "판포포구 도보 3분, 50년 제주 구옥을 리모델링한 독채. 실외 핀란드식 건식 사우나, 현무암 계곡형 온수 수영장, 실외 자쿠지가 있다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "자연·독채 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "제주특별자치도 제주시 한경면 판포2길 6"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "rchat.co.kr · 2026-12-28 확인",
+  "source_url": "https://www.rchat.co.kr/accommodation/stay/56801",
+  "booking_url": "",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ },
+ {
+  "id": "jeju_itda",
+  "name": "제주잇다",
+  "cat": "sauna",
+  "catLabel": "자연·독채 사우나",
+  "isExtra": true,
+  "region": "경상·제주",
+  "area": "제주 제주시",
+  "address": "제주특별자치도 제주시 한경면 용수길 149-8",
+  "lat": 33.331268,
+  "lng": 126.172879,
+  "price": 0,
+  "unit": "",
+  "mins": 0,
+  "stay": true,
+  "bookable": true,
+  "cap": "ㄷ자 한옥 독채 · 최대 6인",
+  "dress": "check",
+  "specs": [],
+  "hl": [],
+  "why": "ㄷ자 한옥을 재해석한 독채(최대 6인). 야외 자쿠지와 핀란드 사우나, 장작 불멍존, 해먹존을 갖췄다.",
+  "facts": [
+   {
+    "k": "분류",
+    "v": "자연·독채 사우나"
+   },
+   {
+    "k": "주소",
+    "v": "제주특별자치도 제주시 한경면 용수길 149-8"
+   },
+   {
+    "k": "확인",
+    "v": "2026-12-28"
+   }
+  ],
+  "source": "airbnb.co.kr · 2026-12-28 확인",
+  "source_url": "https://www.airbnb.co.kr/rooms/790811689959183259",
+  "booking_url": "https://www.airbnb.co.kr/rooms/790811689959183259",
+  "booking_type": "unknown",
+  "verified_date": "2026-12-28"
+ }
+]

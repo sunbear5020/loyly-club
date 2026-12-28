@@ -225,9 +225,11 @@
     (e.hl || []).slice(0, 2).forEach(function (h) {
       rows += '<dt>특장</dt><dd>' + esc(h.k) + ' — ' + esc(h.d) + '</dd>';
     });
+    if (e.address) rows += '<dt>주소</dt><dd>' + esc(e.address) + '</dd>';
     if (e.dress) rows += '<dt>복장</dt><dd>' + esc(DRESS[e.dress] || '') + '</dd>';
     var src = [e.imgSrc, e.source ? '자료 · ' + e.source : ''].filter(Boolean).join(' · ');
-    return '<div class="spot-photo"><img src="' + asset(e.img) + '" alt="' + esc(e.imgAlt || (e.name + ' 사진')) + '" loading="lazy" decoding="async"></div>'
+    var photo = e.img ? '<div class="spot-photo"><img src="' + asset(e.img) + '" alt="' + esc(e.imgAlt || (e.name + ' 사진')) + '" loading="lazy" decoding="async"></div>' : '';
+    return photo
       + '<div class="spot-body">'
       + '<div class="spot-k">' + esc(e.region) + ' · ' + esc(e.catLabel || KIND_LABEL[e.kind]) + '</div>'
       + '<h3 class="spot-name">' + esc(e.name) + badgesHTML(e) + '</h3>'

@@ -455,7 +455,11 @@ def sync_places(html: str, inline: dict):
         np["img"] = f"images/places/{p['id']}.jpg"
         result.append(np)
     (DATA / "places.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"  places: {len(result)}")
+    # 2026-12-28 발굴 40곳은 data/places_extra.json 에 따로 두고 build.py 가 합쳐 읽는다.
+    # 여기서는 미니앱 원본인 places.json 만 다시 쓰므로 places_extra.json 은 덮어써지지 않는다.
+    extra_p = DATA / "places_extra.json"
+    n_extra = len(json.loads(extra_p.read_text(encoding="utf-8"))) if extra_p.exists() else 0
+    print(f"  places: {len(result)} (+ places_extra.json {n_extra} = {len(result) + n_extra})")
     return result
 
 

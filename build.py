@@ -44,7 +44,12 @@ GISCUS = SITE.get("giscus") or {}
 BRAND_ALT = ["더 뢰일리 사우나 가이드", "뢰일리 클럽", "뢰일리클럽", "로일리", "LÖYLY CLUB", "사우나 추천", "프라이빗 사우나"]
 
 JOURNALS = json.loads((DATA / "journals.json").read_text(encoding="utf-8"))
-PLACES = json.loads((DATA / "places.json").read_text(encoding="utf-8"))
+PLACES_BASE = json.loads((DATA / "places.json").read_text(encoding="utf-8"))
+# 2026-12-28 추가 발굴 40곳은 미니앱 동기화 대상인 places.json과 분리된 places_extra.json에 둔다.
+# tools/sync_from_miniapp.py 가 places.json 을 다시 써도 이 파일은 남아 있고, 아래에서 합쳐 읽는다.
+PLACES_EXTRA_PATH = DATA / "places_extra.json"
+PLACES_EXTRA = json.loads(PLACES_EXTRA_PATH.read_text(encoding="utf-8")) if PLACES_EXTRA_PATH.exists() else []
+PLACES = PLACES_BASE + PLACES_EXTRA
 SPRINGS = json.loads((DATA / "springs.json").read_text(encoding="utf-8"))
 OVERSEAS = json.loads((DATA / "overseas.json").read_text(encoding="utf-8"))
 MAPDATA = json.loads((DATA / "map.json").read_text(encoding="utf-8"))
@@ -156,7 +161,7 @@ KR_FORESTS = [p for p in PLACES if p["cat"] == "forest"]
 KR_ONSEN_PLACES = [p for p in PLACES if p["cat"] == "onsen"]
 KR_HOTELS = [p for p in PLACES if p["cat"] == "hotel"]
 KR_ONSEN_ALL = KR_ONSEN_PLACES + SPRINGS  # 2 + 12 = 14
-KR_TOTAL = len(PLACES) + len(SPRINGS)      # 53
+KR_TOTAL = len(PLACES) + len(SPRINGS)      # 93
 OV_BY_CC = {cc: [o for o in OVERSEAS if o["country"] == cc] for cc in CCNAME if cc != "kr"}
 OV_TOTAL = len(OVERSEAS)
 ALL_TOTAL = KR_TOTAL + OV_TOTAL
@@ -164,8 +169,8 @@ CC_ORDER = ["kr", "jp", "cn", "tw", "isl", "nz"]
 CC_COUNT = {"kr": KR_TOTAL}
 CC_COUNT.update({cc: len(v) for cc, v in OV_BY_CC.items()})
 
-assert KR_TOTAL == 53 and len(KR_SAUNAS) == 20 and len(KR_FORESTS) == 15 and len(KR_ONSEN_ALL) == 14 and len(KR_HOTELS) == 4
-assert OV_TOTAL == 61 and ALL_TOTAL == 114
+assert KR_TOTAL == 93 and len(KR_SAUNAS) == 56 and len(KR_FORESTS) == 15 and len(KR_ONSEN_ALL) == 14 and len(KR_HOTELS) == 8
+assert OV_TOTAL == 61 and ALL_TOTAL == 154
 
 
 # ------------------------------------------------------------------ asset version & og
@@ -538,6 +543,8 @@ def scent_dictionary() -> str:
 
 def build_home():
     latest = LATEST
+    _single, _team, _room, _others, _rental_ov = private_sauna_groups()
+    cand_total = len(_single) + len(_team) + len(_room) + len(_rental_ov)
     title = "더 뢰일리 사우나 가이드 — 사우나 추천 · 프라이빗 사우나 지도 · 저널 · 향기 연구"
     desc = (
         "사우나 추천과 프라이빗 사우나, 개인 사우나를 찾는 사람을 위한 사우나·향기 연구 웹 저널 더 뢰일리 사우나 가이드(뢰일리 클럽). "
@@ -740,7 +747,7 @@ def build_home():
       <a class="gb-card" href="guide/private-sauna/">
         <span class="gb-k">GUIDE 01 · SAUNA RECOMMENDATION</span>
         <h3>사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드</h3>
-        <p>열·습도·물·향·건축 비례 다섯 기준과 개인 사우나·프라이빗 사우나 체크리스트, 지도 데이터에서 고른 1인·1팀 대관·룸 예약 후보 15곳을 한 장에 정리했습니다.</p>
+        <p>열·습도·물·향·건축 비례 다섯 기준과 개인 사우나·프라이빗 사우나 체크리스트, 지도 데이터에서 고른 1인·1팀 대관·룸 예약 후보 {cand_total}곳을 한 장에 정리했습니다.</p>
         <div class="gb-tags"><span>사우나 추천</span><span>개인 사우나</span><span>프라이빗 사우나</span><span>독채·대관</span></div>
         <span class="gb-go">가이드 읽기 <span aria-hidden="true">→</span></span>
       </a>
@@ -1213,6 +1220,8 @@ def map_item_html(e):
     facts = []
     if not (float(e.get("lat") or 0) != 0 or float(e.get("lng") or 0) != 0):
         facts.append('<span>지도 좌표 확인 전(목록에만 표시)</span>')
+    if e.get("address"):
+        facts.append(f'<span>주소 · {esc(e["address"])}</span>')
     if e["cat"] == "sauna":
         facts.append(f'<span>요금 · {esc(price_line(e))}</span>')
     elif e.get("price"):
@@ -1242,7 +1251,7 @@ def build_map():
     url = absurl("map/")
     keywords = "사우나 추천, 사우나 지도, 개인 사우나, 프라이빗 사우나, 핀란드식 사우나, 사우나, 온천, 전국 사우나, 자연휴양림, 치유의 숲, 일본 온천, 아이슬란드 온천, 뉴질랜드 온천, 뢰일리클럽, 더 뢰일리 사우나 가이드, 로일리"
 
-    # ItemList (114)
+    # ItemList (전체)
     items = []
     pos = 0
     all_entries = []
@@ -1330,7 +1339,7 @@ def build_map():
     dir_html = []
     dir_html.append('<div class="dir-country" id="dir-kr">')
     dir_html.append(f'<h3>한국 <span class="cnt">{KR_TOTAL}곳 · 사우나·온천 지도</span></h3>')
-    dir_html.append('<p class="dir-intro" style="margin-top:10px;font-size:13.5px;color:var(--muted);line-height:1.8;max-width:70ch">서울·수도권, 강원, 충청·전라, 경상·제주의 프라이빗 사우나와 핀란드식 사우나 20곳, 자연휴양림·치유의 숲 15곳, 온천지구·온천 스파 14곳, 스파 호텔 4곳입니다. 각 시설의 지역명과 특징을 그대로 적었습니다.</p>')
+    dir_html.append(f'<p class="dir-intro" style="margin-top:10px;font-size:13.5px;color:var(--muted);line-height:1.8;max-width:70ch">서울·수도권, 강원, 충청·전라, 경상·제주의 프라이빗 사우나와 핀란드식 사우나 {len(KR_SAUNAS)}곳, 자연휴양림·치유의 숲 {len(KR_FORESTS)}곳, 온천지구·온천 스파 {len(KR_ONSEN_ALL)}곳, 스파 호텔 {len(KR_HOTELS)}곳입니다. 각 시설의 지역명과 특징을 그대로 적었습니다.</p>')
     groups = [
         ("프라이빗 사우나 · 핀란드식 사우나", len(KR_SAUNAS), [dict(p, type="place") for p in KR_SAUNAS]),
         ("자연휴양림 · 치유의 숲", len(KR_FORESTS), [dict(p, type="place") for p in KR_FORESTS]),
@@ -1427,7 +1436,7 @@ def build_map():
       <div class="map-layout">
         <div class="map-col map-col--main">
           <div class="map-stage" id="kmapWrap">
-            <svg class="kmap" id="kmap" viewBox="0 0 340 360" role="img" aria-label="대한민국 사우나·온천 지도 — 전국 53곳">
+            <svg class="kmap" id="kmap" viewBox="0 0 340 360" role="img" aria-label="대한민국 사우나·온천 지도 — 전국 {KR_TOTAL}곳">
               <g class="landgrp">{land}</g>
               <g id="kcluster"></g>
               <g id="kpins"></g>
@@ -1463,7 +1472,7 @@ def build_map():
         <div class="map-col map-col--side">
           <div class="spot-card" id="spotCard" aria-live="polite"></div>
           <div class="spot-list-wrap">
-            <div class="spot-list-head"><strong id="listTitle">한국 · 전체 <span>53곳</span></strong><span>목록에서 골라도 지도에 표시됩니다</span></div>
+            <div class="spot-list-head"><strong id="listTitle">한국 · 전체 <span>{KR_TOTAL}곳</span></strong><span>목록에서 골라도 지도에 표시됩니다</span></div>
             <div class="spot-list" id="spotList"></div>
           </div>
         </div>
@@ -1554,7 +1563,7 @@ def build_about():
           더 뢰일리 사우나 가이드는 그 증기를 따라 세계의 사우나와 온천을 찾아가, 공간의 빛과 어둠, 물의 온도, 나무와 돌의 냄새를 에세이로 기록합니다.</p>
         <p>저널은 매주 평일(월~금) 아침에 새 편이 올라옵니다. 헬싱키의 뢰일리와 솜파사우나, 나가노의 호숫가 사우나, 규슈의 온천, 스웨덴 설원의 사우나, 알프스의 돌 목욕탕, 부다페스트의 온천, 아이슬란드의 우유빛 물까지 —
           앞으로도 한 편씩 이어 갑니다.</p>
-        <p><strong>사우나 지도</strong>에는 국내 프라이빗 사우나·핀란드식 사우나 20곳, 자연휴양림·치유의 숲 15곳, 온천 14곳, 스파 호텔 4곳과 해외 5개국 61곳, 모두 {ALL_TOTAL}곳을 담았습니다.
+        <p><strong>사우나 지도</strong>에는 국내 프라이빗 사우나·핀란드식 사우나 {len(KR_SAUNAS)}곳, 자연휴양림·치유의 숲 {len(KR_FORESTS)}곳, 온천 {len(KR_ONSEN_ALL)}곳, 스파 호텔 {len(KR_HOTELS)}곳과 해외 5개국 {OV_TOTAL}곳, 모두 {ALL_TOTAL}곳을 담았습니다.
           핀란드식 사우나 문화를 우리나라에 함께 전하고, 좋은 사우나와 온천을 찾는 사람에게 정확한 길잡이가 되고자 합니다.</p>
         <p><strong>향기 연구</strong>는 <a href="../#scent-table" style="border-bottom:1px solid var(--line2)">LÖYLY SCENT TABLE</a>로 이어집니다.
           사우나·온천·숲에서 맡는 향기 요소를 원천과 휘발성 성분, 휘발 단계로 정리한 열린 분류표이며, 데이터는 CC BY 4.0으로 공개합니다.</p>
@@ -1822,12 +1831,12 @@ def build_guide_private_sauna():
     prefix = "../../"
     url = absurl("guide/private-sauna/")
     title = "사우나 추천 · 개인 사우나 · 프라이빗 사우나 고르는 법 — 5가지 기준과 체크리스트 | 더 뢰일리 사우나 가이드"
-    desc = (
-        "사우나 추천을 찾을 때 먼저 보는 다섯 기준(열·습도·물·향·건축 비례)과 개인 사우나·프라이빗 사우나 선택 체크리스트, "
-        "지도 데이터에서 고른 1인·1팀 대관·룸 예약 후보 15곳과 자주 묻는 질문을 정리한 더 뢰일리 사우나 가이드."
-    )
     single, team, room, others, rental_ov = private_sauna_groups()
     cand_total = len(single) + len(team) + len(room) + len(rental_ov)
+    desc = (
+        "사우나 추천을 찾을 때 먼저 보는 다섯 기준(열·습도·물·향·건축 비례)과 개인 사우나·프라이빗 사우나 선택 체크리스트, "
+        f"지도 데이터에서 고른 1인·1팀 대관·룸 예약 후보 {cand_total}곳과 자주 묻는 질문을 정리한 더 뢰일리 사우나 가이드."
+    )
 
     criteria = [
         ("열", "사우나실의 온도와 돌의 방식", "사우나실의 온도와 스토브의 방식. 전기인지 장작인지, 벤치가 몇 단인지에 따라 몸에 닿는 열의 결이 달라집니다. 같은 온도라도 높은 벤치일수록 뜨겁고 건조하게 느껴집니다.", "확인 포인트 — 온도 숫자보다 스토브 방식(전기·장작)과 벤치 높이"),
@@ -1919,7 +1928,7 @@ def build_guide_private_sauna():
     )
 
     rel = [
-        ("MAP · 사우나 지도", f"6개국 {ALL_TOTAL}곳 사우나·온천 지도", "프라이빗 사우나 20곳을 포함한 국내 53곳과 해외 5개국 61곳. 핀을 누르면 시설 설명과 길찾기가 열립니다.", f"{prefix}map/"),
+        ("MAP · 사우나 지도", f"6개국 {ALL_TOTAL}곳 사우나·온천 지도", f"프라이빗 사우나 {len(KR_SAUNAS)}곳을 포함한 국내 {KR_TOTAL}곳과 해외 5개국 {OV_TOTAL}곳. 핀을 누르면 시설 설명과 길찾기가 열립니다.", f"{prefix}map/"),
         ("GUIDE · 향 조합", "향 조합 · 향수 만들기 가이드", "향기 원소 20종을 섞어 보는 인터랙티브 블렌더와 실전 레시피 6선, 집에서 향수 만들기 기초.", f"{prefix}guide/scent-blending/"),
         ("JOURNAL 08 · 핀란드", "헬싱키, 스스로 불을 지피는 사우나 — 솜파사우나", "불을 지피는 공동 사우나와 연기 사우나의 공기를 기록했습니다.", f"{prefix}journal/sompasauna/"),
         ("JOURNAL 02 · 일본", "나가노 노지리호, 물이 식는 계절의 사우나", "호숫가의 통나무 사우나 — The Sauna의 3~5호동 3시간 대여 사례가 담긴 저널입니다.", f"{prefix}journal/nojiri/"),
@@ -2171,6 +2180,8 @@ def _sb_notes(ids):
 def build_guide_scent_blending():
     prefix = "../../"
     url = absurl("guide/scent-blending/")
+    _s1, _s2, _s3, _s4, _s5 = private_sauna_groups()
+    _scent_cand_total = len(_s1) + len(_s2) + len(_s3) + len(_s5)
     title = "향 · 향 조합 · 향수 만들기 가이드 — 인터랙티브 향 블렌더 | 더 뢰일리 사우나 가이드"
     desc = (
         "향기 원소 20종을 2~4개 골라 Top·Heart·Base 비율과 추천 용도를 보는 인터랙티브 향 조합 블렌더, "
@@ -2267,8 +2278,8 @@ def build_guide_scent_blending():
 
     rel = [
         ("SCENT TABLE · 홈", "LÖYLY SCENT TABLE — 사우나 · 숲 향기 원소표", "사우나·온천·숲의 향기 요소 20종을 원천·휘발성 성분·향의 결로 정리한 원소표와 원소별 상세.", f"{prefix}#scent-table"),
-        ("GUIDE · 사우나 추천", "사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드", "열·습도·물·향·건축 비례 다섯 기준과 체크리스트, 지도에서 고른 프라이빗 사우나 후보 15곳.", f"{prefix}guide/private-sauna/"),
-        ("MAP · 사우나 지도", f"6개국 {ALL_TOTAL}곳 사우나·온천 지도", "향을 찾아갈 수 있는 실제 공간 — 전국 53곳과 해외 5개국 61곳.", f"{prefix}map/"),
+        ("GUIDE · 사우나 추천", "사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드", f"열·습도·물·향·건축 비례 다섯 기준과 체크리스트, 지도에서 고른 프라이빗 사우나 후보 {_scent_cand_total}곳.", f"{prefix}guide/private-sauna/"),
+        ("MAP · 사우나 지도", f"6개국 {ALL_TOTAL}곳 사우나·온천 지도", f"향을 찾아갈 수 있는 실제 공간 — 전국 {KR_TOTAL}곳과 해외 5개국 {OV_TOTAL}곳.", f"{prefix}map/"),
         ("JOURNAL 08 · 핀란드", "헬싱키, 스스로 불을 지피는 사우나 — 솜파사우나", "장작 연기와 그을린 나무 냄새가 가득한 공동 사우나의 기록.", f"{prefix}journal/sompasauna/"),
     ]
     rel_html = "".join(

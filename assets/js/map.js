@@ -90,8 +90,11 @@
   function bookingLabel(e) {
     var u = bookingUrl(e);
     var t = bookingType(e);
-    if (u && (t === 'direct' || t === 'partner')) return '예약 바로가기 →';
-    return '정보 보기 →';
+    if (!u) return '정보 보기 →';
+    if (t === 'naver' || /booking\.naver\.com|naver\.me/i.test(u)) return '네이버 예약 →';
+    if (t === 'direct' || t === 'partner') return '예약 바로가기 →';
+    if (t === 'official') return '공식 사이트 →';
+    return '예약·문의 →';
   }
   function bookingRel(e) {
     return 'noopener' + (e && e.sponsored ? ' sponsored' : '');

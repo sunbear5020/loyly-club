@@ -5,8 +5,8 @@
 2026-12 리디자인은 Oo La Lab(`oola-lab.com/pages/chemistry-of-oo`) 스타일을 따릅니다 — 화이트 바 · 다크 `#0F0F0E` 히어로/매니페스토 · 직교 그리드와 레지스트레이션 크로스 · Anton(초고굵기) + Barlow Condensed Italic(얇은 이탤릭) · 인터랙티브 향기 원소표.
 
 - 브랜드 표기: `더 뢰일리 사우나 가이드 | THE LÖYLY SAUNA GUIDE` (SEO alternateName 에 `뢰일리 클럽`, `뢰일리클럽`, `로일리`, `LÖYLY CLUB`, `사우나 추천`, `프라이빗 사우나` 유지)
-- 저널 연재 주기: **매주 평일(월~금) 09:30**
-- 모바일 앱 **뢰일리 클럽 앱 · 출시 준비 중 (COMING SOON)** — 홈 하단·`/about/#app` 안내 (가짜 스토어 링크 없음)
+- 저널 연재 주기: **매일 오전 9시 · 오후 5시 (하루 2편)** — 스케줄러 기준 09:00 · 17:00
+- 예약 연결: 자체 예약 시스템 없이 각 시설의 **네이버 예약·공식 예약 페이지로 바로 연결** (지도 카드·목록·홈 바둑판 타일)
 
 ## 구조
 
@@ -39,10 +39,10 @@ projects/loyly-club-web/
 │  ├─ fonts/                # loyly-serif-sub.woff(빌드 생성) · anton · barlow-condensed · ibm-plex-mono
 │  ├─ brand/favicon.png
 │  └─ images/{journal,places,overseas,og}/
-├─ index.html               # 홈 (히어로 · 매니페스토 · 향기 원소표 · 저널 아카이브 · 앱 출시 준비 중)
+├─ index.html               # 홈 (히어로 · 사우나 바둑판 그리드 · 저널 아카이브 · 가이드 · 지도 · 매니페스토 · 향기 원소표)
 ├─ journal/<id>/index.html  # 저널 개별 URL (하단 댓글 포함)
 ├─ map/index.html           # 사우나 지도 (+ 크롤러용 정적 전체 목록 154곳, 예약·정보 링크)
-├─ about/index.html         # 소개 · 이중 수익화(통합 예약 트랙 / 홍보·스폰서 트랙) · 앱 출시 준비 중 (#partnership, #app)
+├─ about/index.html         # 소개 · 편집 원칙 · 입점·홍보 문의 (#partnership)
 ├─ guide/private-sauna/index.html  # 사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드 (하단 댓글)
 ├─ guide/scent-blending/index.html # 향 조합 · 향수 만들기 가이드 + 인터랙티브 향 블렌더 (하단 댓글)
 ├─ sitemap.xml · rss.xml · robots.txt · 404.html · .nojekyll
@@ -60,10 +60,13 @@ projects/loyly-club-web/
   3. Discussions 에 `Comments` 카테고리 만들기 → `python3 projects/loyly-club-web/tools/setup_giscus.py --category Comments --write` → `python3 projects/loyly-club-web/build.py` → 커밋·푸시
 - 단위 테스트: `cd projects/loyly-club-web && python3 -m unittest discover -s tools -p "test_*.py" -v`
 
-## 통합 예약 · 이중 수익화 구조
+## 예약 연결 (네이버 예약 · 공식 예약 페이지)
 
-**Track A · 통합 예약 트랙** — ① 원클릭 예약 바로가기(딥링크, 지금 운영) → ② 제휴 예약 연동(수수료) → ③ 뢰일리 클럽 통합 직접 예약(앱·웹).
-**Track B · 홍보·스폰서 트랙(즉시 운영)** — 직접 예약 연동이 어려운 사우나 업체 대상 ① 단독 스폰서 저널(공간·건축·향 취재) ② 사우나 지도 추천·상단 큐레이션 노출 ③ 신규 오픈 사우나 홍보·뉴스레터 소개. 문의 `bkim5020@gmail.com`.
+자체 예약 시스템은 두지 않고, 지도 카드·목록·홈 바둑판 타일에서 각 시설의 **네이버 예약** 또는 **공식 예약 페이지**로 바로 연결합니다.
+- `booking_type: naver` 또는 `booking.naver.com`·`naver.me` 링크 → **네이버 예약 →**
+- `direct` / `partner` → **예약 바로가기 →** / **제휴 예약 →**
+- `official` → **공식 사이트 →**
+- 링크 없이 `bookable` 만 있으면 예약제로 표시(‘예약 가능만 보기’ 필터에 포함).
 
 ### 데이터의 예약 필드
 
@@ -72,14 +75,14 @@ projects/loyly-club-web/
 | 필드 | 의미 |
 |---|---|
 | `booking_url` | 예약·안내 링크(최우선). 없으면 `bookUrl` → `url` → `link` → `website` → `official` 순으로 매핑 |
-| `booking_type` | `direct`(예약 바로가기), `partner`(제휴 예약), `official`(정보 보기), `none` |
+| `booking_type` | `naver`(네이버 예약), `direct`(예약 바로가기), `partner`(제휴 예약), `official`(공식 사이트), `none` |
 | `bookable` | 예약제 운영 여부(링크가 없어도 ‘예약 가능만 보기’ 필터에 포함) |
 | `featured` / `sponsored` | `추천` / `스폰서` 배지 표시용(실제 광고 데이터는 넣기 전까지 비워 둠) |
 
-기본 매핑: `booking_url`·`bookUrl`·`url`·`link`·`website` → `direct`(‘예약 바로가기 →’), `official` 만 있으면 `official`(‘정보 보기 →’).
-지도 카드·목록의 **예약 바로가기 →** / **정보 보기 →** 버튼과 **예약 가능만 보기** 필터가 이 필드를 사용합니다.
+기본 매핑: `booking_url`·`bookUrl`·`url`·`link`·`website` → `direct`(‘예약 바로가기 →’), `official` 만 있으면 `official`(‘공식 사이트 →’).
+지도 카드·목록의 **네이버 예약 →** / **예약 바로가기 →** / **공식 사이트 →** 버튼과 **예약 가능만 보기** 필터가 이 필드를 사용합니다.
 
-## 새 저널 발행 절차 (매주 평일 월~금 09:30)
+## 새 저널 발행 절차 (매일 오전 9시 · 오후 5시, 하루 2편)
 
 1. `scheduled-actions/🧖-뢰일리-클럽-저널-주간-연재`가 `mini-apps/saunaroad/index.html`의
    `var JOURNAL = [...]` 배열 끝에 새 에세이를 추가한다(기존 절차 그대로).

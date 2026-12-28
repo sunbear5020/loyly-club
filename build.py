@@ -2971,6 +2971,7 @@ def build_404():
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>페이지를 찾을 수 없습니다 | {esc(NAME_KO)}</title>
 <meta name="robots" content="noindex,follow">
+{f'<meta name="naver-site-verification" content="{attr(NAVER_VERIFY)}">' if NAVER_VERIFY else ''}
 <link rel="stylesheet" href="{BASE}/assets/css/site.css?v={CSS_V}">
 </head>
 <body>

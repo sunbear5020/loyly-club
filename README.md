@@ -131,7 +131,7 @@ projects/loyly-club-web/
 - **제휴·광고 문의 이메일**: `data/site.json` → `partnership_email` (예: 전용 이메일로 교체 후 `build.py`).
   소개 페이지 `#partnership`과 모든 페이지 푸터에 자동 반영된다.
 - **네이버 서치어드바이저 소유확인**: `data/site.json` → `naver_verification` 토큰. `build.py` 의 `<head>` 가 모든 페이지에
-  `<meta name="naver-site-verification" content="...">` 를 출력한다(루트 사이트와 같은 토큰 `a37714a1dcbed0b8233d6fe7cd72036ec86bdb28`).
+  `<meta name="naver-site-verification" content="...">` 를 출력한다(2026-12-28 `https://theloyly.kr/` 새 사이트 등록 시 발급된 토큰 `0cd1173dd0b9ddd111993f5ae5a67b380337f2bb`).
 - **사이트 주소**: `data/site.json` → `base_url`.
 - **giscus 설정**: `data/site.json` → `giscus` (`enabled`·`repo`·`repo_id`·`category`·`category_id`·`mapping`).
 

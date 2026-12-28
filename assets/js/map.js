@@ -117,7 +117,7 @@
   }
 
   /* ---------------- state ---------------- */
-  var state = { region: 'kr', kf: 'all', jp: 'all', sel: null, q: '', bookOnly: false };
+  var state = { region: 'kr', kf: 'all', jp: 'all', sel: null, q: '', bookOnly: false, garea: false };
 
   /* ---------------- Korea geometry ---------------- */
   var KM = D.korea.map, SEO = D.korea.seo;
@@ -197,6 +197,283 @@
     spread(metro, 15);
     return { main: main, metro: metro, rest: rest };
   }
+
+  /* ---------------- Kakao Maps (국내 인터랙티브 지도) ---------------- */
+  var MCFG = window.LOYLY_MAP_CONFIG || {};
+  var KAKAO_SDK_URL = 'https://dapi.kakao.com/v2/maps/sdk.js';
+  var KAKAO_LEVEL_FIT = 12;
+  var KAKAO_LEVEL_PLACE = 5;
+  var kakaoState = { status: 'idle', map: null, overlays: [], sig: '', needFit: false, pendingPan: null, timer: null };
+
+  function hasKakaoSdk() {
+    return !!(window.kakao && window.kakao.maps
+      && typeof window.kakao.maps.Map === 'function' && typeof window.kakao.maps.LatLng === 'function');
+  }
+  // autoload=false 로더 스크립트만 불러온 상태 — kakao.maps.load(cb) 전에는 Map·LatLng 이 아직 없다.
+  function hasKakaoLoader() {
+    return !!(window.kakao && window.kakao.maps && typeof window.kakao.maps.load === 'function');
+  }
+  function kakaoReady() { return kakaoState.status === 'ready' && !!kakaoState.map; }
+
+  function setKakaoNote(msg) {
+    var n = document.getElementById('kmapFallbackNote');
+    if (!n) return;
+    n.textContent = msg || '';
+    n.hidden = !msg;
+  }
+
+  function showKakaoUi() {
+    var wrap = document.getElementById('kakaoWrap');
+    var fb = document.getElementById('kmapFallback');
+    var ready = kakaoReady();
+    if (wrap) wrap.hidden = !ready;
+    if (fb) fb.hidden = ready;
+    if (ready) setKakaoNote('');
+    else if (kakaoState.status === 'loading') setKakaoNote('카카오맵을 불러오는 중… 잠시만 기다려 주세요.');
+    else if (kakaoState.status === 'failed') setKakaoNote('카카오맵을 불러오지 못해 기본 벡터 지도로 표시합니다.');
+    else setKakaoNote('');
+  }
+
+  function kakaoFail() {
+    if (kakaoState.status === 'ready') return;
+    kakaoState.status = 'failed';
+    if (kakaoState.timer) { clearTimeout(kakaoState.timer); kakaoState.timer = null; }
+    showKakaoUi();
+    if (state.region === 'kr') renderKorea();
+  }
+
+  function initKakao() {
+    var el = document.getElementById('kakaoMap');
+    if (!el || !hasKakaoSdk()) throw new Error('kakao map unavailable');
+    var KM = window.kakao.maps;
+    if (!kakaoState.map) {
+      kakaoState.map = new KM.Map(el, { center: new KM.LatLng(36.35, 127.75), level: KAKAO_LEVEL_FIT });
+      if (kakaoState.map.setMinLevel) kakaoState.map.setMinLevel(1);
+      if (kakaoState.map.setMaxLevel) kakaoState.map.setMaxLevel(14);
+    }
+    kakaoState.status = 'ready';
+    kakaoState.sig = '';
+    showKakaoUi();
+    if (state.region === 'kr') {
+      if (kakaoState.map.relayout) kakaoState.map.relayout();
+      renderKorea();
+      if (kakaoState.pendingPan) {
+        var pid = kakaoState.pendingPan;
+        kakaoState.pendingPan = null;
+        panKakaoTo(pid, true);
+      } else {
+        fitKakao();
+      }
+    } else {
+      kakaoState.needFit = true;
+    }
+  }
+
+  function loadKakao() {
+    if (kakaoState.status === 'loading' || kakaoState.status === 'ready') return;
+    var key = String(MCFG.kakaoKey || '').trim();
+    if (!key) { kakaoFail(); return; }
+    kakaoState.status = 'loading';
+    showKakaoUi();
+    var settled = false;
+    function fail() { if (settled) return; settled = true; kakaoFail(); }
+    kakaoState.timer = setTimeout(fail, 9000);
+    function boot() {
+      if (settled) return;
+      try {
+        if (!hasKakaoLoader()) { fail(); return; }
+        window.kakao.maps.load(function () {
+          if (settled) return;
+          try {
+            if (!hasKakaoSdk()) throw new Error('kakao map api missing');
+            initKakao();
+            settled = true;
+            if (kakaoState.timer) { clearTimeout(kakaoState.timer); kakaoState.timer = null; }
+          } catch (err) { fail(); }
+        });
+      } catch (err) { fail(); }
+    }
+    if (hasKakaoLoader()) { boot(); return; }
+    var s = document.createElement('script');
+    s.id = 'kakaoSdk';
+    s.async = true;
+    s.src = KAKAO_SDK_URL + '?appkey=' + encodeURIComponent(key) + '&autoload=false';
+    s.addEventListener('load', boot);
+    s.addEventListener('error', fail);
+    document.head.appendChild(s);
+  }
+
+  function activateKakao() {
+    if (state.region !== 'kr') return;
+    if (kakaoReady()) {
+      if (kakaoState.map.relayout) kakaoState.map.relayout();
+      if (kakaoState.needFit) { kakaoState.needFit = false; fitKakao(); }
+    } else if (kakaoState.status === 'idle') {
+      loadKakao();
+    }
+  }
+
+  function kpinShape(kind) {
+    if (kind === 'sauna') return '<rect class="kpin-dot" x="-4.6" y="-4.6" width="9.2" height="9.2" rx="1.7"/>';
+    if (kind === 'forest') return '<path class="kpin-dot" d="M0 -5.9 L5.2 4 L-5.2 4 Z"/>';
+    if (kind === 'hotel') return '<rect class="kpin-dot" x="-3.9" y="-3.9" width="7.8" height="7.8" transform="rotate(45)"/>';
+    return '<circle class="kpin-dot" r="4.4"/>';
+  }
+  function kpinHTML(e, on) {
+    var kind = e.kind === 'spring' ? 'spring' : e.kind;
+    return '<svg viewBox="-10 -10 20 20" aria-hidden="true" focusable="false"><circle class="kpin-halo" r="9"/>'
+      + kpinShape(kind) + '</svg>'
+      + (on ? '<span class="kpin-label">' + esc(e.name) + '</span>' : '');
+  }
+
+  function syncKakao(entries, sel) {
+    if (!kakaoReady() || state.region !== 'kr') return;
+    var geo = entries.filter(hasGeo);
+    var sig = (sel || '') + '|' + geo.map(function (e) { return e.id; }).join(',');
+    if (sig !== kakaoState.sig) {
+      kakaoState.sig = sig;
+      var KM = window.kakao.maps;
+      kakaoState.overlays.forEach(function (ov) { ov.setMap(null); });
+      kakaoState.overlays = [];
+      geo.forEach(function (e) {
+        var on = e.id === sel;
+        var el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'kpin kpin--' + (e.kind === 'spring' ? 'spring' : e.kind) + (on ? ' is-on' : '');
+        el.setAttribute('data-kpin', e.id);
+        el.setAttribute('aria-label', e.name + ' — ' + (e.catLabel || KIND_LABEL[e.kind] || '') + (on ? ' (선택됨)' : ''));
+        el.innerHTML = kpinHTML(e, on);
+        var ov = new KM.CustomOverlay({
+          position: new KM.LatLng(Number(e.lat), Number(e.lng)),
+          content: el,
+          xAnchor: 0.5,
+          yAnchor: 0.5,
+          zIndex: on ? 30 : 1
+        });
+        ov.setMap(kakaoState.map);
+        kakaoState.overlays.push(ov);
+      });
+    }
+    var cnt = document.getElementById('kakaoCount');
+    if (cnt) cnt.textContent = geo.length + '곳 표시';
+  }
+
+  function fitKakao() {
+    if (!kakaoReady()) return;
+    var list = kFiltered().filter(hasGeo);
+    if (!list.length) return;
+    var KM = window.kakao.maps;
+    if (list.length === 1) {
+      kakaoState.map.setLevel(7);
+      kakaoState.map.panTo(new KM.LatLng(Number(list[0].lat), Number(list[0].lng)));
+      return;
+    }
+    var bounds = new KM.LatLngBounds();
+    list.forEach(function (e) { bounds.extend(new KM.LatLng(Number(e.lat), Number(e.lng))); });
+    kakaoState.map.setBounds(bounds);
+  }
+
+  function panKakaoTo(id, zoom) {
+    if (!kakaoReady()) { kakaoState.pendingPan = id; return; }
+    var e = KALL.filter(function (x) { return x.id === id; })[0];
+    if (!e || !hasGeo(e)) return;
+    var KM = window.kakao.maps;
+    var map = kakaoState.map;
+    if (zoom && map.getLevel() > KAKAO_LEVEL_PLACE) map.setLevel(KAKAO_LEVEL_PLACE, { animate: true });
+    map.panTo(new KM.LatLng(Number(e.lat), Number(e.lng)));
+  }
+
+  /* ---------------- Google Maps embed (해외 국가) ---------------- */
+  var GMAP_BASE = 'https://maps.google.com/maps';
+  var GMAP_PLACE_ZOOM = 12;
+  var gmapState = { key: '', loaded: false, dead: false, timer: null };
+
+  function gmapSrc(lat, lng, z) {
+    return GMAP_BASE + '?q=' + Number(lat).toFixed(5) + ',' + Number(lng).toFixed(5) + '&z=' + z + '&output=embed&hl=ko';
+  }
+  function ovAreaView(cc) {
+    var pts = D.overseas.filter(function (o) { return o.country === cc && hasGeo(o); });
+    if (!pts.length) return null;
+    var minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
+    pts.forEach(function (o) {
+      var la = Number(o.lat), ln = Number(o.lng);
+      if (la < minLat) minLat = la;
+      if (la > maxLat) maxLat = la;
+      if (ln < minLng) minLng = ln;
+      if (ln > maxLng) maxLng = ln;
+    });
+    var lonSpan = maxLng - minLng;
+    var z = lonSpan > 20 ? 4 : lonSpan > 8 ? 5 : lonSpan > 3 ? 6 : lonSpan > 1.3 ? 7 : 8;
+    return { lat: (minLat + maxLat) / 2, lng: (minLng + maxLng) / 2, z: z, n: pts.length };
+  }
+  function showGmapFallback(dead) {
+    var w = document.getElementById('gmapWrap');
+    var s = document.getElementById('ovSvgWrap');
+    var n = document.getElementById('gmapFallbackNote');
+    if (w) w.hidden = !!dead;
+    if (s) s.hidden = !dead;
+    if (n) { n.hidden = !dead; n.textContent = dead ? '구글맵을 불러오지 못해 기본 벡터 지도로 표시합니다.' : ''; }
+  }
+  function showGmapLoading(on) {
+    var l = document.getElementById('gmapLoading');
+    if (l) l.hidden = !on;
+  }
+  function setGmapButtons(area) {
+    var p = document.getElementById('gmapPlace'), a = document.getElementById('gmapArea');
+    if (p) { p.classList.toggle('is-on', !area); p.setAttribute('aria-pressed', !area ? 'true' : 'false'); }
+    if (a) { a.classList.toggle('is-on', area); a.setAttribute('aria-pressed', area ? 'true' : 'false'); }
+  }
+  function updateGmap(cc, sel) {
+    var frame = document.getElementById('gmapFrame');
+    if (!frame) return;
+    if (!gmapState.dead && navigator.onLine === false) gmapState.dead = true;
+    showGmapFallback(gmapState.dead);
+    if (gmapState.dead) return;
+    var view = ovAreaView(cc);
+    var area = !!state.garea && !!view;
+    setGmapButtons(area);
+    var lat, lng, z, label, title;
+    if (area) {
+      lat = view.lat; lng = view.lng; z = view.z;
+      label = CCNAME[cc] + ' 전체 · ' + view.n + '곳';
+      title = CCNAME[cc] + ' 온천·사우나 지역 전체 — 구글맵';
+    } else if (sel) {
+      lat = sel.lat; lng = sel.lng; z = GMAP_PLACE_ZOOM;
+      label = CCNAME[cc] + ' · ' + sel.name;
+      title = CCNAME[cc] + ' · ' + sel.name + ' 위치 — 구글맵';
+    } else if (view) {
+      lat = view.lat; lng = view.lng; z = view.z;
+      label = CCNAME[cc] + ' 전체 · ' + view.n + '곳';
+      title = CCNAME[cc] + ' 온천·사우나 — 구글맵';
+    } else {
+      return;
+    }
+    var src = gmapSrc(lat, lng, z);
+    var lbl = document.getElementById('gmapLabel');
+    if (lbl) lbl.textContent = label;
+    frame.title = title;
+    if (src === gmapState.key) return;
+    gmapState.key = src;
+    gmapState.loaded = false;
+    showGmapLoading(true);
+    frame.src = src;
+    if (gmapState.timer) clearTimeout(gmapState.timer);
+    gmapState.timer = setTimeout(function () {
+      if (gmapState.loaded) return;
+      gmapState.dead = true;
+      showGmapLoading(false);
+      showGmapFallback(true);
+      if (state.region !== 'kr') renderOverseas();
+    }, 12000);
+  }
+  var gmapFrameEl = document.getElementById('gmapFrame');
+  if (gmapFrameEl) gmapFrameEl.addEventListener('load', function () {
+    if (!gmapState.key) return;
+    gmapState.loaded = true;
+    if (gmapState.timer) { clearTimeout(gmapState.timer); gmapState.timer = null; }
+    showGmapLoading(false);
+    showGmapFallback(false);
+  });
 
   /* ---------------- pins ---------------- */
   function pinShape(kind) {
@@ -312,14 +589,22 @@
       $('#spotCard').innerHTML = emptyCard();
     }
     renderList(listEntries);
+    syncKakao(listEntries, state.sel);
     var title = $('#listTitle');
     if (title) title.innerHTML = '한국 · ' + (GROUP_LABEL[state.kf] || '전체') + (state.bookOnly ? ' · 예약 가능' : '') + (state.q ? ' · “' + esc(state.q) + '”' : '') + ' <span>' + listEntries.length + '곳</span>';
     setStatus('한국', listEntries.length);
     var note = $('#mapNote');
-    if (note) note.textContent = state.q
-      ? '“' + state.q + '” 검색 결과 ' + listEntries.length + '곳을 표시하고 있습니다. 검색어를 지우면 전체 목록으로 돌아갑니다.'
-      : '핀은 시설 소재지의 대략적 위치이며, 가까운 곳은 조금씩 어긋나게 찍었습니다. 핀을 누르면 설명과 카카오맵 길찾기가 열립니다.'
-        + (g.rest.length ? ' 좌표가 공개되지 않은 ' + g.rest.length + '곳은 핀 대신 아래 목록에서만 소개합니다.' : '');
+    if (note) {
+      if (state.q) {
+        note.textContent = '“' + state.q + '” 검색 결과 ' + listEntries.length + '곳을 표시하고 있습니다. 검색어를 지우면 전체 목록으로 돌아갑니다.';
+      } else if (kakaoReady()) {
+        note.textContent = '카카오맵 지도입니다. 핀을 누르면 시설 설명이 열리고, 목록에서 고르면 해당 위치로 이동합니다.'
+          + (g.rest.length ? ' 좌표가 공개되지 않은 ' + g.rest.length + '곳은 핀 없이 아래 목록에서만 소개합니다.' : '');
+      } else {
+        note.textContent = '핀은 시설 소재지의 대략적 위치이며, 가까운 곳은 조금씩 어긋나게 찍었습니다. 핀을 누르면 설명과 카카오맵 길찾기가 열립니다.'
+          + (g.rest.length ? ' 좌표가 공개되지 않은 ' + g.rest.length + '곳은 핀 대신 아래 목록에서만 소개합니다.' : '');
+      }
+    }
   }
 
   function emptyCard() {
@@ -442,10 +727,17 @@
       title.innerHTML = CCNAME[cc] + sub + (state.bookOnly ? ' · 예약 가능' : '') + (state.q ? ' · “' + esc(state.q) + '”' : '') + ' <span>' + g.all.length + '곳</span>';
     }
     setStatus(CCNAME[cc], g.all.length);
+    updateGmap(cc, sel);
     var note = $('#mapNote');
-    if (note) note.textContent = state.q
-      ? '“' + state.q + '” 검색 결과 ' + g.all.length + '곳을 표시하고 있습니다. 검색어를 지우면 전체 목록으로 돌아갑니다.'
-      : CCNAME[cc] + ' 지도 · 핀은 시설의 대략적 위치이며, 가까운 곳은 조금씩 어긋나게 찍었습니다. 핀을 누르면 설명과 구글맵 길찾기가 열립니다.';
+    if (note) {
+      if (state.q) {
+        note.textContent = '“' + state.q + '” 검색 결과 ' + g.all.length + '곳을 표시하고 있습니다. 검색어를 지우면 전체 목록으로 돌아갑니다.';
+      } else if (gmapState.dead) {
+        note.textContent = CCNAME[cc] + ' 지도 · 핀은 시설의 대략적 위치이며, 가까운 곳은 조금씩 어긋나게 찍었습니다. 핀을 누르면 설명과 구글맵 길찾기가 열립니다.';
+      } else {
+        note.textContent = CCNAME[cc] + ' 구글맵입니다. 목록에서 시설을 고르면 그 시설 위치로 지도가 바뀌고, ‘지역 전체 보기’로 나라 전체를 볼 수 있습니다.';
+      }
+    }
   }
 
   /* ---------------- switching ---------------- */
@@ -467,11 +759,11 @@
     $('#legendOv').hidden = kr;
     $('#kNoteLegend') && ($('#kNoteLegend').hidden = !kr);
     state.sel = null;
-    if (kr) { state.kf = 'all'; state.jp = 'all'; syncChips(); renderKorea(); }
+    state.garea = false;
+    if (kr) { state.kf = 'all'; state.jp = 'all'; syncChips(); renderKorea(); activateKakao(); }
     else {
       if (r === 'jp') state.jp = 'all';
       syncChips();
-      if (kr && $('#insetKr')) $('#insetKr').hidden = false;
       renderOverseas();
       $('#insetKr').hidden = true;
     }
@@ -492,9 +784,16 @@
     if (mark) mark.textContent = state.bookOnly ? '●' : '○';
   }
 
-  function select(id) {
+  function select(id, opts) {
+    opts = opts || {};
     state.sel = id;
-    if (state.region === 'kr') renderKorea(); else renderOverseas();
+    if (state.region === 'kr') {
+      renderKorea();
+      if (opts.pan) panKakaoTo(id, !!opts.zoom);
+    } else {
+      state.garea = false;
+      renderOverseas();
+    }
   }
 
   function goTo(id, opts) {
@@ -504,13 +803,15 @@
     var k = KALL.filter(function (e) { return e.id === id; })[0];
     if (k) {
       state.kf = 'all'; state.region = 'kr';
-      // 탭·칩 UI 갱신을 위해 setRegion 을 거치되 선택은 유지
+      // 탭·칩 UI 갱신을 위해 applyRegionUI 를 거치되 선택은 유지
       applyRegionUI('kr');
       state.sel = id; syncChips(); renderKorea();
+      panKakaoTo(id, true);
     } else {
       var o = D.overseas.filter(function (x) { return x.id === id; })[0];
       if (!o) return;
       state.jp = 'all';
+      state.garea = false;
       applyRegionUI(o.country);
       state.sel = id; syncChips(); renderOverseas();
     }
@@ -534,7 +835,10 @@
     $('#jpFilters').hidden = r !== 'jp';
     $('#legendKr').hidden = !kr;
     $('#legendOv').hidden = kr;
-    if (kr) $('#insetOv').hidden = true;
+    if (kr) {
+      $('#insetOv').hidden = true;
+      activateKakao();
+    }
   }
 
   /* ---------------- search controls ---------------- */
@@ -547,7 +851,12 @@
     if (refocus && searchInput) searchInput.focus();
   }
   function rerender() {
-    if (state.region === 'kr') renderKorea(); else renderOverseas();
+    if (state.region === 'kr') {
+      renderKorea();
+      if (kakaoReady()) fitKakao();
+    } else {
+      renderOverseas();
+    }
   }
   function applySearch() {
     state.q = norm(searchInput ? searchInput.value : '');
@@ -586,6 +895,7 @@
     state.kf = b.getAttribute('data-kf');
     state.sel = null;
     syncChips(); renderKorea();
+    if (kakaoReady()) fitKakao();
   });
   var jf = $('#jpFilters');
   if (jf) jf.addEventListener('click', function (e) {
@@ -605,7 +915,7 @@
   var listEl = $('#spotList');
   if (listEl) listEl.addEventListener('click', function (e) {
     var b = e.target.closest('[data-id]');
-    if (b) select(b.getAttribute('data-id'));
+    if (b) select(b.getAttribute('data-id'), { pan: true, zoom: true });
   });
   function pinClick(container) {
     if (!container) return;
@@ -629,6 +939,35 @@
     if (b) { e.preventDefault(); goTo(b.getAttribute('data-goto')); return; }
     var c = e.target.closest('[data-clear-search]');
     if (c) { clearSearch(true); state.sel = null; rerender(); }
+  });
+
+  /* ---------------- live map controls ---------------- */
+  var kakaoEl = $('#kakaoMap');
+  if (kakaoEl) kakaoEl.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-kpin]') : null;
+    if (b) select(b.getAttribute('data-kpin'));
+  });
+  var zoomInBtn = $('#kmapZoomIn');
+  if (zoomInBtn) zoomInBtn.addEventListener('click', function () {
+    if (kakaoReady()) kakaoState.map.setLevel(Math.max(1, kakaoState.map.getLevel() - 1), { animate: true });
+  });
+  var zoomOutBtn = $('#kmapZoomOut');
+  if (zoomOutBtn) zoomOutBtn.addEventListener('click', function () {
+    if (kakaoReady()) kakaoState.map.setLevel(kakaoState.map.getLevel() + 1, { animate: true });
+  });
+  var fitBtn = $('#kmapFit');
+  if (fitBtn) fitBtn.addEventListener('click', function () { fitKakao(); });
+  var gmapPlaceBtn = $('#gmapPlace');
+  if (gmapPlaceBtn) gmapPlaceBtn.addEventListener('click', function () {
+    if (!state.garea) return;
+    state.garea = false;
+    renderOverseas();
+  });
+  var gmapAreaBtn = $('#gmapArea');
+  if (gmapAreaBtn) gmapAreaBtn.addEventListener('click', function () {
+    if (state.garea) return;
+    state.garea = true;
+    renderOverseas();
   });
 
   /* ---------------- boot ---------------- */

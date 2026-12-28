@@ -40,6 +40,8 @@ AUTHOR = SITE["author"]
 PARTNER_EMAIL = SITE["partnership_email"]
 CONTACT_EMAIL = SITE["contact_email"]
 NAVER_VERIFY = (SITE.get("naver_verification") or "").strip()
+# 카카오맵 JS SDK 키 — 카카오디벨로퍼스 앱 '숲결'(1656093)의 JavaScript 키. 도메인 제한이 걸린 공개용 키다.
+KAKAO_MAP_JS_KEY = (SITE.get("kakao_map_js_key") or "").strip()
 GISCUS = SITE.get("giscus") or {}
 LEGAL = SITE.get("legal") or {}
 LEGAL_EFFECTIVE = str(LEGAL.get("effective_date") or "2026-12-28").strip()
@@ -312,6 +314,18 @@ KR_ONSEN_PLACES = [p for p in PLACES if p["cat"] == "onsen"]
 KR_HOTELS = [p for p in PLACES if p["cat"] == "hotel"]
 KR_ONSEN_ALL = KR_ONSEN_PLACES + SPRINGS  # 2 + 12 = 14
 KR_TOTAL = len(PLACES) + len(SPRINGS)      # 92 (위크엔더스 바쓰 폐업 제외)
+
+
+def _has_geo(e) -> bool:
+    """실제 lat/lng 좌표가 있는 항목인지 (0·빈 값 제외)."""
+    try:
+        return float(e.get("lat") or 0) != 0 and float(e.get("lng") or 0) != 0
+    except (TypeError, ValueError):
+        return False
+
+
+# 카카오맵에 찍히는 국내 좌표 보유 항목 수 (92곳 중 좌표 미공개 7곳 제외)
+KR_GEO_COUNT = sum(1 for e in list(PLACES) + list(SPRINGS) if _has_geo(e))
 OV_BY_CC = {cc: [o for o in OVERSEAS if o["country"] == cc] for cc in CCNAME if cc != "kr"}
 OV_TOTAL = len(OVERSEAS)
 ALL_TOTAL = KR_TOTAL + OV_TOTAL
@@ -379,6 +393,13 @@ MARK = (
 def ld_script(obj) -> str:
     s = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return f'<script type="application/ld+json">{s}</script>'
+
+
+def map_config_script() -> str:
+    """사우나 지도 페이지에 주입하는 지도 설정 — 카카오맵 JS 키(도메인 제한 공개 키)."""
+    cfg = {"kakaoKey": KAKAO_MAP_JS_KEY}
+    payload = json.dumps(cfg, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f"<script>window.LOYLY_MAP_CONFIG={payload};</script>"
 
 
 def head(
@@ -1651,7 +1672,8 @@ def build_map():
         "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{BASE}/"},
     }
     h = head(title=title, desc=desc, canonical=url, prefix="../", og_image="assets/images/og/og-default.jpg",
-             jsonld=[webpage, itemlist], keywords=keywords)
+             jsonld=[webpage, itemlist], keywords=keywords,
+             extra_head='<link rel="preconnect" href="https://dapi.kakao.com" crossorigin>' if KAKAO_MAP_JS_KEY else "")
 
     # tabs
     tabs = []
@@ -1729,7 +1751,7 @@ def build_map():
     <p class="page-ko">전국 사우나 추천 — 개인 사우나 · 프라이빗 사우나 지도, 그리고 해외 다섯 나라의 온천</p>
     <p class="lede">사우나 추천을 찾는다면, 프라이빗 사우나와 핀란드식 사우나, 개인 사우나, 자연휴양림·치유의 숲, 전통 온천까지 —
       더 로일리 사우나 가이드의 <strong>사우나 지도</strong>는 한국 {KR_TOTAL}곳과 해외 5개국 {OV_TOTAL}곳, 모두 {ALL_TOTAL}곳을 담았습니다.
-      지도 위 핀을 누르면 시설의 특징과 운영 정보가 열리고, 국내는 카카오맵, 해외는 구글맵 길찾기로 이어집니다.
+      지도 위 핀을 누르면 시설의 특징과 운영 정보가 열리고, 국내는 카카오맵 지도에서, 해외는 구글맵 지도에서 위치를 확인한 뒤 길찾기로 이어집니다.
       예약 페이지가 있는 시설은 카드에서 <strong>예약 바로가기 →</strong> 버튼으로, 예약 링크가 없는 시설은 <strong>정보 보기 →</strong>로 이어지며, <strong>예약 가능만 보기</strong> 필터로 예약제·예약 링크가 확인된 곳만 골라 볼 수 있습니다.
       지도를 움직이지 않고 읽고 싶다면 아래 <a href="#directory">전체 목록</a>에서 지역명과 특징을 그대로 확인할 수 있습니다.
       처음 고른다면 <a href="../guide/private-sauna/">사우나 추천 · 프라이빗 사우나 가이드</a>의 다섯 기준과 체크리스트부터 읽어 보세요.</p>
@@ -1779,36 +1801,60 @@ def build_map():
 
       <div class="map-layout">
         <div class="map-col map-col--main">
-          <div class="map-stage" id="kmapWrap">
-            <svg class="kmap" id="kmap" viewBox="0 0 340 360" role="img" aria-label="대한민국 사우나·온천 지도 — 전국 {KR_TOTAL}곳">
-              <g class="landgrp">{land}</g>
-              <g id="kcluster"></g>
-              <g id="kpins"></g>
-            </svg>
-            <div class="inset-box" id="insetKr">
-              <svg id="kseoul" viewBox="0 0 180 146" role="img" aria-label="서울·수도권 사우나 확대도">
-                <rect class="inset-bg" x="0" y="0" width="180" height="146" rx="2"/>
-                <path class="inset-river" d="{attr(MAPDATA['korea']['river'])}"/>
-                <text class="inset-city" x="118" y="104" text-anchor="middle">서울</text>
-                <text class="inset-city" x="68" y="88" text-anchor="middle">인천</text>
-                <text class="inset-city" x="17" y="51" text-anchor="middle">강화</text>
-                <text class="inset-sea" x="6" y="140">SEOUL / METRO</text>
-                <g id="kseoulpins"></g>
-              </svg>
-              <span class="inset-cap">수도권 확대</span>
+          <div class="map-stage map-stage--live" id="kmapWrap">
+            <div class="live-map" id="kakaoWrap" hidden>
+              <div class="kakao-map" id="kakaoMap" role="region" aria-label="대한민국 사우나·온천 카카오맵 — 지도를 드래그해 이동하고, 오른쪽 위 버튼으로 확대·축소할 수 있습니다"></div>
+              <div class="map-live-tag" aria-hidden="true"><span class="mlt-k">KAKAO MAP</span><span class="mlt-v" id="kakaoCount"></span></div>
+              <div class="map-ctrls" role="group" aria-label="카카오맵 조작">
+                <button type="button" class="map-ctrl" id="kmapZoomIn" aria-label="지도 확대" title="확대">+</button>
+                <button type="button" class="map-ctrl" id="kmapZoomOut" aria-label="지도 축소" title="축소">−</button>
+                <button type="button" class="map-ctrl map-ctrl--wide" id="kmapFit" aria-label="전체 보기 — 표시된 시설이 모두 보이게 지도 맞춤" title="전체 보기">전체 보기</button>
+              </div>
             </div>
+            <div class="map-fallback" id="kmapFallback">
+              <svg class="kmap" id="kmap" viewBox="0 0 340 360" role="img" aria-label="대한민국 사우나·온천 지도 — 전국 {KR_TOTAL}곳">
+                <g class="landgrp">{land}</g>
+                <g id="kcluster"></g>
+                <g id="kpins"></g>
+              </svg>
+              <div class="inset-box" id="insetKr">
+                <svg id="kseoul" viewBox="0 0 180 146" role="img" aria-label="서울·수도권 사우나 확대도">
+                  <rect class="inset-bg" x="0" y="0" width="180" height="146" rx="2"/>
+                  <path class="inset-river" d="{attr(MAPDATA['korea']['river'])}"/>
+                  <text class="inset-city" x="118" y="104" text-anchor="middle">서울</text>
+                  <text class="inset-city" x="68" y="88" text-anchor="middle">인천</text>
+                  <text class="inset-city" x="17" y="51" text-anchor="middle">강화</text>
+                  <text class="inset-sea" x="6" y="140">SEOUL / METRO</text>
+                  <g id="kseoulpins"></g>
+                </svg>
+                <span class="inset-cap">수도권 확대</span>
+              </div>
+            </div>
+            <p class="map-fallback-note" id="kmapFallbackNote" role="status" hidden></p>
           </div>
 
-          <div class="map-stage" id="ovMapWrap" hidden>
-            <svg class="kmap" id="omap" viewBox="0 0 340 320" role="img" aria-label="해외 사우나·온천 지도">
-              <g id="oland"></g>
-              <g id="ocluster"></g>
-              <g id="opins"></g>
-            </svg>
-            <div class="inset-box" id="insetOv" hidden>
-              <svg id="osvg-in" viewBox="0 0 148 130" role="img" aria-label="확대도"></svg>
-              <span class="inset-cap"></span>
+          <div class="map-stage map-stage--live" id="ovMapWrap" hidden>
+            <div class="live-map" id="gmapWrap">
+              <iframe id="gmapFrame" class="gm-frame" title="해외 온천·사우나 구글맵" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+              <div class="gm-loading" id="gmapLoading" role="status">구글맵을 불러오는 중…</div>
+              <div class="map-live-tag" aria-hidden="true"><span class="mlt-k">GOOGLE MAPS</span><span class="mlt-v" id="gmapLabel"></span></div>
+              <div class="map-ctrls map-ctrls--split" role="group" aria-label="구글맵 보기 범위">
+                <button type="button" class="map-ctrl map-ctrl--wide is-on" id="gmapPlace" aria-pressed="true" title="선택한 시설 위치 보기">선택 시설 보기</button>
+                <button type="button" class="map-ctrl map-ctrl--wide" id="gmapArea" aria-pressed="false" title="국가 전체 보기">지역 전체 보기</button>
+              </div>
             </div>
+            <div class="map-fallback" id="ovSvgWrap" hidden>
+              <svg class="kmap" id="omap" viewBox="0 0 340 320" role="img" aria-label="해외 사우나·온천 지도">
+                <g id="oland"></g>
+                <g id="ocluster"></g>
+                <g id="opins"></g>
+              </svg>
+              <div class="inset-box" id="insetOv" hidden>
+                <svg id="osvg-in" viewBox="0 0 148 130" role="img" aria-label="확대도"></svg>
+                <span class="inset-cap"></span>
+              </div>
+            </div>
+            <p class="map-fallback-note" id="gmapFallbackNote" role="status" hidden></p>
           </div>
           <p class="spot-note" id="mapNote">핀은 시설 소재지의 대략적 위치이며, 가까운 곳은 조금씩 어긋나게 찍었습니다.</p>
         </div>
@@ -1841,6 +1887,7 @@ def build_map():
   </div>
 </section>
 
+{map_config_script()}
 <script src="../assets/js/map-data.js?v={JS_V}"></script>
 <script src="../assets/js/map.js?v={JS_V}"></script>
 """

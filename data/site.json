@@ -26,6 +26,7 @@
     "default": ""
   },
   "naver_verification": "0cd1173dd0b9ddd111993f5ae5a67b380337f2bb",
+  "kakao_map_js_key": "05b17b270089fefba912f67c3a536c62",
   "giscus": {
     "enabled": false,
     "repo": "sunbear5020/loyly-club",

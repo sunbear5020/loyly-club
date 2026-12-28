@@ -730,6 +730,50 @@ figcaption { margin-top: 10px; font-size: 13px; line-height: 1.65; color: #6F6C6
 .map-layout { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr); gap: clamp(16px, 2.4vw, 30px); padding: clamp(14px, 2vw, 24px) clamp(16px, 2.2vw, 28px) clamp(18px, 2vw, 26px); align-items: start; }
 .map-col { min-width: 0; }
 .map-stage { position: relative; background: var(--bg); border: 1px solid var(--line3); padding: clamp(6px, 1vw, 14px); }
+.map-stage[hidden], .live-map[hidden], .map-fallback[hidden], .gm-loading[hidden], .map-fallback-note[hidden] { display: none !important; }
+
+/* ---- live maps: 국내 카카오맵 · 해외 구글맵 임베드 ---- */
+.map-stage--live { padding: clamp(5px, .8vw, 10px); }
+.live-map { position: relative; overflow: hidden; background: var(--bg2); border: 1px solid var(--ink); }
+.kakao-map { width: 100%; height: clamp(390px, 38vw, 560px); background: #E9E7E1; }
+.gm-frame { display: block; width: 100%; height: clamp(390px, 38vw, 560px); border: 0; background: #E9E7E1; }
+.gm-loading { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; background: var(--bg2); color: var(--faint); font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
+.map-live-tag { position: absolute; left: 10px; top: 10px; z-index: 5; display: inline-flex; align-items: center; gap: 8px; max-width: calc(100% - 128px); padding: 6px 9px; background: rgba(17, 17, 16, .9); color: #FFFFFF; font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: .1em; line-height: 1; text-transform: uppercase; pointer-events: none; }
+.map-live-tag .mlt-k { color: #FF8A52; white-space: nowrap; }
+.map-live-tag .mlt-v { font-family: var(--sans); font-size: 10.5px; font-weight: 600; letter-spacing: -.005em; line-height: 1.1; text-transform: none; color: #F1EDE4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-live-tag .mlt-v:empty { display: none; }
+.map-ctrls { position: absolute; right: 10px; top: 10px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.map-ctrls--split { flex-direction: row; align-items: flex-start; }
+.map-ctrl { min-width: 34px; height: 34px; padding: 0 9px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--ink); border-radius: 0; background: var(--ink); color: #FFFFFF; font-family: var(--mono); font-size: 17px; font-weight: 500; line-height: 1; cursor: pointer; transition: background .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease); }
+.map-ctrl:hover { background: #FF5A1F; border-color: #FF5A1F; color: #FFFFFF; }
+.map-ctrl:focus-visible { outline: 2px solid #FF5A1F; outline-offset: 2px; }
+.map-ctrl.is-on { background: #FF5A1F; border-color: #FF5A1F; color: #FFFFFF; }
+.map-ctrl.is-on:hover { background: var(--ink); border-color: var(--ink); }
+.map-ctrl--wide { padding: 0 11px; font-family: var(--sans); font-size: 11.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+.map-fallback-note { margin: 9px 2px 0; padding-left: 10px; border-left: 2px solid #FF5A1F; font-size: 11px; line-height: 1.6; color: var(--muted); }
+
+/* 카카오맵 CustomOverlay 마커 — 기존 SVG 핀과 같은 분류별 모양·색 */
+.kpin { position: relative; display: block; width: 28px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
+.kpin svg { display: block; width: 28px; height: 28px; overflow: visible; transition: transform .16s var(--ease); }
+.kpin .kpin-halo { fill: #FF5A1F; opacity: .16; transition: opacity .2s var(--ease); }
+.kpin .kpin-dot { stroke: #FFFFFF; stroke-width: 1.7; }
+.kpin--sauna .kpin-dot { fill: #FF5A1F; }
+.kpin--sauna .kpin-halo { fill: #FF5A1F; }
+.kpin--forest .kpin-dot { fill: var(--emerald); }
+.kpin--forest .kpin-halo { fill: var(--emerald); }
+.kpin--onsen .kpin-dot, .kpin--spring .kpin-dot { fill: var(--bronze); }
+.kpin--onsen .kpin-halo, .kpin--spring .kpin-halo { fill: var(--bronze); }
+.kpin--hotel .kpin-dot { fill: var(--ink); }
+.kpin--hotel .kpin-halo { fill: var(--ink); }
+.kpin:hover .kpin-halo { opacity: .3; }
+.kpin:hover svg { transform: scale(1.14); }
+.kpin:focus-visible { outline: 2px solid #FF5A1F; outline-offset: 2px; }
+.kpin.is-on { z-index: 3; }
+.kpin.is-on .kpin-halo { opacity: .34; }
+.kpin.is-on svg { transform: scale(1.28); }
+.kpin.is-on .kpin-dot { stroke: var(--ink); stroke-width: 1.5; }
+.kpin .kpin-label { position: absolute; left: 27px; top: 50%; transform: translateY(-50%); padding: 3px 7px; border-left: 2px solid #FF5A1F; background: var(--ink); color: #FFFFFF; font-family: var(--sans); font-size: 11.5px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; white-space: nowrap; box-shadow: 0 5px 14px -7px rgba(0, 0, 0, .6); pointer-events: none; }
+
 .kmap { width: 100%; height: auto; display: block; overflow: visible; max-height: 640px; margin: 0 auto; }
 .kmap text { font-family: var(--sans); }
 .land { fill: var(--paper); stroke: rgba(17, 17, 16, .24); stroke-width: .6; stroke-linejoin: round; }
@@ -1250,6 +1294,13 @@ figcaption { margin-top: 10px; font-size: 13px; line-height: 1.65; color: #6F6C6
   .author-box .textlink { grid-column: 1 / -1; justify-self: start; }
 
   .map-stage { padding: 4px; }
+  .kakao-map, .gm-frame { height: 340px; }
+  .map-live-tag { left: 8px; top: 8px; max-width: calc(100% - 108px); padding: 5px 7px; gap: 6px; }
+  .map-live-tag .mlt-v { font-size: 10px; }
+  .map-ctrls { right: 8px; top: 8px; }
+  .map-ctrls--split { flex-direction: column; }
+  .map-ctrl { min-width: 32px; height: 32px; font-size: 16px; }
+  .map-ctrl--wide { padding: 0 9px; font-size: 11px; }
   .inset-box { position: static; width: min(62%, 200px); margin: 6px auto 2px; box-shadow: none; }
   .maptools .legend { margin-left: 0; }
   .spot-list { max-height: 300px; }

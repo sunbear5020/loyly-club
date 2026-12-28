@@ -781,50 +781,88 @@ def _tile_meta(p) -> str:
     return p.get("cap") or "요금 확인 전"
 
 
-def home_grid_tiles() -> str:
+def _tile_data(src: str, pid: str, group: str, label: str, meta) -> dict:
     kr = {p["id"]: p for p in PLACES}
     ov = {o["id"]: o for o in OVERSEAS}
-    out = []
-    for i, (src, pid, group, label, meta) in enumerate(HOME_GRID_TILES, 1):
-        if src == "kr":
-            p = kr[pid]
-            name = p["name"]
-            img = p["img"]
-            alt = p.get("imgAlt") or name
-            meta = meta or _tile_meta(p)
-        else:
-            o = ov[pid]
-            p = o
-            name = o["name"]
-            img = o["img"]
-            alt = f"{name} — {o.get('region', '')}"
-            meta = meta or (o.get("fee") or "요금 확인 전")
-        bf = booking_fields(p)
-        burl = bf["booking_url"]
-        btype = bf["booking_type"]
-        is_naver = bool(burl and (btype == "naver" or re.search(NAVER_BOOKING_RE, burl, re.I)))
-        if is_naver:
-            corner = (f'<a class="sg-book sg-book--naver" href="{attr(burl)}" target="_blank" rel="noopener" '
-                      f'aria-label="{attr(name)} 네이버 예약">네이버 예약 ↗</a>')
-        elif burl and btype == "official":
-            corner = (f'<a class="sg-book sg-book--ext" href="{attr(burl)}" target="_blank" rel="noopener" '
-                      f'aria-label="{attr(name)} 공식 홈페이지">홈페이지 ↗</a>')
-        elif burl:
-            corner = (f'<a class="sg-book sg-book--ext" href="{attr(burl)}" target="_blank" rel="noopener" '
-                      f'aria-label="{attr(name)} 예약·문의">예약 ↗</a>')
-        elif p.get("bookable"):
-            corner = '<span class="sg-book">예약</span>'
-        else:
-            corner = f'<span class="sg-no">{i:02d}</span>'
-        out.append(
-            f'<div class="sg-tile" data-cat="{group}">'
-            f'<a class="sg-link" href="map/?place={attr(pid)}" aria-label="{attr(name)} — 사우나 지도에서 보기">'
-            f'<div class="sg-media"><img src="assets/{attr(img)}" alt="{attr(alt)}" loading="lazy" decoding="async" width="800" height="600"></div>'
-            f'<div class="sg-body"><span class="sg-cat">{esc(label)}</span><h3 class="sg-name">{esc(name)}</h3>'
-            f'<div class="sg-row"><span class="sg-meta">{esc(meta)}</span><span class="sg-go" aria-hidden="true">→</span></div></div></a>'
-            f'{corner}</div>'
+    if src == "kr":
+        p = kr[pid]
+        name, img = p["name"], p["img"]
+        alt = p.get("imgAlt") or name
+        meta = meta or _tile_meta(p)
+    else:
+        p = ov[pid]
+        name, img = p["name"], p["img"]
+        alt = f"{name} — {p.get('region', '')}"
+        meta = meta or (p.get("fee") or "요금 확인 전")
+    bf = booking_fields(p)
+    return {
+        "id": pid, "group": group, "name": name, "img": img, "alt": alt,
+        "label": label, "meta": meta,
+        "bookUrl": bf["booking_url"], "bookType": bf["booking_type"],
+        "bookable": bool(p.get("bookable")),
+    }
+
+
+# 시간마다 교체되는 타일 후보 풀 — 사진이 있는 시설 전체에서 고른다.
+# 표시 개수는 필터별 4의 배수(사우나 8 · 자연휴양림 4 · 온천·스파 4 · 해외 4 = 20)를 유지한다.
+HOME_GRID_SHOW = {"sauna": 8, "forest": 4, "onsen": 4, "overseas": 4}
+HOME_GRID_GROUP_LABEL = {"sauna": "프라이빗", "forest": "자연휴양림", "onsen": "온천·스파"}
+
+
+def home_tile_pool() -> list:
+    curated = {(src, pid): (group, label, meta) for src, pid, group, label, meta in HOME_GRID_TILES}
+    pool = []
+    for p in PLACES:
+        if not p.get("img"):
+            continue
+        group = {"sauna": "sauna", "forest": "forest", "onsen": "onsen", "hotel": "onsen"}.get(p["cat"])
+        if not group:
+            continue
+        _g, label, meta = curated.get(("kr", p["id"]), (group, f'{p["area"]} · {HOME_GRID_GROUP_LABEL[group]}', None))
+        pool.append(_tile_data("kr", p["id"], group, label, meta))
+    for o in OVERSEAS:
+        if not o.get("img"):
+            continue
+        _g, label, meta = curated.get(
+            ("ov", o["id"]),
+            ("overseas", f'{o.get("region", "")} · {OV_KIND.get(o.get("kind"), "사우나")}', None),
         )
-    return "".join(out)
+        pool.append(_tile_data("ov", o["id"], "overseas", label, meta))
+    return pool
+
+
+def _tile_html(t: dict, i: int) -> str:
+    burl, btype, name = t["bookUrl"], t["bookType"], t["name"]
+    is_naver = bool(burl and (btype == "naver" or re.search(NAVER_BOOKING_RE, burl, re.I)))
+    if is_naver:
+        corner = (f'<a class="sg-book sg-book--naver" href="{attr(burl)}" target="_blank" rel="noopener" '
+                  f'aria-label="{attr(name)} 네이버 예약">네이버 예약 ↗</a>')
+    elif burl and btype == "official":
+        corner = (f'<a class="sg-book sg-book--ext" href="{attr(burl)}" target="_blank" rel="noopener" '
+                  f'aria-label="{attr(name)} 공식 홈페이지">홈페이지 ↗</a>')
+    elif burl:
+        corner = (f'<a class="sg-book sg-book--ext" href="{attr(burl)}" target="_blank" rel="noopener" '
+                  f'aria-label="{attr(name)} 예약·문의">예약 ↗</a>')
+    elif t["bookable"]:
+        corner = '<span class="sg-book">예약</span>'
+    else:
+        corner = f'<span class="sg-no">{i:02d}</span>'
+    return (
+        f'<div class="sg-tile" data-cat="{t["group"]}">'
+        f'<a class="sg-link" href="map/?place={attr(t["id"])}" aria-label="{attr(name)} — 사우나 지도에서 보기">'
+        f'<div class="sg-media"><img src="assets/{attr(t["img"])}" alt="{attr(t["alt"])}" loading="lazy" decoding="async" width="800" height="600"></div>'
+        f'<div class="sg-body"><span class="sg-cat">{esc(t["label"])}</span><h3 class="sg-name">{esc(name)}</h3>'
+        f'<div class="sg-row"><span class="sg-meta">{esc(t["meta"])}</span><span class="sg-go" aria-hidden="true">→</span></div></div></a>'
+        f'{corner}</div>'
+    )
+
+
+def home_grid_tiles() -> str:
+    """JS가 꺼진 환경의 기본 타일 — 기존 대표 20곳을 서버에서 렌더링한다."""
+    return "".join(
+        _tile_html(_tile_data(src, pid, group, label, meta), i)
+        for i, (src, pid, group, label, meta) in enumerate(HOME_GRID_TILES, 1)
+    )
 
 
 def home_grid_section() -> str:
@@ -843,11 +881,12 @@ def home_grid_section() -> str:
         </h2>
       </div>
       <div class="sg-side">
-        <p class="sg-sub">지도에 실린 {ALL_TOTAL}곳 가운데 대표 {len(HOME_GRID_TILES)}곳입니다. 타일을 누르면 사우나 지도에서 그 시설의 위치와 설명이 바로 열립니다.</p>
+        <p class="sg-sub">지도에 실린 {ALL_TOTAL}곳 가운데 {len(HOME_GRID_TILES)}곳을 한 시간마다 바꿔 보여줍니다. 타일을 누르면 사우나 지도에서 그 시설의 위치와 설명이 바로 열립니다.</p>
         <div class="sg-tabs" role="group" aria-label="사우나 분류">{tabs}</div>
       </div>
     </div>
     <div class="sg-grid" id="sgGrid">{home_grid_tiles()}</div>
+    <script type="application/json" id="sgPool">{json.dumps(home_tile_pool(), ensure_ascii=False).replace("</", "<\\/")}</script>
     <div class="sg-foot">
       <p class="sg-note">요금과 운영시간은 바뀔 수 있습니다. 방문 전에 시설 공식 안내를 확인해 주세요.</p>
       <a class="sg-all" href="map/">전국·해외 {ALL_TOTAL}곳 지도 전체 보기 <span aria-hidden="true">→</span></a>
@@ -1121,6 +1160,7 @@ def build_home():
         <span class="gb-go">가이드 읽기 <span aria-hidden="true">→</span></span>
       </a>
     </div>
+    {region_links_html("")}
   </div>
 </section>
 
@@ -1220,6 +1260,72 @@ def build_home():
       if (n) { ev.preventDefault(); n.focus(); select(n.getAttribute('data-el'), false); }
     });
   });
+})();
+(function(){
+  /* 메인 타일 시간별 교체 — 현재 시각의 시간(hour)을 시드로 결정적으로 고른다.
+     같은 시간 안에서는 새로고침해도 같은 배열, 시간이 바뀌면 배열이 바뀐다.
+     특정 업체만 계속 홍보되지 않도록 사진 있는 시설 전체 풀에서 순환한다. */
+  var grid = document.getElementById('sgGrid');
+  var poolEl = document.getElementById('sgPool');
+  if (!grid || !poolEl) return;
+  var pool;
+  try { pool = JSON.parse(poolEl.textContent); } catch (e) { return; }
+  if (!pool || !pool.length) return;
+  var SHOW = { sauna: 8, forest: 4, onsen: 4, overseas: 4 };
+  var ORDER = ['sauna', 'forest', 'onsen', 'overseas'];
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function() {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function pick(items, n, rand) {
+    var arr = items.slice();
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1));
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr.slice(0, Math.min(n, arr.length));
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function tileHtml(t, i) {
+    var corner;
+    var isNaver = t.bookUrl && (t.bookType === 'naver' || /booking\.naver\.com|naver\.me|place\.naver\.com\/[^\s]*ticket/i.test(t.bookUrl));
+    if (isNaver) {
+      corner = '<a class="sg-book sg-book--naver" href="' + esc(t.bookUrl) + '" target="_blank" rel="noopener" aria-label="' + esc(t.name) + ' 네이버 예약">네이버 예약 ↗</a>';
+    } else if (t.bookUrl && t.bookType === 'official') {
+      corner = '<a class="sg-book sg-book--ext" href="' + esc(t.bookUrl) + '" target="_blank" rel="noopener" aria-label="' + esc(t.name) + ' 공식 홈페이지">홈페이지 ↗</a>';
+    } else if (t.bookUrl) {
+      corner = '<a class="sg-book sg-book--ext" href="' + esc(t.bookUrl) + '" target="_blank" rel="noopener" aria-label="' + esc(t.name) + ' 예약·문의">예약 ↗</a>';
+    } else if (t.bookable) {
+      corner = '<span class="sg-book">예약</span>';
+    } else {
+      corner = '<span class="sg-no">' + (i < 10 ? '0' : '') + i + '</span>';
+    }
+    return '<div class="sg-tile" data-cat="' + esc(t.group) + '">'
+      + '<a class="sg-link" href="map/?place=' + encodeURIComponent(t.id) + '" aria-label="' + esc(t.name) + ' — 사우나 지도에서 보기">'
+      + '<div class="sg-media"><img src="assets/' + esc(t.img) + '" alt="' + esc(t.alt) + '" loading="lazy" decoding="async" width="800" height="600"></div>'
+      + '<div class="sg-body"><span class="sg-cat">' + esc(t.label) + '</span><h3 class="sg-name">' + esc(t.name) + '</h3>'
+      + '<div class="sg-row"><span class="sg-meta">' + esc(t.meta) + '</span><span class="sg-go" aria-hidden="true">→</span></div></div></a>'
+      + corner + '</div>';
+  }
+  var hourSeed = Math.floor(Date.now() / 3600000);
+  var html = '', idx = 0;
+  ORDER.forEach(function(group, gi) {
+    var items = pool.filter(function(t) { return t.group === group; });
+    pick(items, SHOW[group], rng(hourSeed * 31 + gi * 1013904223)).forEach(function(t) {
+      idx += 1;
+      html += tileHtml(t, idx);
+    });
+  });
+  if (html) grid.innerHTML = html;
 })();
 (function(){
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.sg-tab'));
@@ -2451,6 +2557,206 @@ def build_guide_private_sauna():
     (d / "index.html").write_text(out, encoding="utf-8")
 
 
+# ------------------------------------------------------------------ 지역별 사우나 추천 페이지
+# 지도 데이터(PLACES)에서 지역(area 첫 토큰)별로 사우나·온천·스파 호텔을 모아
+# guide/<slug>-sauna/ 페이지를 자동 생성한다. 시설 2곳 미만 지역은 만들지 않는다.
+REGION_PAGE_DEFS = [
+    ("seoul", "서울", "SEOUL"),
+    ("gyeonggi", "경기", "GYEONGGI"),
+    ("gangwon", "강원", "GANGWON"),
+    ("jeju", "제주", "JEJU"),
+    ("busan", "부산", "BUSAN"),
+    ("incheon", "인천", "INCHEON"),
+    ("chungnam", "충남", "CHUNGNAM"),
+    ("chungbuk", "충북", "CHUNGBUK"),
+    ("gyeongnam", "경남", "GYEONGNAM"),
+    ("gyeongbuk", "경북", "GYEONGBUK"),
+    ("jeonnam", "전남", "JEONNAM"),
+    ("jeonbuk", "전북", "JEONBUK"),
+    ("daejeon", "대전", "DAEJEON"),
+    ("daegu", "대구", "DAEGU"),
+    ("gwangju", "광주", "GWANGJU"),
+    ("ulsan", "울산", "ULSAN"),
+    ("sejong", "세종", "SEJONG"),
+]
+REGION_CATS = ("sauna", "onsen", "hotel")
+
+
+def region_pages() -> list:
+    """시설 2곳 이상인 지역만 (slug, 지역명, 영문명, 시설 목록) 으로 돌려준다."""
+    out = []
+    for slug, name, en in REGION_PAGE_DEFS:
+        items = [p for p in PLACES
+                 if p.get("cat") in REGION_CATS
+                 and (p.get("area") or "").split()[:1] == [name]]
+        if len(items) < 2:
+            continue
+        items.sort(key=lambda p: (REGION_CATS.index(p["cat"]), p["name"]))
+        out.append((slug, name, en, items))
+    return out
+
+
+def region_links_html(prefix: str) -> str:
+    """홈·가이드에서 지역 페이지로 가는 링크 모음."""
+    links = "".join(
+        f'<a class="rg-link" href="{prefix}guide/{slug}-sauna/">'
+        f'{esc(name)} 프라이빗 사우나 <em>{len(items)}곳</em></a>'
+        for slug, name, _en, items in region_pages()
+    )
+    return (
+        '<nav class="rg-links" aria-label="지역별 사우나 추천">'
+        '<span class="rg-links-k">지역별 사우나 추천</span>'
+        f'{links}</nav>'
+    )
+
+
+def _region_card(p, prefix: str) -> str:
+    bf = booking_fields(p)
+    burl = bf["booking_url"]
+    img = ""
+    if p.get("img"):
+        cap = f'<figcaption>{esc(p["imgSrc"])}</figcaption>' if p.get("imgSrc") else ""
+        img = (f'<figure class="rg-media"><img src="{prefix}assets/{attr(p["img"])}" '
+               f'alt="{attr(p.get("imgAlt") or p["name"])}" loading="lazy" decoding="async" '
+               f'width="800" height="600">{cap}</figure>')
+    fm = {f.get("k"): f.get("v") for f in (p.get("facts") or [])}
+    meta = [f'<span>요금 · {esc(price_line(p))}</span>']
+    for k in ("뢰일리", "방식", "예약", "운영", "휴무", "입장"):
+        if fm.get(k):
+            meta.append(f'<span>{esc(k)} · {esc(fm[k])}</span>')
+        if len(meta) >= 4:
+            break
+    cap = f'<p class="cap">수용 · {esc(p.get("cap", ""))}</p>' if p.get("cap") else ""
+    why = f'<p>{esc(p.get("why", ""))}</p>' if p.get("why") else ""
+    book = ""
+    if burl:
+        book = (f'<a href="{attr(burl)}" target="_blank" rel="noopener">'
+                f'{esc(booking_label(p))}</a>')
+    return (
+        f'<article class="cand rg-card">'
+        f'{img}'
+        f'<div class="cand-top"><h3>{esc(p["name"])}</h3>'
+        f'<span class="tag">{esc(p.get("catLabel") or CAT_LABEL[p["cat"]])}</span>'
+        f'<span class="loc">{esc(p["area"])}</span></div>'
+        f'{cap}{why}'
+        f'<div class="meta">{"".join(meta)}</div>'
+        f'<div class="go rg-go">{book}'
+        f'<a href="{prefix}map/?place={attr(p["id"])}">사우나 지도에서 위치 보기 <span aria-hidden="true">→</span></a></div>'
+        f'</article>'
+    )
+
+
+def build_region_pages():
+    prefix = "../../"
+    pages = region_pages()
+    for slug, name, en, items in pages:
+        url = absurl(f"guide/{slug}-sauna/")
+        n_sauna = sum(1 for p in items if p["cat"] == "sauna")
+        areas = " · ".join(dict.fromkeys(
+            " ".join((p.get("area") or "").split()[1:2]) for p in items if len((p.get("area") or "").split()) > 1
+        ))
+        title = f"{name} 프라이빗 사우나 추천 · 개인 사우나 {len(items)}곳 | 더 로일리 사우나 가이드"
+        desc = (f"{name} 프라이빗 사우나와 개인 사우나를 찾는 사람을 위해 더 로일리 사우나 가이드 지도 데이터에서 "
+                f"{name} 지역 사우나·온천·스파 호텔 {len(items)}곳을 모았습니다. "
+                f"시설별 분류·요금·예약 링크와 지도 위치를 함께 확인할 수 있습니다.")
+        webpage = {
+            "@context": "https://schema.org", "@type": "WebPage", "@id": url, "url": url,
+            "name": title, "description": desc, "inLanguage": "ko-KR",
+            "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{BASE}/"},
+            "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{BASE}/"},
+                {"@type": "ListItem", "position": 2, "name": "가이드", "item": f"{BASE}/#guides"},
+                {"@type": "ListItem", "position": 3, "name": f"{name} 프라이빗 사우나 추천", "item": url},
+            ]},
+            "about": [{"@type": "Thing", "name": f"{name} 프라이빗 사우나"},
+                      {"@type": "Thing", "name": f"{name} 개인 사우나"},
+                      {"@type": "Thing", "name": "사우나 추천"}],
+        }
+        itemlist = {
+            "@context": "https://schema.org", "@type": "ItemList",
+            "name": f"{name} 프라이빗 사우나 · 개인 사우나 추천",
+            "description": desc,
+            "numberOfItems": len(items),
+            "itemListOrder": "https://schema.org/ItemListUnordered",
+            "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "name": p["name"],
+                 "url": f"{BASE}/map/?place={p['id']}",
+                 "description": f'{p.get("catLabel", "")} · {p["area"]}'}
+                for i, p in enumerate(items)
+            ],
+        }
+        h = head(
+            title=title, desc=desc, canonical=url, prefix=prefix,
+            og_image="assets/images/og/og-default.jpg",
+            jsonld=[webpage, itemlist],
+            keywords=(f"{name} 프라이빗 사우나, {name} 개인 사우나, {name} 사우나 추천, {name} 핀란드 사우나, "
+                      f"{name} 독채 사우나, {name} 대관 사우나, 사우나 추천, 프라이빗 사우나, 더 로일리 사우나 가이드, 로일리 클럽, LÖYLY"),
+        )
+        cards = "".join(_region_card(p, prefix) for p in items)
+        others = "".join(
+            f'<a class="rel-link" href="{prefix}guide/{s}-sauna/">'
+            f'<span class="k">REGION · {esc(e)}</span>'
+            f'<span class="t">{esc(nm)} 프라이빗 사우나 추천</span>'
+            f'<span class="d">{esc(nm)} 지역 사우나·온천·스파 호텔 {len(it)}곳</span></a>'
+            for s, nm, e, it in pages if s != slug
+        )
+        body = f"""
+<section class="page-head page-head--guide">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <span class="reg reg--tl" aria-hidden="true"></span>
+  <span class="reg reg--tr" aria-hidden="true"></span>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치">
+      <a href="{prefix}">홈</a><span class="sep">/</span>
+      <a href="{prefix}#guides">가이드</a><span class="sep">/</span>
+      <span class="now">{esc(name)} 프라이빗 사우나 추천</span>
+    </nav>
+    <p class="kicker kicker--light"><span class="rule"></span>REGION GUIDE · {esc(en)} · 지역별 사우나 추천</p>
+    <h1 class="page-mega"><span class="heavy">{esc(en)} SAUNA</span><span class="thin">PRIVATE &amp; PERSONAL</span></h1>
+    <p class="page-ko">{esc(name)} 프라이빗 사우나 추천 · 개인 사우나 {len(items)}곳</p>
+    <p class="lede">{esc(name)}에서 프라이빗 사우나와 개인 사우나를 찾는 사람을 위해, 더 로일리 사우나 가이드
+      지도 데이터에서 {esc(name)} 지역 시설 {len(items)}곳(프라이빗·핀란드식 사우나 {n_sauna}곳 포함)을 모았습니다.
+      {esc(areas)} 일대의 시설 분류와 요금, 네이버 예약·공식 홈페이지 링크, 지도 위치를 한곳에서 확인할 수 있습니다.
+      요금과 운영 시간은 바뀔 수 있으니 방문 전에 시설 공식 안내를 확인하세요.</p>
+    <div class="hero-cta">
+      <a class="btn btn--ember" href="{prefix}map/">사우나 지도 보기 <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn btn--outline-light" href="{prefix}guide/private-sauna/">프라이빗 사우나 고르는 법 <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<div class="gd-body">
+  <div class="wrap">
+    <section class="gd-sec" aria-labelledby="rg-list">
+      <div class="gd-head">
+        <p class="eyebrow">01 · {esc(en)} PLACES <span class="ko">{esc(name)} 시설 목록</span></p>
+        <h2 id="rg-list">{esc(name)} 프라이빗 사우나 · 개인 사우나 {len(items)}곳</h2>
+        <p>지도에 실린 시설 정보는 공개 자료를 바탕으로 정리했습니다. 없는 사실은 채우지 않았고,
+          유료 추천이나 협찬은 포함하지 않았습니다.</p>
+      </div>
+      <div class="cand-grid">{cards}</div>
+    </section>
+
+    <section class="gd-sec" aria-labelledby="rg-rel">
+      <div class="gd-head">
+        <p class="eyebrow">02 · OTHER REGIONS <span class="ko">다른 지역 보기</span></p>
+        <h2 id="rg-rel">다른 지역 사우나 추천</h2>
+      </div>
+      <div class="rel-links">{others}</div>
+      <p class="gd-foot">사우나를 고르는 기준이 궁금하면
+        <a href="{prefix}guide/private-sauna/">사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드</a>를,
+        전체 {ALL_TOTAL}곳 위치는 <a href="{prefix}map/">사우나 지도</a>를 확인하세요.</p>
+    </section>
+  </div>
+</div>
+"""
+        out = page_shell(prefix=prefix, active="guide", head_html=h, body=body,
+                         body_attrs=f'data-page="guide-{slug}-sauna"')
+        d = WEB / "guide" / f"{slug}-sauna"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(out, encoding="utf-8")
+
+
 SCENT_RECIPES = [
     {"name": "북유럽 자작나무 숲", "sub": "NORDIC BIRCH FOREST", "ids": ["pi", "ju", "bi"],
      "why": "솔잎의 첫 향에 노간주 가지의 푸른 수지, 자작나무 껍질 타르의 잔향을 얹은 북유럽 사우나의 기본 구조 향입니다. 비흐타(솔가지) 향을 떠올리고 싶은 날에.",
@@ -3434,6 +3740,13 @@ def build_sitemap():
     <changefreq>monthly</changefreq>
     <priority>{gpri}</priority>
   </url>""")
+    for rslug, _rname, _ren, _ritems in region_pages():
+        rows.append(f"""  <url>
+    <loc>{absurl(f'guide/{rslug}-sauna/')}</loc>
+    <lastmod>{latest_date}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>""")
     for j in JOURNALS:
         d = _mod(j)
         rows.append(f"""  <url>
@@ -3598,6 +3911,7 @@ def main():
     build_about()
     build_guide_private_sauna()
     build_guide_scent_blending()
+    build_region_pages()
     build_privacy()
     build_terms()
     build_sitemap()
@@ -3607,7 +3921,7 @@ def main():
     build_font()
     (WEB / ".nojekyll").write_text("", encoding="utf-8")
     # 요약
-    pages = ["index.html", "map/index.html", "about/index.html", "privacy/index.html", "terms/index.html", "guide/private-sauna/index.html", "guide/scent-blending/index.html"] + [f"journal/{j['id']}/index.html" for j in JOURNALS]
+    pages = ["index.html", "map/index.html", "about/index.html", "privacy/index.html", "terms/index.html", "guide/private-sauna/index.html", "guide/scent-blending/index.html"] + [f"guide/{s}-sauna/index.html" for s, _n, _e, _i in region_pages()] + [f"journal/{j['id']}/index.html" for j in JOURNALS]
     total = 0
     for p in pages:
         fp = WEB / p

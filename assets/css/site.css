@@ -1685,3 +1685,15 @@ a.sg-book--ext:hover, a.sg-book--ext:focus-visible { background: var(--ember); }
   .pillars-grid { grid-template-columns: 1fr; }
   .pillar { padding: 18px; }
 }
+
+/* 지역별 사우나 추천 페이지 — 카드 사진·예약 링크, 지역 링크 모음 */
+.rg-media { margin: -20px -22px 16px; }
+.rg-media img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.rg-media figcaption { padding: 6px 22px 0; font-size: 11.5px; color: var(--muted); }
+.rg-card h3 { font-family: var(--serif); font-size: 21px; font-weight: 600; letter-spacing: -.02em; line-height: 1.35; }
+.rg-go { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.rg-links { margin-top: clamp(20px, 3vw, 32px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rg-links-k { font-family: var(--mono); font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--ember-deep); margin-right: 4px; }
+.rg-link { font-size: 14px; font-weight: 600; color: var(--ink); background: var(--paper); border: 1px solid var(--line); padding: 8px 14px; transition: border-color .18s ease; }
+.rg-link:hover { border-color: var(--ember); }
+.rg-link em { font-style: normal; font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 4px; }

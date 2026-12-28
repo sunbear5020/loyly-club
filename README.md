@@ -20,10 +20,13 @@ projects/loyly-club-web/
 │  ├─ verify_guides.py      # SEO 가이드 2종·향 블렌더·헤더 검증(1920/1440/390 · JS 꺼짐 · 스크린샷)
 │  ├─ moderate_comments.py  # GitHub Discussions 댓글 자동 검열·삭제(GraphQL deleteDiscussionComment)
 │  ├─ test_moderate_comments.py # 검열 단위 테스트 (python3 -m unittest discover -s tools)
+│  ├─ test_monetization.py  # 광고·제휴 슬롯 안전장치·법적 페이지 단위 테스트
+│  ├─ ads.txt.template      # 애드센스 승인 후 루트 ads.txt 로 복사할 안내 템플릿(자리표시자만 있음)
 │  └─ setup_giscus.py       # giscus repoId/categoryId 조회·data/site.json 기록 도우미
 ├─ tools/github-workflows/moderate-comments.yml  # GitHub Actions 워크플로 템플릿 — .github/workflows/ 로 1회 복사 설치
 ├─ data/
-│  ├─ site.json             # 사이트 주소·브랜드명·작성자·제휴 이메일·네이버 확인 토큰·giscus 설정
+│  ├─ site.json             # 사이트 주소·브랜드명·작성자·제휴 이메일·네이버 확인 토큰·giscus·법적 정보·애드센스 설정
+│  ├─ affiliate.json        # 제휴(어필리에이트) 설정 — 기본 enabled:false, items:[]. 실제 승인 후 링크를 채운다
 │  ├─ journals.json         # 저널 1~9호(본문 블록·사진 경로·발행일)
 │  ├─ places.json           # 국내 사우나·휴양림·온천·호텔 40곳 (미니앱 동기화 대상)
 │  ├─ places_extra.json     # 2026-12-28 추가 발굴 국내 사우나 40곳 (build.py가 places.json과 병합 — 동기화해도 유지)
@@ -43,6 +46,8 @@ projects/loyly-club-web/
 ├─ journal/<id>/index.html  # 저널 개별 URL (하단 댓글 포함)
 ├─ map/index.html           # 사우나 지도 (+ 크롤러용 정적 전체 목록 153곳, 예약·정보 링크)
 ├─ about/index.html         # 소개 · 편집 원칙 · 입점·홍보 문의 (#partnership)
+├─ privacy/index.html       # 개인정보처리방침 (build.py build_privacy)
+├─ terms/index.html         # 이용약관 (build.py build_terms)
 ├─ guide/private-sauna/index.html  # 사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드 (하단 댓글)
 ├─ guide/scent-blending/index.html # 향 조합 · 향수 만들기 가이드 + 인터랙티브 향 블렌더 (하단 댓글)
 ├─ sitemap.xml · rss.xml · robots.txt · 404.html · .nojekyll
@@ -124,6 +129,49 @@ projects/loyly-club-web/
 - 각 원소: `id` · `symbol`(2글자) · `stage`(top/heart/base/earth) · `mark`(○/△/□/◇) · `name_ko` · `name_en` · `compound` · `source_ko` · `compounds[]` · `character_ko` · `context_ko`.
 - 격자 배치는 같은 파일의 `layout.positions`(열·행, 8열 기준)를 따른다. 1040px 이하에서는 자동 흐름으로 바뀐다.
 - 문구 원칙: 후각·화학 설명만 적고 치료·예방 등 의학적 효능을 단정하지 않는다(`note` 참고).
+
+## 법적 페이지 · 광고·제휴 슬롯
+
+### 법적 페이지 (`/privacy/` · `/terms/`)
+
+- `build.py`의 `privacy_page_html()`·`terms_page_html()`이 `privacy/index.html`·`terms/index.html`을 만들고, `sitemap.xml`에도 자동으로 넣습니다(현재 16 URL).
+- 시행일·운영자·개인정보 보호책임자·보유 기간은 `data/site.json`의 `legal` 객체에서 고칩니다(`effective_date`, `operator`, `privacy_officer`, `retention_inquiry_months`, `retention_auto_months`).
+- 모든 페이지 공통 푸터(`foot-legal`)와 `/about/` 05 Contact에 두 페이지 링크가 들어갑니다.
+- 내용을 바꿀 때는 실제 상태(댓글 localStorage 미리보기 / giscus 연동 여부, AdSense·애널리틱스 도입 여부)와 맞춰 시행일을 함께 고칩니다.
+
+### 광고(Google AdSense) 슬롯
+
+- `data/site.json`의 `adsense_client`와 `adsense_slots`가 **모두 비어 있는 지금은 광고 스크립트·슬롯·빈 박스가 어디에도 출력되지 않습니다**(`ad_slot()`이 빈 문자열 반환).
+- 승인 후 할 일: ① `adsense_client`에 `ca-pub-…`(또는 `pub-…`) 입력 ② AdSense 대시보드에서 만든 광고 단위 ID를 `adsense_slots`의 슬롯 이름에 입력(`default`에 넣으면 나머지 슬롯이 공통으로 사용) ③ `python3 build.py` → 커밋·푸시.
+- 슬롯 이름과 위치: `journal-in`(저널 본문 두 번째 사진 뒤) · `journal-end`(저널 본문 끝, 정정 안내 앞) · `home`(홈 저널 아카이브 아래) · `map`(지도 도구 아래·전체 목록 위) · `guide`(가이드 2종 본문 중간·FAQ 앞). `about`·`privacy`·`terms`·`404`에는 광고를 넣지 않습니다.
+- `adsense_client`가 채워지면 모든 페이지 `<head>`에 `google-adsense-account` 메타와 `adsbygoogle.js` 스크립트가 자동으로 들어갑니다.
+- **`ads.txt`**: 승인 전에는 루트에 `ads.txt`를 만들지 않습니다. 승인 후 `tools/ads.txt.template` 안내대로 발급받은 `pub-…` 한 줄을 루트 `ads.txt`로 복사해 커밋·푸시하면 `https://theloyly.kr/ads.txt`가 됩니다(`build.py`는 건드리지 않음).
+
+### 제휴(어필리에이트) 슬롯 — `data/affiliate.json`
+
+- 기본값은 `enabled: false`, `items: []`, `placements: {}`이며, 이 상태에서는 제휴 고지 바(`disclosure-bar`)·상품 카드(`affiliate-box`)·링크가 **하나도 렌더되지 않습니다**.
+- 실제 승인(쿠팡 파트너스·아고다 등) 후 `items`에 링크를, `placements`에 노출할 페이지 키와 상품 id를 넣고 `enabled`를 `true`로 바꾼 뒤 빌드합니다. 링크는 각 프로그램 대시보드의 링크 생성기에서 발급받은 URL만 넣습니다.
+- 페이지 키: `journal:<저널 id>`(예: `journal:rajaportti`), `guide:private-sauna`, `guide:scent-blending`. 제목은 `titles`에서 키별로 바꿀 수 있습니다(기본 `SAUNA KIT · 이 공간을 집에서`).
+- 렌더되는 링크 속성은 항상 `rel="sponsored nofollow noopener" target="_blank"`이며, 고지 바는 제휴 상품이 실제로 연결된 글에만 본문 첫 부분에 나옵니다.
+
+```json
+{
+  "enabled": true,
+  "items": [
+    {
+      "id": "hinoki-oil",
+      "label": "편백 아로마 오일",
+      "note": "사우나 로일리 물 1L에 한두 방울",
+      "url": "<쿠팡 파트너스 대시보드에서 발급한 링크>",
+      "partner": "coupang",
+      "category": "oil"
+    }
+  ],
+  "placements": { "guide:scent-blending": ["hinoki-oil"] }
+}
+```
+
+- `programs`의 `disclosure`(예: 쿠팡 파트너스 지정 고지문)는 상품 카드 아래 안내에, `disclosure`는 글 첫 부분 제휴 고지 바에 쓰입니다. `cta`는 링크 오른쪽 문구(예: `쿠팡에서 보기 ↗`)입니다.
 
 ## 자주 고치는 곳
 

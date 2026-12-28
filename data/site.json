@@ -9,6 +9,22 @@
   "author_org": "Formula for Environmental Intelligence (FEI)",
   "partnership_email": "bkim5020@gmail.com",
   "contact_email": "bkim5020@gmail.com",
+  "legal": {
+    "effective_date": "2026-12-28",
+    "operator": "김건우 (FEI · 썬베어)",
+    "privacy_officer": "김건우 (FEI · 썬베어)",
+    "retention_inquiry_months": 3,
+    "retention_auto_months": 12
+  },
+  "adsense_client": "",
+  "adsense_slots": {
+    "journal-in": "",
+    "journal-end": "",
+    "home": "",
+    "map": "",
+    "guide": "",
+    "default": ""
+  },
   "naver_verification": "0cd1173dd0b9ddd111993f5ae5a67b380337f2bb",
   "giscus": {
     "enabled": false,

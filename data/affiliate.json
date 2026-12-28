@@ -1,0 +1,30 @@
+{
+  "_note": "제휴(어필리에이트) 설정. enabled 가 false 이거나 items 가 비어 있으면 사이트 어디에도 제휴 고지 바·카드·링크가 렌더되지 않는다. 실제 승인을 받은 뒤 data/affiliate.json 의 enabled 를 true 로 바꾸고 items 에 발급받은 링크를, placements 에 노출할 페이지 키와 상품 id 를 넣는다. 필드 설명과 예시는 README.md 의 '광고·제휴 슬롯' 절을 본다.",
+  "enabled": false,
+  "disclosure": "이 글에는 제휴(어필리에이트) 링크가 포함되어 있습니다. 링크를 통해 상품을 구매하시면 판매처로부터 일정 금액의 수수료를 받습니다. 상품 선택과 글의 내용은 수수료와 관계없이 작성했습니다.",
+  "programs": {
+    "coupang": {
+      "label": "쿠팡 파트너스",
+      "disclosure": "쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
+      "cta": "쿠팡에서 보기 ↗"
+    },
+    "agoda": {
+      "label": "아고다 파트너 프로그램",
+      "disclosure": "",
+      "cta": "아고다에서 보기 ↗"
+    },
+    "klook": {
+      "label": "클룩 어필리에이트",
+      "disclosure": "",
+      "cta": "클룩에서 보기 ↗"
+    },
+    "kkday": {
+      "label": "KKday 어필리에이트",
+      "disclosure": "",
+      "cta": "KKday에서 보기 ↗"
+    }
+  },
+  "titles": {},
+  "placements": {},
+  "items": []
+}

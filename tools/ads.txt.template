@@ -1,0 +1,21 @@
+# ads.txt TEMPLATE — 더 로일리 사우나 가이드 (theloyly.kr)
+#
+# 이 파일은 안내용 템플릿입니다. 지금은 라이브에 ads.txt 가 없어야 합니다.
+# (Google AdSense 승인 전에는 ads.txt 를 올리지 않는다.)
+#
+# [승인 후 절차]
+# 1. Google AdSense → 사이트 → ads.txt 화면에서 본인 계정의 pub-ID 가 들어간 한 줄을 복사한다.
+#    예: google.com, pub-<발급받은_게시자_ID>, DIRECT, f08c47fec0942fa0
+# 2. 아래 마지막 줄의 <발급받은_게시자_ID> 를 그 값으로 바꾼다.
+# 3. 이 파일을 프로젝트 루트(projects/loyly-club-web/ads.txt)로 복사한다.
+#    (build.py 는 루트 ads.txt 를 건드리지 않으므로 재빌드에도 그대로 남는다.)
+# 4. git add ads.txt && git commit && git push origin main && git push origin main:gh-pages
+# 5. https://theloyly.kr/ads.txt 가 text/plain 으로 열리는지 확인하고,
+#    AdSense 'ads.txt 상태'가 '승인됨(Authorized)'으로 바뀌는지 며칠 뒤에 본다.
+#
+# [주의]
+# - 여기 적힌 자리표시자(<...>)를 그대로 올리면 안 된다. 실제 발급 ID 를 받기 전에는
+#   루트에 ads.txt 파일 자체를 만들지 않는다.
+# - data/site.json 의 adsense_client 도 승인 후 함께 채운다. (README '광고·제휴 슬롯' 참고)
+
+google.com, pub-<발급받은_게시자_ID>, DIRECT, f08c47fec0942fa0

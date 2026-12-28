@@ -94,4 +94,16 @@
     <priority>0.8</priority>
     <image:image><image:loc>https://theloyly.kr/assets/images/journal/rajaportti/hero.jpg</image:loc><image:title>탐페레, 하나의 화덕을 반으로 나눈 사우나 — 라야포르티 — 더 로일리 사우나 가이드</image:title></image:image>
   </url>
+  <url>
+    <loc>https://theloyly.kr/privacy/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://theloyly.kr/terms/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
 </urlset>

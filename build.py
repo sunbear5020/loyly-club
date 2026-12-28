@@ -41,6 +41,28 @@ PARTNER_EMAIL = SITE["partnership_email"]
 CONTACT_EMAIL = SITE["contact_email"]
 NAVER_VERIFY = (SITE.get("naver_verification") or "").strip()
 GISCUS = SITE.get("giscus") or {}
+LEGAL = SITE.get("legal") or {}
+LEGAL_EFFECTIVE = str(LEGAL.get("effective_date") or "2026-12-28").strip()
+LEGAL_OPERATOR = str(LEGAL.get("operator") or "김건우 (FEI · 썬베어)").strip()
+PRIVACY_OFFICER = str(LEGAL.get("privacy_officer") or LEGAL_OPERATOR).strip()
+RETENTION_INQUIRY = int(LEGAL.get("retention_inquiry_months") or 3)
+RETENTION_AUTO = int(LEGAL.get("retention_auto_months") or 12)
+
+# 광고(애드센스) — adsense_client 가 비어 있으면 광고 스크립트·슬롯·ads.txt 를 일체 출력하지 않는다.
+ADSENSE_CLIENT = (SITE.get("adsense_client") or "").strip()
+ADSENSE_SLOTS = {str(k): str(v).strip() for k, v in (SITE.get("adsense_slots") or {}).items() if str(v or "").strip()}
+
+# 제휴(어필리에이트) — data/affiliate.json. enabled 가 true 이고 실제 items 가 있을 때만 렌더한다.
+AFFILIATE_PATH = DATA / "affiliate.json"
+AFFILIATE = (
+    json.loads(AFFILIATE_PATH.read_text(encoding="utf-8"))
+    if AFFILIATE_PATH.exists()
+    else {"enabled": False, "items": [], "placements": {}}
+)
+DEFAULT_DISCLOSURE = (
+    "이 글에는 제휴(어필리에이트) 링크가 포함되어 있습니다. 링크를 통해 상품을 구매하시면 "
+    "판매처로부터 일정 금액의 수수료를 받습니다. 상품 선택과 글의 내용은 수수료와 관계없이 작성했습니다."
+)
 BRAND_ALT = ["더 로일리 사우나 가이드", "더 뢰일리 사우나 가이드", "로일리 클럽", "뢰일리 클럽", "로일리클럽", "뢰일리클럽", "뢰일리", "로일리", "LÖYLY", "LÖYLY CLUB", "사우나 추천", "프라이빗 사우나"]
 
 JOURNALS = json.loads((DATA / "journals.json").read_text(encoding="utf-8"))
@@ -153,6 +175,134 @@ def img_url(jid: str, file: str) -> str:
 def short_desc(s: str, n: int = 130) -> str:
     s = re.sub(r"\s+", " ", s or "").strip()
     return s if len(s) <= n else s[: n - 1].rstrip() + "…"
+
+
+# ------------------------------------------------------------------ ads / affiliate slots
+def _adsense_cid() -> str:
+    cid = ADSENSE_CLIENT
+    if not cid:
+        return ""
+    if cid.startswith("pub-"):
+        return "ca-" + cid
+    return cid
+
+
+def adsense_head() -> str:
+    """AdSense 승인 후 adsense_client 를 채우면 모든 페이지 <head> 에 한 번에 들어가는 스크립트·소유 확인 메타."""
+    cid = _adsense_cid()
+    if not cid:
+        return ""
+    return (
+        f'<meta name="google-adsense-account" content="{attr(cid)}">\n'
+        f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={attr(cid)}" crossorigin="anonymous"></script>'
+    )
+
+
+def ad_slot(slot_name: str, *, wrap: bool = False) -> str:
+    """AdSense 수동 광고 슬롯. adsense_client 와 해당 슬롯 단위 ID가 모두 있어야만 렌더한다.
+
+    지금처럼 adsense_client 가 비어 있으면 빈 문자열을 돌려줘서 라이브 화면에는
+    어떤 빈 박스·가짜 광고도 나오지 않는다. 승인 후 data/site.json 의 adsense_client 와
+    adsense_slots[slot_name](또는 default)에 AdSense 대시보드에서 발급한 값을 넣고 빌드하면 된다.
+    """
+    cid = _adsense_cid()
+    if not cid:
+        return ""
+    unit = ADSENSE_SLOTS.get(slot_name) or ADSENSE_SLOTS.get("default") or ""
+    if not unit:
+        return ""
+    inner = (
+        f'<aside class="ad-slot" data-slot="{attr(slot_name)}" aria-label="광고">\n'
+        '  <span class="ad-label">ADVERTISEMENT</span>\n'
+        f'  <ins class="adsbygoogle" style="display:block" data-ad-client="{attr(cid)}" data-ad-slot="{attr(unit)}" '
+        'data-ad-format="auto" data-full-width-responsive="true"></ins>\n'
+        '  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>\n'
+        '</aside>'
+    )
+    if wrap:
+        return f'<div class="ad-band"><div class="wrap">\n{inner}\n</div></div>'
+    return inner
+
+
+def _affiliate_valid_url(u) -> bool:
+    return isinstance(u, str) and bool(re.match(r"^https?://[^\s<>\"']+$", u.strip()))
+
+
+def affiliate_items(placement: str) -> list:
+    """placement 에 연결된 실제 제휴 상품만 반환. enabled=false 이거나 items 가 비면 빈 목록."""
+    if not isinstance(AFFILIATE, dict) or AFFILIATE.get("enabled") is not True:
+        return []
+    by_id = {}
+    for it in AFFILIATE.get("items") or []:
+        if not isinstance(it, dict):
+            continue
+        iid = str(it.get("id") or "").strip()
+        if iid and _affiliate_valid_url(it.get("url")):
+            by_id[iid] = it
+    ids = (AFFILIATE.get("placements") or {}).get(placement) or []
+    if isinstance(ids, str):
+        ids = [ids]
+    out = []
+    for iid in ids:
+        it = by_id.get(str(iid).strip())
+        if it:
+            out.append(it)
+    return out
+
+
+def disclosure_bar(placement: str) -> str:
+    """제휴 링크가 실제로 있는 글에만 첫 부분 고지 바를 출력한다(공정위 표시·광고 지침)."""
+    if not affiliate_items(placement):
+        return ""
+    text = str(AFFILIATE.get("disclosure") or "").strip() or DEFAULT_DISCLOSURE
+    return (
+        '<aside class="disclosure-bar" role="note" aria-label="제휴 안내">'
+        '<span class="db-tag">AD · 제휴</span>'
+        f'<p><strong>제휴 안내</strong> — {esc(text)}</p>'
+        '</aside>'
+    )
+
+
+def _affiliate_cta(it: dict) -> str:
+    if str(it.get("cta") or "").strip():
+        return str(it["cta"]).strip()
+    prog = (AFFILIATE.get("programs") or {}).get(str(it.get("partner") or "")) or {}
+    return str(prog.get("cta") or "자세히 보기 ↗").strip()
+
+
+def affiliate_box(placement: str, *, title: str | None = None) -> str:
+    """추천 용품·숙박 제휴 카드. enabled=true 이고 실제 items 가 있을 때만 렌더한다."""
+    items = affiliate_items(placement)
+    if not items:
+        return ""
+    titles = AFFILIATE.get("titles") or {}
+    kicker = (title or str(titles.get(placement) or "")).strip() or "SAUNA KIT · 이 공간을 집에서"
+    note = "아래 링크로 구매하시면 더 로일리 사우나 가이드가 판매처로부터 일정액의 수수료를 받습니다."
+    prog_notes = []
+    for it in items:
+        prog = (AFFILIATE.get("programs") or {}).get(str(it.get("partner") or "")) or {}
+        d = str(prog.get("disclosure") or "").strip()
+        if d and d not in prog_notes:
+            prog_notes.append(d)
+    if prog_notes:
+        note += " — " + " ".join(prog_notes)
+    rows = []
+    for it in items:
+        label = esc(it.get("label") or it.get("id") or "상품")
+        why = esc(it.get("note") or "")
+        why_html = f'<span class="af-why">{why}</span>' if why else ""
+        rows.append(
+            '<li><a href="' + attr(str(it.get("url")).strip()) + '" target="_blank" rel="sponsored nofollow noopener">'
+            f'<span class="af-name">{label}</span>{why_html}'
+            f'<span class="af-go">{esc(_affiliate_cta(it))}</span></a></li>'
+        )
+    return (
+        f'<aside class="affiliate-box" data-placement="{attr(placement)}" aria-label="제휴 상품 안내">'
+        f'<div class="af-head"><span class="af-k">{esc(kicker)}</span></div>'
+        f'<p class="af-note">{esc(note)}</p>'
+        f'<ul class="af-list">{"".join(rows)}</ul>'
+        '</aside>'
+    )
 
 
 # ------------------------------------------------------------------ content stats
@@ -279,6 +429,9 @@ def head(
     ]
     if NAVER_VERIFY and "여기에" not in NAVER_VERIFY:
         lines.append(f'<meta name="naver-site-verification" content="{attr(NAVER_VERIFY)}">')
+    ads = adsense_head()
+    if ads:
+        lines.append(ads)
     if article_meta:
         for k, v in article_meta.items():
             lines.append(f'<meta property="{k}" content="{attr(v)}">')
@@ -395,6 +548,11 @@ def footer(prefix: str) -> str:
   </div>
   <div class="wrap foot-base">
     <span>© 2026 {NAME_KO} · {NAME_EN} — 이 저널의 글과 편집 디자인은 {esc(AUTHOR)}에 있습니다.</span>
+    <nav class="foot-legal" aria-label="법적 안내">
+      <a href="{prefix}privacy/">개인정보처리방침</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="{prefix}terms/">이용약관</a>
+    </nav>
     <span>사진 출처는 각 사진 아래에 표기 · <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></span>
   </div>
 </footer>"""
@@ -837,6 +995,8 @@ def build_home():
   </div>
 </section>
 
+{ad_slot("home", wrap=True)}
+
 <section class="guide-banner" id="guides" aria-labelledby="guides-title">
   <div class="wrap">
     <p class="kicker kicker--ink"><span class="rule"></span>LÖYLY GUIDES · 연구 가이드</p>
@@ -1144,6 +1304,7 @@ def build_journal(j):
 
     # body blocks
     parts = []
+    fig_count = 0
     for b in j["blocks"]:
         t = b.get("t")
         if t == "p":
@@ -1160,6 +1321,9 @@ def build_journal(j):
                 f'<figure class="art-fig wide"><img src="{prefix}assets/{b["src"]}" alt="{attr(alt_from_cap(cap, j["title"]))}" loading="lazy" decoding="async">'
                 f"<figcaption>{esc(cap)}</figcaption></figure>"
             )
+            fig_count += 1
+            if fig_count == 2:  # A1 — 본문 중간(두 번째 사진 뒤). 애드센스 미설정 시 빈 문자열.
+                parts.append(ad_slot("journal-in"))
 
     correction_html = ""
     if j.get("correction"):
@@ -1218,7 +1382,10 @@ def build_journal(j):
   <div class="art-body">
     <div class="wrap">
       <div class="art-body-in" itemprop="articleBody">
+        {disclosure_bar(f"journal:{jid}")}
         {''.join(parts)}
+        {ad_slot("journal-end")}
+        {affiliate_box(f"journal:{jid}")}
         {correction_html}
       </div>
     </div>
@@ -1622,6 +1789,8 @@ def build_map():
   </div>
 </section>
 
+{ad_slot("map", wrap=True)}
+
 <section class="dir-sec" id="directory" aria-labelledby="dir-title">
   <div class="wrap">
     <div class="dir-head">
@@ -1774,6 +1943,8 @@ def build_about():
           <dt>문의 이메일</dt><dd><a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></dd>
           <dt>입점·홍보</dt><dd><a href="mailto:{PARTNER_EMAIL}">{PARTNER_EMAIL}</a> — <a href="#partnership">입점·홍보 안내 보기 ↑</a></dd>
           <dt>운영</dt><dd>{esc(AUTHOR)}</dd>
+          <dt>개인정보 보호책임자</dt><dd>{esc(PRIVACY_OFFICER)} · <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></dd>
+          <dt>법적 안내</dt><dd><a href="../privacy/">개인정보처리방침</a> · <a href="../terms/">이용약관</a></dd>
           <dt>구독</dt><dd><a href="../rss.xml">RSS 피드</a> · <a href="../sitemap.xml">사이트맵</a></dd>
         </dl>
         <p style="margin-top:18px;font-size:12.5px;color:var(--faint);line-height:1.8">© 2026 {NAME_KO} · {NAME_EN}. 이 사이트의 저널 글과 편집 디자인의 저작권은 {esc(AUTHOR)}에 있습니다.
@@ -2121,6 +2292,8 @@ def build_guide_private_sauna():
 <div class="gd-body">
   <div class="wrap">
 
+    {disclosure_bar("guide:private-sauna")}
+
     <section class="gd-sec" aria-labelledby="gd-crit">
       <div class="gd-head">
         <p class="eyebrow">01 · FIVE CRITERIA <span class="ko">다섯 가지 기준</span></p>
@@ -2130,6 +2303,8 @@ def build_guide_private_sauna():
       </div>
       <div class="crit-grid">{''.join(crit_html)}</div>
     </section>
+
+    {ad_slot("guide")}
 
   </div>
 
@@ -2164,6 +2339,9 @@ def build_guide_private_sauna():
         유료 추천이나 협찬은 포함하지 않았습니다. 방문 전 시설 공식 안내로 다시 확인해 주세요.
         지도에서 전체 {ALL_TOTAL}곳을 보려면 <a href="{prefix}map/">사우나 지도</a>로 이동합니다.</p>
     </section>
+
+    {ad_slot("guide")}
+    {affiliate_box("guide:private-sauna")}
 
     <section class="gd-sec" aria-labelledby="gd-faq">
       <div class="gd-head">
@@ -2455,6 +2633,8 @@ def build_guide_scent_blending():
 <div class="gd-body">
   <div class="wrap">
 
+    {disclosure_bar("guide:scent-blending")}
+
     <section class="gd-sec" aria-labelledby="gd-struct">
       <div class="gd-head">
         <p class="eyebrow">01 · THE STRUCTURE <span class="ko">향의 3단 구조</span></p>
@@ -2534,6 +2714,8 @@ def build_guide_scent_blending():
       <div class="rec-grid">{''.join(rec_cards)}</div>
     </section>
 
+    {ad_slot("guide")}
+
     <section class="gd-sec" aria-labelledby="gd-perfume">
       <div class="gd-head">
         <p class="eyebrow">04 · PERFUME AT HOME <span class="ko">집에서 향수 만들기</span></p>
@@ -2560,6 +2742,9 @@ def build_guide_scent_blending():
         <ul>{safety_html}</ul>
       </div>
     </section>
+
+    {ad_slot("guide")}
+    {affiliate_box("guide:scent-blending")}
 
     <section class="gd-sec" aria-labelledby="gd-faq">
       <div class="gd-head">
@@ -2809,6 +2994,331 @@ SB_SCRIPT = r"""<script>
 </script>"""
 
 
+# ------------------------------------------------------------------ LEGAL pages (privacy · terms)
+def _legal_sec(num: int, sid: str, heading: str, inner: str) -> str:
+    return (
+        f'<section class="legal-sec" id="{sid}">'
+        f'<p class="legal-no">{num:02d}</p>'
+        f'<h2>{heading}</h2>'
+        f'{inner}'
+        '</section>'
+    )
+
+
+def _legal_toc(items) -> str:
+    return "".join(
+        f'<a href="#{sid}"><span>{i + 1:02d}</span>{esc(label)}</a>'
+        for i, (sid, label) in enumerate(items)
+    )
+
+
+def _legal_meta() -> str:
+    return (
+        '<div class="legal-meta">'
+        f'<span>시행일 <b>{esc(LEGAL_EFFECTIVE)}</b></span>'
+        f'<span>운영 <b>{esc(LEGAL_OPERATOR)}</b></span>'
+        f'<span>문의 <b><a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></b></span>'
+        '</div>'
+    )
+
+
+def _legal_side(toc_html: str, other_slug: str, other_label: str) -> str:
+    return (
+        '<aside class="legal-side">'
+        '<p class="eyebrow">CONTENTS · 목차</p>'
+        f'<nav class="legal-toc" aria-label="이 문서의 목차">{toc_html}</nav>'
+        '<div class="legal-side-links">'
+        f'<a href="../{other_slug}/">{esc(other_label)} 보기 <span aria-hidden="true">→</span></a>'
+        '<a href="../about/#about-contact">운영자 · 문의 <span aria-hidden="true">→</span></a>'
+        '</div>'
+        '</aside>'
+    )
+
+
+def privacy_page_html() -> str:
+    prefix = "../"
+    url = absurl("privacy/")
+    title = f"개인정보처리방침 | {NAME_KO}"
+    desc = (
+        "더 로일리 사우나 가이드(theloyly.kr)의 개인정보처리방침입니다. 수집하는 개인정보 항목, 처리 목적, 보유 기간, "
+        "쿠키와 맞춤형 광고 거부 방법, 국외 이전(GitHub·Google), 정보주체의 권리와 개인정보 보호책임자를 안내합니다."
+    )
+    webpage = {
+        "@context": "https://schema.org", "@type": "WebPage", "@id": url, "url": url,
+        "name": title, "description": desc, "inLanguage": "ko-KR",
+        "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{BASE}/"},
+        "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{BASE}/"},
+            {"@type": "ListItem", "position": 2, "name": "소개", "item": absurl("about/")},
+            {"@type": "ListItem", "position": 3, "name": "개인정보처리방침", "item": url},
+        ]},
+    }
+    h = head(
+        title=title, desc=desc, canonical=url, prefix=prefix, og_image="assets/images/og/og-default.jpg",
+        jsonld=[webpage],
+        keywords="개인정보처리방침, 더 로일리 사우나 가이드, theloyly.kr, 개인정보 보호책임자, 쿠키, 맞춤형 광고, 애드센스",
+    )
+    toc_items = [
+        ("p01", "개요"),
+        ("p02", "처리하는 항목과 수집 방법"),
+        ("p03", "처리 목적"),
+        ("p04", "보유 및 이용 기간"),
+        ("p05", "제3자 제공"),
+        ("p06", "처리 위탁 및 국외 이전"),
+        ("p07", "쿠키와 거부 방법"),
+        ("p08", "정보주체의 권리"),
+        ("p09", "파기 절차와 방법"),
+        ("p10", "안전성 확보 조치"),
+        ("p11", "개인정보 보호책임자"),
+        ("p12", "권익침해 구제"),
+        ("p13", "변경 고지"),
+    ]
+    secs = []
+    secs.append(_legal_sec(1, "p01", "개요",
+        '<p>더 로일리 사우나 가이드(이하 “사이트”, <a href="' + BASE + '/">theloyly.kr</a>)는 사우나·온천 저널과 사우나 지도, '
+        '향기 원소표를 제공하는 웹사이트입니다. 사이트는 「개인정보 보호법」 제30조에 따라 이용자의 개인정보가 어떻게 처리되는지 '
+        '다음과 같이 공개합니다. 운영자는 ' + esc(LEGAL_OPERATOR) + '입니다.</p>'))
+    secs.append(_legal_sec(2, "p02", "처리하는 개인정보 항목과 수집 방법",
+        '<ul class="legal-list">'
+        '<li><b>이메일 문의</b> — 보내는 사람의 이메일 주소, 이름·소속(선택), 문의 내용. 이용자가 '
+        f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a> 으로 직접 보낸 경우에만 수집합니다.</li>'
+        '<li><b>자동 수집 정보</b> — 접속 기록(IP 주소, 접속 시간, 방문 페이지), 브라우저·기기 정보, 쿠키. 사이트를 이용할 때 자동으로 생성·전송됩니다.</li>'
+        '<li><b>댓글</b> — 현재 댓글은 이용자의 브라우저 저장소(<code>localStorage</code>)에만 임시 저장되며, 사이트 서버로 전송·보관되지 않습니다. '
+        '향후 댓글 기능을 GitHub Discussions(giscus)와 연동하면 GitHub 계정 정보(사용자명·프로필)와 댓글 내용이 GitHub, Inc.로 전송·보관되고, '
+        '사이트는 그 내용을 화면에 표시합니다. 연동할 때에는 이 방침을 먼저 바꿔 게시합니다.</li>'
+        '</ul>'))
+    secs.append(_legal_sec(3, "p03", "개인정보의 처리 목적",
+        '<ul class="legal-list">'
+        '<li>이메일 문의와 취재·스폰서·지도 등록·정보 수정 요청에 대한 응대</li>'
+        '<li>사이트 운영, 방문 통계 분석, 이용 환경 개선</li>'
+        '<li>광고 게재 및 맞춤형 광고(Google AdSense)</li>'
+        '<li>법령 위반과 부정 이용 방지</li>'
+        '</ul>'))
+    secs.append(_legal_sec(4, "p04", "보유 및 이용 기간",
+        '<ul class="legal-list">'
+        f'<li><b>이메일 문의</b> — 처리 완료 후 {RETENTION_INQUIRY}개월. 법령에 따라 보존해야 하는 경우에는 그 기간 동안 보관합니다.</li>'
+        f'<li><b>자동 수집 정보</b> — 수집일부터 {RETENTION_AUTO}개월.</li>'
+        '<li>이용자의 브라우저에만 저장되는 댓글과 설정은 이용자가 브라우저 저장소를 지우면 함께 삭제됩니다.</li>'
+        '</ul>'
+        '<p>보유 기간이 끝나면 지체 없이 파기합니다.</p>'))
+    secs.append(_legal_sec(5, "p05", "제3자 제공",
+        '<p>사이트는 원칙적으로 이용자의 개인정보를 제3자에게 제공하지 않습니다. 법령에 따라 요구되거나 이용자가 따로 동의한 경우에만 제공합니다.</p>'
+        '<p>지도와 본문의 제휴 링크·예약 링크를 눌러 외부 사이트(판매처, 시설의 네이버 예약·공식 홈페이지 등)로 이동하면, '
+        '그 사이트의 개인정보처리방침이 적용됩니다.</p>'))
+    secs.append(_legal_sec(6, "p06", "개인정보 처리의 위탁 및 국외 이전",
+        '<p>사이트는 정적 웹사이트 호스팅과 광고·통계 서비스에 아래 사업자를 이용하며, 이 과정에서 개인정보가 국외로 이전됩니다.</p>'
+        '<div class="legal-table-wrap"><table class="legal-table">'
+        '<thead><tr><th scope="col">받는 자 · 국가</th><th scope="col">이전 항목</th><th scope="col">목적</th><th scope="col">시기 · 방법</th><th scope="col">보유 기간</th></tr></thead>'
+        '<tbody>'
+        '<tr><th scope="row">GitHub, Inc.<small>미국</small></th><td>접속 기록, IP 주소, 브라우저·기기 정보</td><td>GitHub Pages 정적 웹사이트 호스팅</td><td>접속 시점, 네트워크 전송</td><td>GitHub 개인정보처리방침에 따름</td></tr>'
+        '<tr><th scope="row">Google LLC<small>미국</small></th><td>쿠키, IP 주소, 기기·브라우저 정보, 광고 상호작용 정보</td><td>Google AdSense 광고 게재·맞춤형 광고(도입 예정), 애널리틱스 통계(도입 시)</td><td>접속 시점, 네트워크 전송</td><td>Google 개인정보처리방침에 따름</td></tr>'
+        '<tr><th scope="row">GitHub, Inc.<small>미국 · giscus 연동 시</small></th><td>GitHub 계정 정보, 댓글 내용</td><td>댓글 저장·표시</td><td>댓글 작성 시점, 네트워크 전송</td><td>GitHub 정책 및 댓글 삭제 시까지</td></tr>'
+        '</tbody></table></div>'
+        '<p><b>국외 이전을 거부하는 방법</b> — 브라우저 설정에서 쿠키 저장을 차단하거나, Google 광고 설정'
+        '(<a href="https://myadcenter.google.com" target="_blank" rel="noopener">myadcenter.google.com</a>)에서 맞춤형 광고를 끄면 됩니다. '
+        '거부하면 맞춤형 광고가 표시되지 않고, 댓글 등 일부 기능 이용이 제한될 수 있습니다.</p>'))
+    secs.append(_legal_sec(7, "p07", "자동 수집 장치(쿠키)의 설치·운영 및 거부",
+        '<p>사이트는 이용 환경과 방문 통계, 광고 게재를 위해 쿠키를 사용합니다. '
+        f'2026-12-28 현재 사이트에는 Google AdSense를 비롯한 광고·분석 스크립트가 설치되어 있지 않으며, 애널리틱스는 두지 않고 있습니다. Google AdSense는 도입 예정입니다. 도입하면 이 항목과 제목, 시행일을 함께 고칩니다.</p>'
+        '<p>Google을 포함한 제3자 광고 사업자는 이용자의 이전 방문 기록을 바탕으로 광고를 게재하기 위해 쿠키를 사용할 수 있습니다. '
+        'Google이 광고에 쿠키를 사용하는 방식은 <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google 광고 정책</a>에서 확인할 수 있습니다.</p>'
+        '<p>쿠키 저장을 거부하려면 브라우저 설정에서 쿠키를 차단하거나 저장된 쿠키를 삭제하면 됩니다. 맞춤형 광고만 끄려면 '
+        '<a href="https://myadcenter.google.com" target="_blank" rel="noopener">Google 광고 설정(myadcenter.google.com)</a>에서 ‘맞춤형 광고’를 끄면 됩니다. '
+        '쿠키를 거부해도 사이트의 글과 지도는 그대로 볼 수 있습니다.</p>'))
+    secs.append(_legal_sec(8, "p08", "정보주체의 권리 및 행사 방법",
+        '<p>이용자는 언제든지 자신의 개인정보에 대해 열람·정정·삭제·처리정지를 요구할 수 있습니다. 아래 개인정보 보호책임자 이메일로 요청하면 '
+        '지체 없이 처리하고 결과를 알려드립니다. 법령에 따라 본인 확인이 필요한 경우에는 확인에 필요한 최소한의 정보만 요청할 수 있습니다.</p>'
+        f'<p>행사 방법 — <a href="mailto:{CONTACT_EMAIL}?subject=%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EA%B6%8C%EB%A6%AC%20%EC%9A%94%EC%B2%AD">{CONTACT_EMAIL}</a></p>'))
+    secs.append(_legal_sec(9, "p09", "파기 절차 및 방법",
+        '<p>보유 기간이 끝나거나 처리 목적이 달성되면 지체 없이 파기합니다. 전자적 파일 형태는 복구할 수 없는 방법으로 삭제하고, '
+        '종이에 출력된 정보는 분쇄하거나 소각합니다. 이용자의 브라우저 저장소에만 있는 댓글과 설정은 이용자가 브라우저 저장소를 지우면 함께 삭제됩니다.</p>'))
+    secs.append(_legal_sec(10, "p10", "안전성 확보 조치",
+        '<p>사이트는 HTTPS로만 연결되며, 운영자 외에는 개인정보에 접근할 수 없도록 이메일 계정과 관리자 권한에 2단계 인증과 접근 제한을 둡니다. '
+        '정적 호스팅에는 이용자의 정보를 보관하는 서버 데이터베이스를 두지 않습니다.</p>'))
+    secs.append(_legal_sec(11, "p11", "개인정보 보호책임자",
+        '<dl class="legal-dl">'
+        f'<dt>성명</dt><dd>{esc(PRIVACY_OFFICER)}</dd>'
+        f'<dt>이메일</dt><dd><a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></dd>'
+        '</dl>'
+        '<p>개인정보 처리에 관한 문의, 불만, 권리 행사는 위 이메일로 받습니다.</p>'))
+    secs.append(_legal_sec(12, "p12", "권익침해 구제 방법",
+        '<p>개인정보 침해로 인한 상담이나 구제가 필요하면 아래 기관에 연락할 수 있습니다.</p>'
+        '<ul class="legal-list">'
+        '<li>개인정보 분쟁조정위원회 — 국번 없이 1833-6972</li>'
+        '<li>개인정보침해신고센터 — 국번 없이 118</li>'
+        '<li>대검찰청 — 국번 없이 1301</li>'
+        '<li>경찰청 — 국번 없이 182</li>'
+        '</ul>'))
+    secs.append(_legal_sec(13, "p13", "변경 고지",
+        f'<p>이 방침을 바꾸면 시행일 전에 이 페이지에 새 내용과 시행일을 게시합니다. 이 방침의 시행일은 <b>{esc(LEGAL_EFFECTIVE)}</b>입니다.</p>'))
+
+    body = f"""
+<section class="page-head page-head--legal">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <span class="reg reg--tl" aria-hidden="true"></span>
+  <span class="reg reg--tr" aria-hidden="true"></span>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치">
+      <a href="{prefix}">홈</a><span class="sep">/</span>
+      <a href="{prefix}about/">소개</a><span class="sep">/</span>
+      <span class="now">개인정보처리방침</span>
+    </nav>
+    <p class="kicker kicker--light"><span class="rule"></span>PRIVACY POLICY · 개인정보처리방침</p>
+    <h1 class="page-mega"><span class="heavy">PRIVACY POLICY</span><span class="thin">PERSONAL INFORMATION</span></h1>
+    <p class="page-ko">개인정보처리방침</p>
+    <p class="lede">더 로일리 사우나 가이드(theloyly.kr)가 어떤 정보를 받고, 어디에 두고, 언제 지우는지 정리했습니다. 시행일 <span style="white-space:nowrap">{esc(LEGAL_EFFECTIVE)}</span>.</p>
+  </div>
+</section>
+
+<div class="legal-body">
+  <div class="wrap legal-grid">
+    {_legal_side(_legal_toc(toc_items), "terms", "이용약관")}
+    <article class="legal-doc">
+      {_legal_meta()}
+      {''.join(secs)}
+    </article>
+  </div>
+</div>
+"""
+    return page_shell(prefix=prefix, active="about", head_html=h, body=body)
+
+
+def build_privacy():
+    d = WEB / "privacy"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(privacy_page_html(), encoding="utf-8")
+
+
+def terms_page_html() -> str:
+    prefix = "../"
+    url = absurl("terms/")
+    title = f"이용약관 | {NAME_KO}"
+    desc = (
+        "더 로일리 사우나 가이드(theloyly.kr)의 이용약관입니다. 콘텐츠의 성격과 예약·결제, 저작권과 인용, 제휴·광고 표시 원칙, "
+        "정보의 정확성과 면책, 댓글 운영 원칙, 준거법을 안내합니다."
+    )
+    webpage = {
+        "@context": "https://schema.org", "@type": "WebPage", "@id": url, "url": url,
+        "name": title, "description": desc, "inLanguage": "ko-KR",
+        "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{BASE}/"},
+        "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{BASE}/"},
+            {"@type": "ListItem", "position": 2, "name": "소개", "item": absurl("about/")},
+            {"@type": "ListItem", "position": 3, "name": "이용약관", "item": url},
+        ]},
+    }
+    h = head(
+        title=title, desc=desc, canonical=url, prefix=prefix, og_image="assets/images/og/og-default.jpg",
+        jsonld=[webpage],
+        keywords="이용약관, 더 로일리 사우나 가이드, theloyly.kr, 저작권, 제휴, 광고, 면책, 댓글",
+    )
+    toc_items = [
+        ("t01", "목적"),
+        ("t02", "운영자와 문의"),
+        ("t03", "콘텐츠의 성격과 예약·결제"),
+        ("t04", "저작권과 인용"),
+        ("t05", "제휴·광고의 표시"),
+        ("t06", "정보의 정확성과 면책"),
+        ("t07", "이용자의 의무"),
+        ("t08", "댓글 운영"),
+        ("t09", "약관의 변경"),
+        ("t10", "준거법과 분쟁"),
+        ("t11", "문의 및 시행일"),
+    ]
+    secs = []
+    secs.append(_legal_sec(1, "t01", "목적",
+        '<p>이 약관은 더 로일리 사우나 가이드(이하 “사이트”, <a href="' + BASE + '/">theloyly.kr</a>)가 제공하는 웹 저널, 사우나 지도, '
+        'LÖYLY SCENT TABLE(향기 원소표), 가이드와 관련 서비스의 이용 조건과 절차, 운영자와 이용자의 권리·의무를 정합니다.</p>'))
+    secs.append(_legal_sec(2, "t02", "운영자와 문의",
+        '<dl class="legal-dl">'
+        f'<dt>운영</dt><dd>{esc(LEGAL_OPERATOR)}</dd>'
+        f'<dt>문의</dt><dd><a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></dd>'
+        f'<dt>개인정보 보호책임자</dt><dd>{esc(PRIVACY_OFFICER)}</dd>'
+        '</dl>'
+        '<p>서비스 이용, 저작권, 제휴·광고, 오류 정정에 관한 연락은 위 이메일로 받습니다. 영업일 기준 2~3일 안에 회신합니다.</p>'))
+    secs.append(_legal_sec(3, "t03", "콘텐츠의 성격과 예약·결제",
+        '<p>사이트는 사우나·온천·자연휴양림을 소개하는 정보·매거진 사이트입니다. 사이트는 시설 예약이나 결제를 대신 받지 않으며, '
+        '결제 수단을 운영하지 않습니다.</p>'
+        '<p>지도와 본문에서 연결하는 예약은 각 시설의 네이버 예약·공식 홈페이지에서 이루어집니다. 예약·취소·환불·이용에 관한 계약은 '
+        '이용자와 해당 시설 사이에 성립하고, 사이트는 그 계약의 당사자가 아닙니다. 요금·영업시간·복장 등 시설 정보는 확인한 시점 기준이며 바뀔 수 있습니다.</p>'))
+    secs.append(_legal_sec(4, "t04", "저작권과 인용",
+        '<p>저널의 글과 편집 디자인에 대한 저작권은 운영자(FEI · 썬베어)에게 있습니다. 출처와 원문 링크를 밝히는 인용은 허용합니다.</p>'
+        '<p>LÖYLY SCENT TABLE의 데이터(<code>/data/scent_elements.json</code>)는 <b>CC BY 4.0</b> 라이선스로 공개합니다. '
+        '출처(더 로일리 사우나 가이드)를 표시하면 상업적 이용을 포함해 자유롭게 이용할 수 있습니다.</p>'
+        '<p>사진은 각 캡션에 적힌 촬영자와 라이선스를 따릅니다. 사진만 따로 복사·재배포하려면 캡션의 라이선스 조건을 확인해 주세요.</p>'))
+    secs.append(_legal_sec(5, "t05", "제휴·광고의 표시",
+        '<p>사이트에는 제휴(어필리에이트) 링크와 유료 협찬 글(스폰서 저널)이 포함될 수 있습니다. 제휴 링크가 있는 글에는 글 첫 부분에 '
+        '제휴 사실과 수수료를 받는다는 내용을 표시하고, 유료 협찬 글에는 제목 또는 첫 부분에 [광고]·스폰서 표시를 붙입니다.</p>'
+        '<p>유료 게재라도 소개할 곳과 문장, 사진의 선택은 운영자가 정하며, 광고주가 본문을 검수하거나 내용을 바꾸지 않습니다. '
+        '제휴 링크를 통한 상품 구매·예약은 판매처 또는 시설과 이용자 사이의 거래이며, 그 거래의 조건과 책임은 해당 사업자에게 있습니다.</p>'))
+    secs.append(_legal_sec(6, "t06", "정보의 정확성과 면책",
+        '<p>시설 정보(영업시간·요금·휴무·복장·예약 방법 등)는 확인한 시점 기준이며, 시설 사정으로 바뀔 수 있습니다. 방문·예약 전에 시설의 공식 안내를 확인해 주세요.</p>'
+        '<p>사이트는 시설 이용·예약·이동 과정에서 생긴 손해나 사고에 대해 책임지지 않습니다. 글의 향기와 공간 서술은 후각과 공간 경험에 관한 정보이며, '
+        '치료·예방 같은 의학적 효능을 단정하지 않습니다. 사이트의 내용은 의료·법률·세무 등 전문가의 자문을 대신하지 않습니다.</p>'
+        '<p>사이트는 정적 웹사이트이며, 천재지변·호스팅 장애 등 운영자가 통제할 수 없는 사유로 일시 접속이 끊길 수 있습니다.</p>'))
+    secs.append(_legal_sec(7, "t07", "이용자의 의무",
+        '<p>이용자는 사이트를 이용하면서 다음 행위를 하지 않습니다.</p>'
+        '<ul class="legal-list">'
+        '<li>사이트의 정상 운영을 방해하거나 다른 사람의 권리를 침해하는 행위</li>'
+        '<li>사이트의 글·사진·데이터를 무단으로 대량 수집·복제하거나 자동화 도구로 부정하게 접근하는 행위(검색 로봇의 일반 색인은 제외)</li>'
+        '<li>댓글에 타인을 비방하거나 성적 표현, 불법 홍보, 광고·스팸을 올리는 행위</li>'
+        '</ul>'))
+    secs.append(_legal_sec(8, "t08", "댓글 운영",
+        '<p>댓글은 성적 표현·음란/퇴폐·불법 홍보·광고/스팸(링크 도배, 카톡·텔레그램 유도, 전화번호) 등을 자동 검열로 차단하고, '
+        '운영자 판단으로 숨김·삭제할 수 있습니다. 자동 검열을 통과했더라도 문제가 있다고 판단한 댓글은 삭제될 수 있습니다.</p>'
+        '<p>현재 댓글은 이용자의 브라우저에만 임시 저장되는 미리보기 방식이며 서버로 전송되지 않습니다. 향후 GitHub Discussions(giscus)로 바꾸면 '
+        '댓글은 GitHub 계정으로 작성되고 GitHub의 이용약관과 개인정보처리방침이 함께 적용됩니다.</p>'
+        '<p>댓글 내용의 책임은 작성자에게 있으며, 사이트는 댓글을 서비스 운영에 필요한 범위에서 표시·보관할 수 있습니다.</p>'))
+    secs.append(_legal_sec(9, "t09", "약관의 변경",
+        '<p>운영자는 필요하면 이 약관을 바꿀 수 있습니다. 바꿀 때에는 시행일 전에 이 페이지에 새 내용과 시행일을 게시합니다. '
+        '시행일 이후에도 사이트를 계속 이용하면 바뀐 약관에 동의한 것으로 봅니다.</p>'))
+    secs.append(_legal_sec(10, "t10", "준거법과 분쟁",
+        '<p>이 약관은 대한민국 법률을 따릅니다. 사이트 이용으로 운영자와 이용자 사이에 분쟁이 생기면 둘은 성실하게 협의하며, '
+        '협의로 해결되지 않으면 대한민국의 관할 법원에 소를 제기할 수 있습니다.</p>'))
+    secs.append(_legal_sec(11, "t11", "문의 및 시행일",
+        '<dl class="legal-dl">'
+        f'<dt>문의</dt><dd><a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></dd>'
+        f'<dt>운영</dt><dd>{esc(LEGAL_OPERATOR)}</dd>'
+        f'<dt>시행일</dt><dd>{esc(LEGAL_EFFECTIVE)}</dd>'
+        '</dl>'))
+
+    body = f"""
+<section class="page-head page-head--legal">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <span class="reg reg--tl" aria-hidden="true"></span>
+  <span class="reg reg--tr" aria-hidden="true"></span>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치">
+      <a href="{prefix}">홈</a><span class="sep">/</span>
+      <a href="{prefix}about/">소개</a><span class="sep">/</span>
+      <span class="now">이용약관</span>
+    </nav>
+    <p class="kicker kicker--light"><span class="rule"></span>TERMS OF USE · 이용약관</p>
+    <h1 class="page-mega"><span class="heavy">TERMS OF USE</span><span class="thin">RULES OF THE GUIDE</span></h1>
+    <p class="page-ko">이용약관</p>
+    <p class="lede">더 로일리 사우나 가이드(theloyly.kr)를 읽고 쓰는 일에 관한 약속입니다. 시행일 <span style="white-space:nowrap">{esc(LEGAL_EFFECTIVE)}</span>.</p>
+  </div>
+</section>
+
+<div class="legal-body">
+  <div class="wrap legal-grid">
+    {_legal_side(_legal_toc(toc_items), "privacy", "개인정보처리방침")}
+    <article class="legal-doc">
+      {_legal_meta()}
+      {''.join(secs)}
+    </article>
+  </div>
+</div>
+"""
+    return page_shell(prefix=prefix, active="about", head_html=h, body=body)
+
+
+def build_terms():
+    d = WEB / "terms"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(terms_page_html(), encoding="utf-8")
+
+
 # ------------------------------------------------------------------ sitemap / rss / robots / 404
 def build_sitemap():
     def _mod(j):
@@ -2849,6 +3359,13 @@ def build_sitemap():
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image><image:loc>{absurl('assets/' + j["hero"])}</image:loc><image:title>{saxutils.escape(j["title"])} — {saxutils.escape(NAME_KO)}</image:title></image:image>
+  </url>""")
+    for slug in ("privacy", "terms"):
+        rows.append(f"""  <url>
+    <loc>{absurl(slug + '/')}</loc>
+    <lastmod>{LEGAL_EFFECTIVE}</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>""")
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
@@ -2998,6 +3515,8 @@ def main():
     build_about()
     build_guide_private_sauna()
     build_guide_scent_blending()
+    build_privacy()
+    build_terms()
     build_sitemap()
     build_rss()
     build_robots()
@@ -3005,7 +3524,7 @@ def main():
     build_font()
     (WEB / ".nojekyll").write_text("", encoding="utf-8")
     # 요약
-    pages = ["index.html", "map/index.html", "about/index.html", "guide/private-sauna/index.html", "guide/scent-blending/index.html"] + [f"journal/{j['id']}/index.html" for j in JOURNALS]
+    pages = ["index.html", "map/index.html", "about/index.html", "privacy/index.html", "terms/index.html", "guide/private-sauna/index.html", "guide/scent-blending/index.html"] + [f"journal/{j['id']}/index.html" for j in JOURNALS]
     total = 0
     for p in pages:
         fp = WEB / p

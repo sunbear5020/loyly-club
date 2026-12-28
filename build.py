@@ -881,7 +881,7 @@ def home_grid_section() -> str:
         </h2>
       </div>
       <div class="sg-side">
-        <p class="sg-sub">{ALL_TOTAL}곳 가운데 {len(HOME_GRID_TILES)}곳이 한 시간마다 자리를 바꿉니다. 어느 한 곳만 오래 앞에 서지 않도록요. 타일을 누르면 지도에서 그곳이 열립니다.</p>
+        <p class="sg-sub">{len(HOME_GRID_TILES)}곳이 한 시간마다 바뀝니다. 어느 한 곳만 오래 앞에 서지 않도록.</p>
         <div class="sg-tabs" role="group" aria-label="사우나 분류">{tabs}</div>
       </div>
     </div>
@@ -899,10 +899,10 @@ def home_grid_section() -> str:
 def pillars_section() -> str:
     """히어로 아래 네 기둥 안내 — 지도·저널·향기 연구·가이드로 가는 길 안내."""
     items = [
-        ("01", "SAUNA MAP", "사우나 지도", f"숲속 독채부터 항구의 사우나까지, 6개국 {ALL_TOTAL}곳의 자리와 예약 길을 한 지도에 모았습니다.", "map/", "지도 열기"),
-        ("02", "LÖYLY JOURNAL", "저널", "아침에는 국내, 오후에는 일본 온천, 저녁에는 다시 국내. 하루 세 편, 열이 식기 전에 씁니다.", "#journal", "저널 읽기"),
-        ("03", "SCENT RESEARCH", "향기 연구", f"솔잎, 편백, 젖은 흙, 연기. {len(SCENT_ELEMENTS)}가지 향에 이름과 성분을 붙였습니다.", "#scent-table", "향기 원소표 보기"),
-        ("04", "FIELD GUIDES", "가이드", "좋은 사우나를 고르는 눈과 집에서 향을 섞는 손, 두 편의 안내서를 두었습니다.", "#guides", "가이드 보기"),
+        ("01", "SAUNA MAP — 153 PLACES", "사우나 지도", f"6개국 {ALL_TOTAL}곳. 자리와 예약 길, 한 지도에.", "map/", "지도 열기"),
+        ("02", "JOURNAL — THREE A DAY", "저널", "09:00 국내. 14:00 일본. 17:00 국내. 하루 세 편.", "#journal", "저널 읽기"),
+        ("03", "SCENT TABLE — 20 ELEMENTS", "향기 연구", f"솔잎, 편백, 젖은 흙, 연기. 향 {len(SCENT_ELEMENTS)}종, 이름과 성분.", "#scent-table", "향기 원소표 보기"),
+        ("04", "GUIDES — TWO", "가이드", "사우나를 고르는 법. 향을 섞는 법. 안내서 두 편.", "#guides", "가이드 보기"),
     ]
     cards = "".join(
         f'<a class="pillar" href="{href}">'
@@ -916,7 +916,7 @@ def pillars_section() -> str:
     return f"""<section class="pillars" aria-labelledby="pillars-title">
   <div class="wrap">
     <p class="kicker kicker--ink"><span class="rule"></span>FOUR PILLARS · 네 개의 기둥</p>
-    <h2 class="pillars-title" id="pillars-title">열과 향을 따라가는 네 갈래 길</h2>
+    <h2 class="pillars-title" id="pillars-title">네 개의 길.</h2>
     <div class="pillars-grid">{cards}</div>
   </div>
 </section>"""
@@ -999,8 +999,7 @@ def build_home():
         </h2>
       </div>
       <div class="scent-intro">
-        <p>문을 열면 가장 먼저 닿는 것은 향입니다. 사우나와 온천, 숲에서 만나는 {len(SCENT_ELEMENTS)}가지 향을 날아가는 속도에 따라 나누었습니다.
-          타일을 누르면 그 향이 어디서 오는지, 어떤 성분으로 이루어졌는지가 열립니다.</p>
+        <p>향 {len(SCENT_ELEMENTS)}종. 날아가는 속도로 나눴습니다. 타일을 누르면 원천과 성분이 열립니다.</p>
         <ul class="legend" aria-label="휘발 단계 범례">
           {''.join(f'<li class="lg lg--{s["key"]}"><i aria-hidden="true">{s["mark"]}</i>{esc(s["name"])} <span>{esc(s["name_ko"])}</span></li>' for s in SCENT["stages"])}
         </ul>
@@ -1045,8 +1044,7 @@ def build_home():
           <span class="thin">RESEARCH JOURNAL</span>
         </h1>
         <p class="hero-ko">돌에 물을 부으면 증기가 오릅니다.<br>그 짧은 숨결을, 향의 이름으로 적어 둡니다.</p>
-        <p class="hero-lede">핀란드어로 뢰일리(löyly)는 그 증기를 부르는 말입니다.
-          6개국 {ALL_TOTAL}곳의 지도와 {len(SCENT_ELEMENTS)}종의 향기 원소표, 매일 세 편의 저널이 여기 있습니다.</p>
+        <p class="hero-lede">뢰일리(löyly) — 돌에 물을 부을 때 오르는 증기.<br>지도 {ALL_TOTAL}곳. 향 {len(SCENT_ELEMENTS)}종. 저널, 하루 세 편.</p>
         <div class="hero-cta">
           <a class="btn btn--ember" href="#saunas">사우나 바로 보기</a>
           <a class="hero-textlink" href="#journal">저널 읽기 <span aria-hidden="true">→</span></a>
@@ -1092,8 +1090,7 @@ def build_home():
         </h2>
       </div>
       <div class="sec-side">
-        <p class="sec-sub">헬싱키 항구의 검은 건물에서 나가노 호숫가, 아이슬란드의 우유빛 물까지.
-          아침 아홉 시 국내, 오후 두 시 일본 온천(주말엔 해외 사우나 한 편 더), 저녁 다섯 시 다시 국내. 하루 세 편이 올라옵니다.</p>
+        <p class="sec-sub">09:00 국내. 14:00 일본 온천. 17:00 국내. 주말엔 해외 사우나 한 편 더.</p>
         <div class="sec-links">
           <span class="issue-badge">매일 09:00 · 14:00 · 17:00</span>
           <a class="textlink" href="rss.xml">RSS로 구독하기 <span aria-hidden="true">↗</span></a>
@@ -1118,7 +1115,7 @@ def build_home():
     <div class="jgrid">
       {''.join(cards)}
     </div>
-    <p class="journal-more">홈에는 최신 여섯 편만 둡니다. 지난 글은 <a href="rss.xml">RSS</a>로 받아 보거나, 각 글 아래 이전·다음 링크를 따라 거슬러 읽어 주세요.</p>
+    <p class="journal-more">최신 여섯 편. 지난 글은 <a href="rss.xml">RSS</a>로.</p>
   </div>
 </section>
 
@@ -1137,14 +1134,14 @@ def build_home():
       <a class="gb-card" href="guide/private-sauna/">
         <span class="gb-k">GUIDE 01 · SAUNA RECOMMENDATION</span>
         <h3>사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드</h3>
-        <p>열과 습도, 물과 향, 방의 비례. 다섯 가지로 사우나를 읽는 법과, 지도에서 고른 대관·룸 예약 후보 {cand_total}곳의 목록입니다.</p>
+        <p>다섯 가지로 사우나를 읽는 법. 예약 후보 {cand_total}곳.</p>
         <div class="gb-tags"><span>사우나 추천</span><span>개인 사우나</span><span>프라이빗 사우나</span><span>독채·대관</span></div>
         <span class="gb-go">가이드 읽기 <span aria-hidden="true">→</span></span>
       </a>
       <a class="gb-card" href="guide/scent-blending/">
         <span class="gb-k">GUIDE 02 · SCENT BLENDING</span>
         <h3>향 조합 · 향수 만들기 가이드 &amp; 인터랙티브 블렌더</h3>
-        <p>스무 가지 향에서 두세 가지를 골라 섞어 보는 블렌더와, 집에서 향수를 만드는 기초. 레시피 여섯 편을 함께 두었습니다.</p>
+        <p>향 두세 가지를 섞어 보는 블렌더. 레시피 여섯 편.</p>
         <div class="gb-tags"><span>향</span><span>향 조합</span><span>향수 만들기</span><span>향기 원소표</span></div>
         <span class="gb-go">가이드 읽기 <span aria-hidden="true">→</span></span>
       </a>
@@ -1162,9 +1159,9 @@ def build_home():
         <span class="heavy">{ALL_TOTAL} PLACES</span>
         <span class="thin">SIX COUNTRIES, ONE MAP</span>
       </h2>
-      <p class="t-lede">국내에는 프라이빗·핀란드식 사우나 {len(KR_SAUNAS)}곳, 자연휴양림과 치유의 숲 {len(KR_FORESTS)}곳, 온천 {len(KR_ONSEN_ALL)}곳, 스파 호텔 {len(KR_HOTELS)}곳이 있습니다.
-        바다 건너에는 일본 {CC_COUNT["jp"]}곳, 아이슬란드 {CC_COUNT["isl"]}곳, 뉴질랜드 {CC_COUNT["nz"]}곳, 중국 {CC_COUNT["cn"]}곳, 대만 {CC_COUNT["tw"]}곳의 사우나가 기다립니다.
-        핀을 누르면 카카오맵(국내) 또는 구글맵(해외) 길찾기가 열립니다.</p>
+      <p class="t-lede">국내 사우나 {len(KR_SAUNAS)}곳. 휴양림 {len(KR_FORESTS)}곳. 온천 {len(KR_ONSEN_ALL)}곳. 스파 호텔 {len(KR_HOTELS)}곳.<br>
+        일본 {CC_COUNT["jp"]}곳. 아이슬란드 {CC_COUNT["isl"]}곳. 뉴질랜드 {CC_COUNT["nz"]}곳. 중국 {CC_COUNT["cn"]}곳. 대만 {CC_COUNT["tw"]}곳.<br>
+        핀을 누르면 길찾기가 열립니다.</p>
       <a class="btn btn--white" href="map/">사우나 지도 둘러보기 <span class="arr" aria-hidden="true">→</span></a>
       <p class="t-foot">핀 위치는 시설 소재지의 대략값입니다. 시설 정보는 공개 자료를 바탕으로 정리했으며, 방문 전에 운영시간·요금을 확인하시길 권합니다.</p>
     </div>
@@ -1187,19 +1184,17 @@ def build_home():
       <article class="mcol">
         <span class="no">01 —</span>
         <h3>공간과 열의 물리학</h3>
-        <p>벤치의 높이, 천장까지의 거리, 물을 붓는 손의 속도. 같은 온도라도 방마다 열은 다르게 앉습니다. 그 차이를 먼저 봅니다.</p>
+        <p>같은 온도라도 방마다 열은 다르게 앉습니다. 그 차이를 먼저 봅니다.</p>
       </article>
       <article class="mcol">
         <span class="no">02 —</span>
         <h3>사우나 · 숲 향기 화학</h3>
-        <p>솔잎의 α-pinene, 편백의 목향, 비 온 뒤 흙의 geosmin, 연기 사우나의 guaiacol.
-          코가 먼저 아는 것을 성분의 이름으로 옮겨 적었습니다. 그것이 <strong>LÖYLY SCENT TABLE</strong>입니다.</p>
+        <p>α-pinene. geosmin. guaiacol. 코가 아는 것을 성분의 이름으로. <strong>LÖYLY SCENT TABLE</strong>.</p>
       </article>
       <article class="mcol">
         <span class="no">03 —</span>
         <h3>하루 세 편, 열어 둔 데이터</h3>
-        <p>아침과 저녁에는 국내, 오후에는 일본 온천과 주말의 해외 사우나. 하루 세 편씩 씁니다.
-          향기 원소표 데이터는 CC BY 4.0으로 열어 두었으니, 필요한 곳에 가져다 쓰셔도 좋습니다.</p>
+        <p>하루 세 편. 향기 데이터는 CC BY 4.0, 열어 두었습니다.</p>
       </article>
     </div>
   </div>
@@ -1210,8 +1205,7 @@ def build_home():
     <div>
       <p class="kicker kicker--ink"><span class="rule"></span>EDITORIAL · 편집 원칙</p>
       <h2 class="close-title" id="close-title">직접 가 보고,<br>직접 확인해서 씁니다</h2>
-      <p>가 보지 않은 곳은 가 본 것처럼 쓰지 않습니다. 시설마다 공식·네이버 예약 페이지로 길을 내고,
-        제휴로 소개한 글에는 ‘스폰서’라고 적습니다. 사진의 출처는 캡션에 남깁니다.</p>
+      <p>가 보지 않은 곳은, 가 본 것처럼 쓰지 않습니다. 제휴 글에는 ‘스폰서’. 사진 출처는 캡션에.</p>
     </div>
     <a class="textlink" href="about/">사이트 소개와 입점·홍보 안내 <span aria-hidden="true">→</span></a>
   </div>

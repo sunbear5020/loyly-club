@@ -63,7 +63,7 @@ projects/loyly-club-web/
 ## 예약 연결 (네이버 예약 · 공식 예약 페이지)
 
 자체 예약 시스템은 두지 않고, 지도 카드·목록·홈 바둑판 타일에서 각 시설의 **네이버 예약** 또는 **공식 예약 페이지**로 바로 연결합니다.
-- `booking_type: naver` 또는 `booking.naver.com`·`naver.me` 링크 → **네이버 예약 →**
+- `booking_type: naver` 또는 `booking.naver.com`·`naver.me`·`place.naver.com/.../ticket`(네이버 플레이스 예약 탭) 링크 → **네이버 예약 →**
 - `direct` / `partner` → **예약 바로가기 →** / **제휴 예약 →**
 - `official` → **공식 사이트 →**
 - 링크 없이 `bookable` 만 있으면 예약제로 표시(‘예약 가능만 보기’ 필터에 포함).
@@ -81,6 +81,8 @@ projects/loyly-club-web/
 
 기본 매핑: `booking_url`·`bookUrl`·`url`·`link`·`website` → `direct`(‘예약 바로가기 →’), `official` 만 있으면 `official`(‘공식 사이트 →’).
 지도 카드·목록의 **네이버 예약 →** / **예약 바로가기 →** / **공식 사이트 →** 버튼과 **예약 가능만 보기** 필터가 이 필드를 사용합니다.
+홈 바둑판 타일 우상단 배지는 예약 링크가 있으면 외부 링크(새 탭)로 바로 연결합니다 — 네이버 예약은 `네이버 예약 ↗`, `official`은 `홈페이지 ↗`, 그 밖의 예약 링크는 `예약 ↗`, 링크 없이 `bookable`만 있으면 `예약`(텍스트).
+`data/places.json`의 `booking_url`·`booking_type`은 `tools/sync_from_miniapp.py` 동기화 때 기존 값을 id 별로 이어 받아 유지됩니다.
 
 ## 새 저널 발행 절차 (매일 오전 9시 · 오후 5시, 하루 2편)
 

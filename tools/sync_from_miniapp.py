@@ -444,6 +444,14 @@ def sync_journals(html: str, inline: dict):
 def sync_places(html: str, inline: dict):
     places = parse_var(html, "PLACES")
     out_dir = IMG / "places"
+    # 웹에서 검증해 채운 예약 링크(booking_url·booking_type)는 미니앱 원본 PLACES 에 없으므로
+    # 기존 data/places.json 의 값을 id 별로 이어 받아 동기화 때 사라지지 않게 한다.
+    prev = {}
+    if (DATA / "places.json").exists():
+        try:
+            prev = {p.get("id"): p for p in json.loads((DATA / "places.json").read_text(encoding="utf-8"))}
+        except Exception:
+            prev = {}
     result = []
     for p in places:
         src = p["img"]
@@ -453,6 +461,10 @@ def sync_places(html: str, inline: dict):
             save_bytes(dst, raw)
         np = dict(p)
         np["img"] = f"images/places/{p['id']}.jpg"
+        pv = prev.get(p["id"], {}) if isinstance(prev.get(p["id"]), dict) else {}
+        for k in ("booking_url", "booking_type"):
+            if not np.get(k) and pv.get(k):
+                np[k] = pv[k]
         result.append(np)
     (DATA / "places.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     # 2026-12-28 발굴 40곳은 data/places_extra.json 에 따로 두고 build.py 가 합쳐 읽는다.

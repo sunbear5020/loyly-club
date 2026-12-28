@@ -79,7 +79,9 @@
    "18:30",
    "20:00",
    "21:30"
-  ]
+  ],
+  "booking_url": "https://m.booking.naver.com/booking/12/bizes/1581433",
+  "booking_type": "naver"
  },
  {
   "id": "toba",
@@ -161,7 +163,9 @@
    "16:30",
    "18:00",
    "19:00"
-  ]
+  ],
+  "booking_url": "https://m.booking.naver.com/booking/12/bizes/1683877",
+  "booking_type": "naver"
  },
  {
   "id": "mul",
@@ -239,7 +243,9 @@
    "10:00",
    "15:00",
    "20:00"
-  ]
+  ],
+  "booking_url": "https://houseofwater.kr/",
+  "booking_type": "official"
  },
  {
   "id": "finn",
@@ -320,7 +326,9 @@
    "15:00",
    "17:30",
    "20:00"
-  ]
+  ],
+  "booking_url": "https://www.freehomesauna.com/",
+  "booking_type": "official"
  },
  {
   "id": "goon",
@@ -400,7 +408,9 @@
    "15:00",
    "17:00",
    "19:00"
-  ]
+  ],
+  "booking_url": "https://feverup.com/m/637976",
+  "booking_type": "official"
  },
  {
   "id": "onsum",
@@ -479,7 +489,9 @@
    "13:00",
    "16:00",
    "19:00"
-  ]
+  ],
+  "booking_url": "https://m.place.naver.com/place/2070707408/ticket",
+  "booking_type": "naver"
  },
  {
   "id": "chiyu",
@@ -558,7 +570,9 @@
    "13:00",
    "16:00",
    "19:00"
-  ]
+  ],
+  "booking_url": "https://naver.me/FqZI6PkS",
+  "booking_type": "naver"
  },
  {
   "id": "lepo_n",
@@ -645,7 +659,9 @@
    "18:00",
    "19:30",
    "21:00"
-  ]
+  ],
+  "booking_url": "https://m.place.naver.com/place/1546278372/ticket",
+  "booking_type": "naver"
  },
  {
   "id": "lepo_g",
@@ -731,7 +747,9 @@
    "19:00",
    "21:00",
    "23:00"
-  ]
+  ],
+  "booking_url": "https://m.place.naver.com/place/1337107366/ticket",
+  "booking_type": "naver"
  },
  {
   "id": "usana",
@@ -816,7 +834,9 @@
    "17:00",
    "19:00",
    "21:00"
-  ]
+  ],
+  "booking_url": "https://m.booking.naver.com/booking/13/bizes/1786713",
+  "booking_type": "naver"
  },
  {
   "id": "recov",
@@ -902,7 +922,9 @@
    "16:30",
    "18:30",
    "20:30"
-  ]
+  ],
+  "booking_url": "https://m.booking.naver.com/booking/13/bizes/1763073",
+  "booking_type": "naver"
  },
  {
   "id": "weekenders",
@@ -1071,7 +1093,9 @@
    "18:00",
    "20:00",
    "22:00"
-  ]
+  ],
+  "booking_url": "https://badenbaden.co.kr/",
+  "booking_type": "official"
  },
  {
   "id": "haesoorang",
@@ -1156,7 +1180,9 @@
    "15:00",
    "18:00",
    "20:00"
-  ]
+  ],
+  "booking_url": "https://www.spahaesurang.co.kr/reservation",
+  "booking_type": "official"
  },
  {
   "id": "cheonggye",
@@ -1236,7 +1262,9 @@
    "15:30",
    "16:30",
    "17:30"
-  ]
+  ],
+  "booking_url": "https://m.booking.naver.com/booking/3/bizes/345535",
+  "booking_type": "naver"
  },
  {
   "id": "ganghwa",
@@ -1315,7 +1343,9 @@
    "10:00",
    "13:00",
    "16:00"
-  ]
+  ],
+  "booking_url": "https://ganghwa-finlandsauna.imweb.me/",
+  "booking_type": "official"
  },
  {
   "id": "jjim",
@@ -1396,7 +1426,9 @@
    "13:00",
    "16:00",
    "19:00"
-  ]
+  ],
+  "booking_url": "https://www.instagram.com/zzimbang_official/",
+  "booking_type": "instagram"
  },
  {
   "id": "runport",
@@ -1482,7 +1514,9 @@
    "17:00",
    "19:00",
    "21:00"
-  ]
+  ],
+  "booking_url": "https://www.runport.kr/",
+  "booking_type": "official"
  },
  {
   "id": "nature",
@@ -1653,7 +1687,9 @@
    "15:00",
    "17:00",
    "19:00"
-  ]
+  ],
+  "booking_url": "https://booking.naver.com/booking/6/bizes/708415",
+  "booking_type": "naver"
  },
  {
   "id": "yumyeong",
@@ -1732,7 +1768,9 @@
    "숲",
    "계곡",
    "가족"
-  ]
+  ],
+  "booking_url": "https://foresttrip.go.kr/indvz/main.do?hmpgId=0101",
+  "booking_type": "official"
  },
  {
   "id": "daegwallyeong",
@@ -1811,7 +1849,9 @@
    "숲",
    "고지대",
    "설경"
-  ]
+  ],
+  "booking_url": "https://foresttrip.go.kr/indvz/main.do?hmpgId=0111",
+  "booking_type": "official"
  },
  {
   "id": "sameum",
@@ -1890,7 +1930,9 @@
    "숲",
    "치유",
    "가까움"
-  ]
+  ],
+  "booking_url": "https://foresttrip.go.kr/indvz/main.do?hmpgId=0103",
+  "booking_type": "official"
  },
  {
   "id": "cheongtaesan",
@@ -1969,7 +2011,9 @@
    "숲",
    "고지대",
    "여름"
-  ]
+  ],
+  "booking_url": "https://foresttrip.go.kr/indvz/main.do?hmpgId=0106",
+  "booking_type": "official"
  },
  {
   "id": "jangtaesan",
@@ -2048,7 +2092,9 @@
    "숲",
    "당일",
    "무료입장"
-  ]
+  ],
+  "booking_url": "https://foresttrip.go.kr/indvz/main.do?hmpgId=ID02030106",
+  "booking_type": "official"
  },
  {
   "id": "jeolmul",
@@ -2127,7 +2173,9 @@
    "숲",
    "제주",
    "당일"
-  ]
+  ],
+  "booking_url": "https://www.foresttrip.go.kr/indvz/main.do?hmpgId=ID02030053",
+  "booking_type": "official"
  },
  {
   "id": "bangtaesan",
@@ -2206,7 +2254,9 @@
    "숲",
    "계곡",
    "원시림"
-  ]
+  ],
+  "booking_url": "https://foresttrip.go.kr/indvz/main.do?hmpgId=0109",
+  "booking_type": "official"
  },
  {
   "id": "daeyasan",
@@ -2285,7 +2335,9 @@
    "숲",
    "추첨",
    "단독"
-  ]
+  ],
+  "booking_url": "https://www.foresttrip.go.kr/indvz/main.do?hmpgId=0245",
+  "booking_type": "official"
  },
  {
   "id": "daegwallyeong_therapy",
@@ -2366,7 +2418,9 @@
    "숲",
    "금강송",
    "치유"
-  ]
+  ],
+  "booking_url": "https://www.sooperang.go.kr/indvz/main.do?hmpgId=FT00003",
+  "booking_type": "official"
  },
  {
   "id": "jangseong_therapy",
@@ -2447,7 +2501,9 @@
    "숲",
    "편백",
    "치유"
-  ]
+  ],
+  "booking_url": "https://sooperang.go.kr/indvz/main.do?hmpgId=FA00002",
+  "booking_type": "official"
  },
  {
   "id": "seogwipo_therapy",
@@ -2528,7 +2584,9 @@
    "숲",
    "한라산",
    "치유"
-  ]
+  ],
+  "booking_url": "https://eticket.seogwipo.go.kr/contents?bmcode=heel",
+  "booking_type": "official"
  },
  {
   "id": "jat_forest",
@@ -2609,7 +2667,9 @@
    "숲",
    "잣나무",
    "가까움"
-  ]
+  ],
+  "booking_url": "https://forest.gg.go.kr/forest/10472",
+  "booking_type": "official"
  },
  {
   "id": "surakhyu",
@@ -2688,7 +2748,9 @@
    "숲",
    "트리하우스",
    "도심"
-  ]
+  ],
+  "booking_url": "https://www.foresttrip.go.kr/indvz/main.do?hmpgId=ID02030129",
+  "booking_type": "official"
  },
  {
   "id": "geumsan",
@@ -2767,7 +2829,9 @@
    "숲",
    "신축",
    "중부"
-  ]
+  ],
+  "booking_url": "https://www.foresttrip.go.kr/indvz/main.do?hmpgId=0305",
+  "booking_type": "official"
  },
  {
   "id": "byeonsan",
@@ -2846,7 +2910,9 @@
    "숲",
    "바다",
    "가족"
-  ]
+  ],
+  "booking_url": "https://foresttrip.go.kr/indvz/main.do?hmpgId=0189",
+  "booking_type": "official"
  },
  {
   "id": "resom",
@@ -2926,7 +2992,9 @@
    "온천",
    "스파",
    "가족"
-  ]
+  ],
+  "booking_url": "https://www.resom.co.kr/forest/theme/have9.asp?tab=1",
+  "booking_type": "official"
  },
  {
   "id": "dogo",
@@ -3006,7 +3074,9 @@
    "온천",
    "노천",
    "유황"
-  ]
+  ],
+  "booking_url": "https://booking.naver.com/booking/5/bizes/62758",
+  "booking_type": "naver"
  },
  {
   "id": "kensington",
@@ -3085,7 +3155,9 @@
    "숙박",
    "지리산",
    "사우나"
-  ]
+  ],
+  "booking_url": "https://www.kensington.co.kr/rhd/",
+  "booking_type": "official"
  },
  {
   "id": "parkhyatt",
@@ -3164,7 +3236,9 @@
    "도심",
    "호텔",
    "수영장"
-  ]
+  ],
+  "booking_url": "https://seoul.park.hyatt.com/",
+  "booking_type": "official"
  },
  {
   "id": "we",
@@ -3243,7 +3317,9 @@
    "웰니스",
    "제주",
    "스파"
-  ]
+  ],
+  "booking_url": "https://wehotel.co.kr/wellness/facilites/",
+  "booking_type": "official"
  },
  {
   "id": "banyan",
@@ -3323,6 +3399,8 @@
    "도심",
    "스파",
    "호텔"
-  ]
+  ],
+  "booking_url": "https://www.banyantreeclub.com/web/kr/main/",
+  "booking_type": "official"
  }
 ]

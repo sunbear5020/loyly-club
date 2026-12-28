@@ -19,7 +19,9 @@
   "official": "https://lampinc.co.jp/nojiriko/sauna/",
   "src": "공식 사이트·るるぶ (2025)",
   "imgKey": "o_jp_thesauna.jpg",
-  "img": "images/overseas/o_jp_thesauna.jpg"
+  "img": "images/overseas/o_jp_thesauna.jpg",
+  "booking_url": "https://lampinc.co.jp/nojiriko/sauna/",
+  "booking_type": "official"
  },
  {
   "id": "jp_shikiji",
@@ -41,7 +43,9 @@
   "official": "https://www.saunashikiji.jp/",
   "src": "공식 사이트·静岡市観光ナビ",
   "imgKey": "o_jp_shikiji.jpg",
-  "img": "images/overseas/o_jp_shikiji.jpg"
+  "img": "images/overseas/o_jp_shikiji.jpg",
+  "booking_url": "https://www.saunashikiji.jp/",
+  "booking_type": "official"
  },
  {
   "id": "jp_kusatsu",
@@ -855,7 +859,9 @@
   "official": "https://www.bluelagoon.com/",
   "src": "Blue Lagoon 공식 사이트·2026 요금표 (2026-12 확인)",
   "imgKey": "o_is_bluelagoon.jpg",
-  "img": "images/overseas/o_is_bluelagoon.jpg"
+  "img": "images/overseas/o_is_bluelagoon.jpg",
+  "booking_url": "https://www.bluelagoon.com/day-visit/the-blue-lagoon",
+  "booking_type": "official"
  },
  {
   "id": "is_retreat",
@@ -1119,7 +1125,9 @@
   "official": "https://www.polynesianspa.co.nz/",
   "src": "Polynesian Spa 공식 사이트 (2026-12 확인)",
   "imgKey": "o_nz_polynesian.jpg",
-  "img": "images/overseas/o_nz_polynesian.jpg"
+  "img": "images/overseas/o_nz_polynesian.jpg",
+  "booking_url": "https://www.polynesianspa.co.nz/",
+  "booking_type": "official"
  },
  {
   "id": "nz_waiariki",

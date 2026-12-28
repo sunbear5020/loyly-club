@@ -622,12 +622,18 @@ def home_grid_tiles() -> str:
             meta = meta or (o.get("fee") or "요금 확인 전")
         bf = booking_fields(p)
         burl = bf["booking_url"]
-        is_naver = bool(burl and re.search(r"booking\.naver\.com|naver\.me", burl, re.I))
-        book = bf["booking_type"] in ("naver", "direct", "partner") or (bool(p.get("bookable")) and not burl)
+        btype = bf["booking_type"]
+        is_naver = bool(burl and (btype == "naver" or re.search(NAVER_BOOKING_RE, burl, re.I)))
         if is_naver:
             corner = (f'<a class="sg-book sg-book--naver" href="{attr(burl)}" target="_blank" rel="noopener" '
                       f'aria-label="{attr(name)} 네이버 예약">네이버 예약 ↗</a>')
-        elif book:
+        elif burl and btype == "official":
+            corner = (f'<a class="sg-book sg-book--ext" href="{attr(burl)}" target="_blank" rel="noopener" '
+                      f'aria-label="{attr(name)} 공식 홈페이지">홈페이지 ↗</a>')
+        elif burl:
+            corner = (f'<a class="sg-book sg-book--ext" href="{attr(burl)}" target="_blank" rel="noopener" '
+                      f'aria-label="{attr(name)} 예약·문의">예약 ↗</a>')
+        elif p.get("bookable"):
             corner = '<span class="sg-book">예약</span>'
         else:
             corner = f'<span class="sg-no">{i:02d}</span>'
@@ -1286,13 +1292,16 @@ def booking_fields(e: dict) -> dict:
 
 BOOKING_LABELS = {"naver": "네이버 예약 →", "direct": "예약 바로가기 →", "partner": "제휴 예약 →", "official": "공식 사이트 →", "instagram": "예약·문의 →", "unknown": "예약·문의 →", "info": "정보 보기 →", "none": "정보 보기 →"}
 
+# 네이버 예약 채널로 보는 URL — booking.naver.com · naver.me 단축링크 · 네이버 플레이스 예약(티켓) 탭
+NAVER_BOOKING_RE = r"booking\.naver\.com|naver\.me|place\.naver\.com/[^\s]*ticket"
+
 
 def booking_label(e: dict) -> str:
     bf = booking_fields(e)
     u = bf["booking_url"]
     if not u:
         return "정보 보기 →"
-    if re.search(r"booking\.naver\.com|naver\.me", u, re.I):
+    if bf["booking_type"] == "naver" or re.search(NAVER_BOOKING_RE, u, re.I):
         return "네이버 예약 →"
     return BOOKING_LABELS.get(bf["booking_type"], "예약·문의 →")
 

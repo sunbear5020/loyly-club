@@ -1,8 +1,12 @@
-# 뢰일리 클럽 (LÖYLY CLUB) — 사우나 × 향기 연구 웹 저널
+# 더 뢰일리 사우나 가이드 (THE LÖYLY SAUNA GUIDE)
 
 `https://sunbear5020.github.io/loyly-club/` — GitHub Pages로 배포하는 정적 사이트입니다.
-예약·챗봇 없이 **사우나 저널 + 전국·해외 사우나 지도 114곳 + LÖYLY SCENT TABLE(향기 원소표 20종) + 소개**를 담은 매거진형 웹 저널입니다.
+이전 이름 **뢰일리 클럽(LÖYLY CLUB)** 을 대표 브랜드로 이어 가며, **사우나 저널 + 전국·해외 사우나 지도 114곳 + LÖYLY SCENT TABLE(향기 원소표 20종) + 소개**를 담은 매거진형 웹 저널입니다.
 2026-12 리디자인은 Oo La Lab(`oola-lab.com/pages/chemistry-of-oo`) 스타일을 따릅니다 — 화이트 바 · 다크 `#0F0F0E` 히어로/매니페스토 · 직교 그리드와 레지스트레이션 크로스 · Anton(초고굵기) + Barlow Condensed Italic(얇은 이탤릭) · 인터랙티브 향기 원소표.
+
+- 브랜드 표기: `더 뢰일리 사우나 가이드 | THE LÖYLY SAUNA GUIDE` (SEO alternateName 에 `뢰일리 클럽`, `뢰일리클럽`, `로일리`, `LÖYLY CLUB`, `사우나 추천`, `프라이빗 사우나` 유지)
+- 저널 연재 주기: **매주 평일(월~금) 09:30**
+- 모바일 앱 **뢰일리 클럽 앱 · 출시 준비 중 (COMING SOON)** — 홈 하단·`/about/#app` 안내 (가짜 스토어 링크 없음)
 
 ## 구조
 
@@ -13,10 +17,14 @@ projects/loyly-club-web/
 │  ├─ sync_from_miniapp.py  # 미니앱(index.html) → data/*.json + assets/images 동기화
 │  ├─ optimize_images.py    # 120KB 초과 JPEG 용량 다듬기(선택)
 │  ├─ verify_oola.py        # Playwright 검증(데스크톱 1440×900 · 모바일 390×844 · 향기 원소 클릭)
-│  └─ verify_guides.py      # SEO 가이드 2종·향 블렌더·헤더 검증(1920/1440/390 · JS 꺼짐 · 스크린샷)
+│  ├─ verify_guides.py      # SEO 가이드 2종·향 블렌더·헤더 검증(1920/1440/390 · JS 꺼짐 · 스크린샷)
+│  ├─ moderate_comments.py  # GitHub Discussions 댓글 자동 검열·삭제(GraphQL deleteDiscussionComment)
+│  ├─ test_moderate_comments.py # 검열 단위 테스트 (python3 -m unittest discover -s tools)
+│  └─ setup_giscus.py       # giscus repoId/categoryId 조회·data/site.json 기록 도우미
+├─ tools/github-workflows/moderate-comments.yml  # GitHub Actions 워크플로 템플릿 — .github/workflows/ 로 1회 복사 설치
 ├─ data/
-│  ├─ site.json             # 사이트 주소·작성자·제휴 이메일(한 곳에서 수정)
-│  ├─ journals.json         # 저널 1~8호(본문 블록·사진 경로·발행일)
+│  ├─ site.json             # 사이트 주소·브랜드명·작성자·제휴 이메일·네이버 확인 토큰·giscus 설정
+│  ├─ journals.json         # 저널 1~9호(본문 블록·사진 경로·발행일)
 │  ├─ places.json           # 국내 사우나·휴양림·온천·호텔 41곳
 │  ├─ springs.json          # 국내 온천지구 12곳
 │  ├─ overseas.json         # 해외 5개국 61곳
@@ -24,21 +32,53 @@ projects/loyly-club-web/
 │  └─ scent_elements.json   # LÖYLY SCENT TABLE v1.0 — 향기 원소 20종(기계 판독·GEO용)
 ├─ assets/
 │  ├─ css/site.css          # 전체 스타일 (반응형 1440 / 390)
-│  ├─ js/map.js             # 지도 인터랙션 (탭·핀·상세카드·목록)
-│  ├─ js/map-data.js        # build.py가 data/*.json에서 생성
+│  ├─ js/map.js             # 지도 인터랙션 (탭·핀·상세카드·목록·예약 필터)
+│  ├─ js/comments.js        # 댓글 1차 자동 검열 + giscus/브라우저 미리보기
+│  ├─ js/map-data.js        # build.py가 data/*.json에서 생성(booking_url·booking_type 정규화 포함)
 │  ├─ fonts/                # loyly-serif-sub.woff(빌드 생성) · anton · barlow-condensed · ibm-plex-mono
 │  ├─ brand/favicon.png
 │  └─ images/{journal,places,overseas,og}/
-├─ index.html               # 홈 (히어로 · 매니페스토 · 향기 원소표 · 저널 아카이브)
-├─ journal/<id>/index.html  # 저널 1~8호 개별 URL
-├─ map/index.html           # 사우나 지도 (+ Yeti용 정적 전체 목록 114곳)
-├─ about/index.html         # 소개 · 제휴·스폰서 저널·광고 문의 (#partnership)
-├─ guide/private-sauna/index.html  # 사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드 (FAQPage · ItemList)
-├─ guide/scent-blending/index.html # 향 조합 · 향수 만들기 가이드 + 인터랙티브 향 블렌더 (HowTo · FAQPage)
+├─ index.html               # 홈 (히어로 · 매니페스토 · 향기 원소표 · 저널 아카이브 · 앱 출시 준비 중)
+├─ journal/<id>/index.html  # 저널 개별 URL (하단 댓글 포함)
+├─ map/index.html           # 사우나 지도 (+ 크롤러용 정적 전체 목록 114곳, 예약·정보 링크)
+├─ about/index.html         # 소개 · 이중 수익화(통합 예약 트랙 / 홍보·스폰서 트랙) · 앱 출시 준비 중 (#partnership, #app)
+├─ guide/private-sauna/index.html  # 사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드 (하단 댓글)
+├─ guide/scent-blending/index.html # 향 조합 · 향수 만들기 가이드 + 인터랙티브 향 블렌더 (하단 댓글)
 ├─ sitemap.xml · rss.xml · robots.txt · 404.html · .nojekyll
 ```
 
-## 새 저널 발행 절차 (매주 화·금 09:30)
+## 댓글 · 자동 검열
+
+- 모든 저널(`/journal/*/`)과 가이드(`/guide/*/`) 하단에 댓글 섹션이 들어갑니다.
+- 1차 필터: `assets/js/comments.js` 의 `checkCommentModeration` — 성적 표현·음란/퇴폐·불법 의약품·카톡/텔레그램 유도·URL·전화번호·대출/도박/코인 광고·도배를 즉시 차단하고 안내합니다.
+- 2차(서버) 필터: `.github/workflows/moderate-comments.yml` 이 `discussion_comment`(created·edited) 이벤트마다 `tools/moderate_comments.py` 를 실행해 같은 규칙으로 검사하고, 위반 댓글은 GitHub GraphQL `deleteDiscussionComment` 로 자동 삭제합니다(작성자 OWNER/MEMBER/COLLABORATOR·봇은 제외).
+  - 워크플로 파일은 GitHub App 연결에 `workflows` 권한이 없어 직접 푸시할 수 없으므로, 저장소에 `tools/github-workflows/moderate-comments.yml` 템플릿으로 두었습니다. GitHub 웹에서 `.github/workflows/moderate-comments.yml` 로 복사하거나 연결에 workflows 권한을 준 뒤 복사하면 활성화됩니다.
+- 현재 저장소는 **GitHub Discussions 가 꺼져 있어 giscus 연동 전**이며, 댓글 섹션은 브라우저에만 저장되는 **미리보기 댓글 + 자동 검열**로 먼저 동작합니다. 연결하려면 (저장소 관리자 1회):
+  1. GitHub 저장소 `sunbear5020/loyly-club` → Settings → Features → **Discussions** 켜기
+  2. https://github.com/apps/giscus 에서 giscus 앱을 이 저장소에 설치
+  3. Discussions 에 `Comments` 카테고리 만들기 → `python3 projects/loyly-club-web/tools/setup_giscus.py --category Comments --write` → `python3 projects/loyly-club-web/build.py` → 커밋·푸시
+- 단위 테스트: `cd projects/loyly-club-web && python3 -m unittest discover -s tools -p "test_*.py" -v`
+
+## 통합 예약 · 이중 수익화 구조
+
+**Track A · 통합 예약 트랙** — ① 원클릭 예약 바로가기(딥링크, 지금 운영) → ② 제휴 예약 연동(수수료) → ③ 뢰일리 클럽 통합 직접 예약(앱·웹).
+**Track B · 홍보·스폰서 트랙(즉시 운영)** — 직접 예약 연동이 어려운 사우나 업체 대상 ① 단독 스폰서 저널(공간·건축·향 취재) ② 사우나 지도 추천·상단 큐레이션 노출 ③ 신규 오픈 사우나 홍보·뉴스레터 소개. 문의 `bkim5020@gmail.com`.
+
+### 데이터의 예약 필드
+
+`places.json` · `springs.json` · `overseas.json` 의 각 항목은 아래 필드를 지원합니다(`build.py` 가 `assets/js/map-data.js` 로 정규화):
+
+| 필드 | 의미 |
+|---|---|
+| `booking_url` | 예약·안내 링크(최우선). 없으면 `bookUrl` → `url` → `link` → `website` → `official` 순으로 매핑 |
+| `booking_type` | `direct`(예약 바로가기), `partner`(제휴 예약), `official`(정보 보기), `none` |
+| `bookable` | 예약제 운영 여부(링크가 없어도 ‘예약 가능만 보기’ 필터에 포함) |
+| `featured` / `sponsored` | `추천` / `스폰서` 배지 표시용(실제 광고 데이터는 넣기 전까지 비워 둠) |
+
+기본 매핑: `booking_url`·`bookUrl`·`url`·`link`·`website` → `direct`(‘예약 바로가기 →’), `official` 만 있으면 `official`(‘정보 보기 →’).
+지도 카드·목록의 **예약 바로가기 →** / **정보 보기 →** 버튼과 **예약 가능만 보기** 필터가 이 필드를 사용합니다.
+
+## 새 저널 발행 절차 (매주 평일 월~금 09:30)
 
 1. `scheduled-actions/🧖-뢰일리-클럽-저널-주간-연재`가 `mini-apps/saunaroad/index.html`의
    `var JOURNAL = [...]` 배열 끝에 새 에세이를 추가한다(기존 절차 그대로).
@@ -60,10 +100,10 @@ projects/loyly-club-web/
 
    ```bash
    cd /workspace/projects/loyly-club-web
-   git add -A && git commit -m "저널 N호(<id>) 추가 — 웹 저널 반영" && git push origin main
+   git add -A && git commit -m "저널 N호(<id>) 추가 — 웹 저널 반영" && git push origin main && git push origin main:gh-pages
    ```
 
-   GitHub Pages가 `main` 브랜치 `/` 루트를 서빙하므로 푸시 후 1~2분 안에 반영된다.
+   GitHub Pages가 `gh-pages` 브랜치 `/` 루트를 서빙하므로 푸시 후 1~2분 안에 반영된다.
 
 > 미니앱 데이터 전체(지도 114곳·해외 지도·사진)까지 다시 맞추려면 `--journals` 없이
 > `python3 projects/loyly-club-web/tools/sync_from_miniapp.py` 를 실행한다.
@@ -78,19 +118,18 @@ projects/loyly-club-web/
 
 ## 자주 고치는 곳
 
+- **브랜드명·사이트 이름**: `data/site.json` → `site_name` · `name_ko` · `name_en` · `alias_ko` (JSON-LD `alternateName` 은 `build.py` 의 `BRAND_ALT`).
 - **제휴·광고 문의 이메일**: `data/site.json` → `partnership_email` (예: 전용 이메일로 교체 후 `build.py`).
   소개 페이지 `#partnership`과 모든 페이지 푸터에 자동 반영된다.
-- **네이버 서치어드바이저 소유확인**: `index.html` `<head>`의
-  `<!-- naver-site-verification: 여기에 서치어드바이저 토큰 추가 -->` 주석 자리에
-  발급된 `<meta name="naver-site-verification" content="...">`를 넣는다(템플릿은 `build.py`의 `build_home`).
+- **네이버 서치어드바이저 소유확인**: `data/site.json` → `naver_verification` 토큰. `build.py` 의 `<head>` 가 모든 페이지에
+  `<meta name="naver-site-verification" content="...">` 를 출력한다(루트 사이트와 같은 토큰 `a37714a1dcbed0b8233d6fe7cd72036ec86bdb28`).
 - **사이트 주소**: `data/site.json` → `base_url`.
+- **giscus 설정**: `data/site.json` → `giscus` (`enabled`·`repo`·`repo_id`·`category`·`category_id`·`mapping`).
 
 ## 네이버 서치어드바이저 등록 (사용자/메인에서 1회)
 
 1. https://searchadvisor.naver.com → 사이트 추가 → `https://sunbear5020.github.io/loyly-club/`
-2. 소유확인: 'HTML 태그' 방식 → 발급된 `<meta name="naver-site-verification" content="...">`를
-   `projects/loyly-club-web/index.html` `<head>`의 주석 위치에 붙이고 커밋·푸시
-   (또는 'HTML 파일 업로드' 방식으로 안내된 파일을 사이트 루트에 두고 푸시).
+2. 소유확인: 'HTML 태그' 방식 — 위 토큰이 이미 모든 페이지 `<meta name="naver-site-verification">` 로 들어 있습니다.
 3. 서치어드바이저 → **요청 → 사이트맵 제출**: `sitemap.xml`
 4. **요청 → RSS 제출**: `rss.xml`
 5. 수집 요청으로 홈·주요 저널 URL을 요청하고, '웹페이지 수집'에서 Yeti 차단이 없는지 확인.
@@ -105,7 +144,7 @@ LD_LIBRARY_PATH=/workspace/.libs/usr/lib/x86_64-linux-gnu:/workspace/.cache/chro
   python3 projects/loyly-club-web/tools/verify_site.py > work-loyly-web/verify_report.json
 ```
 
-홈·저널 8호·7호·지도(한국/일본/아이슬란드)·소개를 데스크톱(1440×900)·모바일(390×844)·JS 꺼짐 상태로 검사하고,
-콘솔 에러·페이지 에러·깨진 이미지·4xx·가로 넘침을 점검한다.
+홈·저널·지도(한국/일본/아이슬란드)·소개를 데스크톱(1440×900)·모바일(390×844)·JS 꺼짐 상태로 검사하고,
+콘솔 에러·페이지 에러·깨진 이미지·4xx·가로 넘침을 점검합니다.
 스크린샷: `deliverables/loyly_web_home_desktop.png`, `loyly_web_home_mobile.png`,
 `loyly_web_journal8_mobile.png`, `loyly_web_map_desktop.png`.

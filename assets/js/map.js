@@ -69,8 +69,52 @@
     return won(p.price) + '원 / 1팀 · ' + durLine(p);
   }
 
+  /* ---------------- booking helpers ---------------- */
+  // booking_url · booking_type 필드가 있으면 우선 사용하고, 기존 bookUrl/official/url/link/website 를 매핑한다.
+  function bookingUrl(e) {
+    if (!e) return '';
+    var u = e.booking_url || e.bookUrl || e.url || e.link || e.website || e.official || '';
+    return String(u).trim();
+  }
+  function bookingType(e) {
+    if (!e) return 'none';
+    if (e.booking_type) return String(e.booking_type).toLowerCase();
+    var u = bookingUrl(e);
+    if (e.booking_url || e.bookUrl || e.url || e.link || e.website) return 'direct';
+    if (u) return 'official';
+    return e.bookable ? 'direct' : 'none';
+  }
+  function hasBooking(e) {
+    return !!(bookingUrl(e) || (e && e.bookable === true));
+  }
+  function bookingLabel(e) {
+    var u = bookingUrl(e);
+    var t = bookingType(e);
+    if (u && (t === 'direct' || t === 'partner')) return '예약 바로가기 →';
+    return '정보 보기 →';
+  }
+  function bookingRel(e) {
+    return 'noopener' + (e && e.sponsored ? ' sponsored' : '');
+  }
+  function dirAnchor(e) {
+    return '#place-' + encodeURIComponent(e && e.id ? e.id : '');
+  }
+  function badgesHTML(e) {
+    var out = '';
+    if (e && e.featured) out += '<span class="badge badge--featured">추천</span>';
+    if (e && e.sponsored) out += '<span class="badge badge--sponsored">스폰서</span>';
+    return out ? '<span class="spot-badges">' + out + '</span>' : '';
+  }
+  function bookingAnchor(e, cls) {
+    var u = bookingUrl(e);
+    if (u) {
+      return '<a class="' + cls + '" href="' + esc(u) + '" target="_blank" rel="' + bookingRel(e) + '">' + bookingLabel(e) + '</a>';
+    }
+    return '<a class="' + cls + '" href="' + dirAnchor(e) + '">정보 보기 →</a>';
+  }
+
   /* ---------------- state ---------------- */
-  var state = { region: 'kr', kf: 'all', jp: 'all', sel: null, q: '' };
+  var state = { region: 'kr', kf: 'all', jp: 'all', sel: null, q: '', bookOnly: false };
 
   /* ---------------- Korea geometry ---------------- */
   var KM = D.korea.map, SEO = D.korea.seo;
@@ -129,7 +173,9 @@
   }
   var KALL = kAll();
   function kFiltered() {
-    return KALL.filter(function (e) { return (state.kf === 'all' || e.group === state.kf) && matchesQ(e); });
+    return KALL.filter(function (e) {
+      return (state.kf === 'all' || e.group === state.kf) && matchesQ(e) && (!state.bookOnly || hasBooking(e));
+    });
   }
   function kSpots() {
     var vis = kFiltered();
@@ -184,14 +230,14 @@
     return '<div class="spot-photo"><img src="' + asset(e.img) + '" alt="' + esc(e.imgAlt || (e.name + ' 사진')) + '" loading="lazy" decoding="async"></div>'
       + '<div class="spot-body">'
       + '<div class="spot-k">' + esc(e.region) + ' · ' + esc(e.catLabel || KIND_LABEL[e.kind]) + '</div>'
-      + '<h3 class="spot-name">' + esc(e.name) + '</h3>'
+      + '<h3 class="spot-name">' + esc(e.name) + badgesHTML(e) + '</h3>'
       + '<div class="spot-area">' + esc(e.area) + (hasGeo(e) ? '' : ' · 지도 좌표 확인 전(목록에만 표시)') + '</div>'
       + '<dl class="spot-dl">' + rows + '</dl>'
       + (e.why ? '<p class="spot-cap" style="font-size:12.5px;color:var(--ink2);margin-top:14px">' + esc(e.why) + '</p>' : '')
       + '<div class="spot-acts">'
-      + '<a class="linkout linkout--main" href="' + kakaoTo(e) + '" target="_blank" rel="noopener">카카오맵 길찾기 ↗</a>'
+      + bookingAnchor(e, 'linkout linkout--main linkout--book')
+      + '<a class="linkout" href="' + kakaoTo(e) + '" target="_blank" rel="noopener">카카오맵 길찾기 ↗</a>'
       + '<a class="linkout" href="' + kakaoMap(e) + '" target="_blank" rel="noopener">카카오맵에서 보기 ↗</a>'
-      + (e.bookUrl ? '<a class="linkout" href="' + esc(e.bookUrl) + '" target="_blank" rel="noopener">공식 안내 ↗</a>' : '')
       + '</div>'
       + (src ? '<p class="spot-cap">' + esc(src) + '</p>' : '')
       + '</div>';
@@ -200,7 +246,7 @@
   function springCard(e) {
     return '<div class="spot-body">'
       + '<div class="spot-k">' + esc(e.region) + ' · 온천지구</div>'
-      + '<h3 class="spot-name">' + esc(e.name) + '</h3>'
+      + '<h3 class="spot-name">' + esc(e.name) + badgesHTML(e) + '</h3>'
       + '<div class="spot-area">' + esc(e.area) + '</div>'
       + '<dl class="spot-dl">'
       + '<dt>온천수</dt><dd>' + esc(e.water) + '<span class="confd">' + (CONF[e.c] || '') + '</span></dd>'
@@ -209,7 +255,8 @@
       + '<dt>한 줄</dt><dd>' + esc(e.note) + '</dd>'
       + '</dl>'
       + '<div class="spot-acts">'
-      + '<a class="linkout linkout--main" href="' + kakaoTo(e) + '" target="_blank" rel="noopener">카카오맵 길찾기 ↗</a>'
+      + bookingAnchor(e, 'linkout linkout--main linkout--book')
+      + '<a class="linkout" href="' + kakaoTo(e) + '" target="_blank" rel="noopener">카카오맵 길찾기 ↗</a>'
       + '<a class="linkout" href="' + kakaoMap(e) + '" target="_blank" rel="noopener">카카오맵에서 보기 ↗</a>'
       + '</div>'
       + '</div>';
@@ -220,16 +267,16 @@
     return '<div class="spot-photo"><img src="' + asset(p.img) + '" alt="' + esc(p.name + ' 사진') + '" loading="lazy" decoding="async"></div>'
       + '<div class="spot-body">'
       + '<div class="spot-k">' + esc(p.region) + ' · ' + (OV_KIND[p.kind] || '온천') + '</div>'
-      + '<h3 class="spot-name">' + esc(p.name) + '</h3>'
+      + '<h3 class="spot-name">' + esc(p.name) + badgesHTML(p) + '</h3>'
       + '<div class="spot-area">' + esc(p.local || '') + ' · ' + esc(p.area || '') + '</div>'
       + '<dl class="spot-dl">'
       + row('물·시설', p.water) + row('특징', p.feature) + row('시간', p.hours) + row('요금', p.fee)
       + row('주소', p.address) + row('메모', p.note) + row('출처', p.src)
       + '</dl>'
       + '<div class="spot-acts">'
-      + '<a class="linkout linkout--main" href="' + gDirUrl(p) + '" target="_blank" rel="noopener">구글맵 길찾기 ↗</a>'
+      + bookingAnchor(p, 'linkout linkout--main linkout--book')
+      + '<a class="linkout" href="' + gDirUrl(p) + '" target="_blank" rel="noopener">구글맵 길찾기 ↗</a>'
       + '<a class="linkout" href="' + gSearchUrl(p) + '" target="_blank" rel="noopener">구글맵 위치 보기 ↗</a>'
-      + (p.official ? '<a class="linkout" href="' + esc(p.official) + '" target="_blank" rel="noopener">공식 안내 ↗</a>' : '')
       + '</div>'
       + (p.caption ? '<p class="spot-cap">' + esc(p.caption) + '</p>' : '')
       + '</div>';
@@ -261,7 +308,7 @@
     }
     renderList(listEntries);
     var title = $('#listTitle');
-    if (title) title.innerHTML = '한국 · ' + (GROUP_LABEL[state.kf] || '전체') + (state.q ? ' · “' + esc(state.q) + '”' : '') + ' <span>' + listEntries.length + '곳</span>';
+    if (title) title.innerHTML = '한국 · ' + (GROUP_LABEL[state.kf] || '전체') + (state.bookOnly ? ' · 예약 가능' : '') + (state.q ? ' · “' + esc(state.q) + '”' : '') + ' <span>' + listEntries.length + '곳</span>';
     setStatus('한국', listEntries.length);
     var note = $('#mapNote');
     if (note) note.textContent = state.q
@@ -295,9 +342,10 @@
     }
     list.innerHTML = entries.map(function (e, i) {
       var sub = e.type === 'spring' ? '온천 · ' + e.region : (KIND_LABEL[e.kind] || '') + ' · ' + e.region;
+      var bk = hasBooking(e) ? '<span class="bk-tag" title="예약 가능">예약</span>' : '';
       return '<button type="button" class="spot-item' + (e.id === state.sel ? ' is-on' : '') + '" data-id="' + esc(e.id) + '">'
         + '<span class="no">' + pad(i + 1) + '</span>'
-        + '<span class="nm">' + esc(e.name) + '</span>'
+        + '<span class="nm">' + esc(e.name) + bk + badgesHTML(e) + '</span>'
         + '<span class="rg">' + esc(sub) + '</span></button>';
     }).join('');
     var cur = list.querySelector('.is-on');
@@ -311,7 +359,8 @@
     var M = D.overseasMaps[cc], I = M.inset;
     var pts = [], ins = [], all = [];
     D.overseas.filter(function (o) {
-      return o.country === cc && (cc !== 'jp' || state.jp === 'all' || o.kind === state.jp) && matchesQ(o);
+      return o.country === cc && (cc !== 'jp' || state.jp === 'all' || o.kind === state.jp)
+        && matchesQ(o) && (!state.bookOnly || hasBooking(o));
     }).forEach(function (o) {
       var t = { kind: o.kind, id: o.id, name: o.name, region: o.region, area: o.area, lat: o.lat, lng: o.lng, ref: o, type: 'overseas' };
       if (I && o.lat >= I.minlat && o.lat <= I.maxlat && o.lng >= I.minlon && o.lng <= I.maxlon) {
@@ -385,7 +434,7 @@
     var title = $('#listTitle');
     if (title) {
       var sub = cc === 'jp' && state.jp !== 'all' ? ' · ' + (OV_KIND[state.jp] || '') : '';
-      title.innerHTML = CCNAME[cc] + sub + (state.q ? ' · “' + esc(state.q) + '”' : '') + ' <span>' + g.all.length + '곳</span>';
+      title.innerHTML = CCNAME[cc] + sub + (state.bookOnly ? ' · 예약 가능' : '') + (state.q ? ' · “' + esc(state.q) + '”' : '') + ' <span>' + g.all.length + '곳</span>';
     }
     setStatus(CCNAME[cc], g.all.length);
     var note = $('#mapNote');
@@ -426,6 +475,16 @@
   function syncChips() {
     $$('#kFilters .chip').forEach(function (c) { c.classList.toggle('is-on', c.getAttribute('data-kf') === state.kf); });
     $$('#jpFilters .chip').forEach(function (c) { c.classList.toggle('is-on', c.getAttribute('data-jp') === state.jp); });
+    syncBookOnly();
+  }
+
+  function syncBookOnly() {
+    var b = $('#bookOnly');
+    if (!b) return;
+    b.classList.toggle('is-on', state.bookOnly);
+    b.setAttribute('aria-pressed', state.bookOnly ? 'true' : 'false');
+    var mark = b.querySelector('.bf-mark');
+    if (mark) mark.textContent = state.bookOnly ? '●' : '○';
   }
 
   function select(id) {
@@ -436,6 +495,7 @@
   function goTo(id, opts) {
     opts = opts || {};
     clearSearch(false);
+    state.bookOnly = false;
     var k = KALL.filter(function (e) { return e.id === id; })[0];
     if (k) {
       state.kf = 'all'; state.region = 'kr';
@@ -529,6 +589,13 @@
     state.jp = b.getAttribute('data-jp');
     state.sel = null;
     syncChips(); renderOverseas();
+  });
+  var bookBtn = $('#bookOnly');
+  if (bookBtn) bookBtn.addEventListener('click', function () {
+    state.bookOnly = !state.bookOnly;
+    state.sel = null;
+    syncBookOnly();
+    rerender();
   });
   var listEl = $('#spotList');
   if (listEl) listEl.addEventListener('click', function (e) {

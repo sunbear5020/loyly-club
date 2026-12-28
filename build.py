@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-뢰일리 클럽 (LÖYLY CLUB) 정적 웹 저널 빌더
+더 뢰일리 사우나 가이드 (LÖYLY CLUB) 정적 웹 저널 빌더
 
     python3 projects/loyly-club-web/build.py
 
@@ -35,9 +35,13 @@ BASE = SITE["base_url"].rstrip("/")
 SITE_NAME = SITE["site_name"]
 NAME_KO = SITE["name_ko"]
 NAME_EN = SITE["name_en"]
+ALIAS_KO = SITE.get("alias_ko", "뢰일리 클럽")
 AUTHOR = SITE["author"]
 PARTNER_EMAIL = SITE["partnership_email"]
 CONTACT_EMAIL = SITE["contact_email"]
+NAVER_VERIFY = (SITE.get("naver_verification") or "").strip()
+GISCUS = SITE.get("giscus") or {}
+BRAND_ALT = ["더 뢰일리 사우나 가이드", "뢰일리 클럽", "뢰일리클럽", "로일리", "LÖYLY CLUB", "사우나 추천", "프라이빗 사우나"]
 
 JOURNALS = json.loads((DATA / "journals.json").read_text(encoding="utf-8"))
 PLACES = json.loads((DATA / "places.json").read_text(encoding="utf-8"))
@@ -174,6 +178,7 @@ def file_version(*paths: Path, n: int = 10) -> str:
 
 CSS_V = file_version(ASSETS / "css" / "site.css")
 JS_V = file_version(ASSETS / "js" / "map.js")
+COMMENTS_V = file_version(ASSETS / "js" / "comments.js")
 
 
 def make_og(src: Path, dst: Path, w=1200, h=630):
@@ -267,6 +272,8 @@ def head(
         f'<link rel="preload" href="{prefix}assets/fonts/barlow-condensed-it300.woff2" as="font" type="font/woff2" crossorigin>',
         f'<link rel="stylesheet" href="{prefix}assets/css/site.css?v={CSS_V}">',
     ]
+    if NAVER_VERIFY and "여기에" not in NAVER_VERIFY:
+        lines.append(f'<meta name="naver-site-verification" content="{attr(NAVER_VERIFY)}">')
     if article_meta:
         for k, v in article_meta.items():
             lines.append(f'<meta property="{k}" content="{attr(v)}">')
@@ -282,8 +289,8 @@ def brand_box(prefix: str, dark: bool = False) -> str:
     return (
         f'<a class="brand" href="{home}" aria-label="{attr(NAME_KO)} 홈">'
         f'<span class="brand-box{" brand-box--dark" if dark else ""}">'
-        f'<span class="brand-main">LÖYLY</span><span class="brand-lab">LAB</span>'
-        f'</span><span class="brand-ko">{NAME_KO}</span></a>'
+        f'<span class="brand-main">LÖYLY</span><span class="brand-lab">GUIDE</span>'
+        f'</span><span class="brand-ko">{esc(NAME_KO)}</span></a>'
     )
 
 
@@ -412,7 +419,7 @@ def jsonld_org():
         "@context": "https://schema.org",
         "@type": "Organization",
         "name": SITE_NAME,
-        "alternateName": ["뢰일리 클럽", "로일리 클럽", "LÖYLY CLUB"],
+        "alternateName": list(BRAND_ALT),
         "url": f"{BASE}/",
         "logo": {"@type": "ImageObject", "url": absurl("assets/brand/favicon.png")},
         "email": CONTACT_EMAIL,
@@ -430,7 +437,7 @@ def jsonld_scent():
         "@type": "DefinedTermSet",
         "@id": f"{BASE}/#scent-table",
         "name": "LÖYLY SCENT TABLE — 사우나 · 숲 향기 원소표",
-        "alternateName": ["뢰일리 클럽 향기 원소표", "LÖYLY SCENT TABLE v1.0"],
+        "alternateName": ["더 뢰일리 사우나 가이드 향기 원소표", "LÖYLY SCENT TABLE v1.0"],
         "description": SCENT["description"],
         "url": f"{BASE}/#scent-table",
         "inLanguage": "ko-KR",
@@ -531,21 +538,21 @@ def scent_dictionary() -> str:
 
 def build_home():
     latest = LATEST
-    title = "뢰일리 클럽(뢰일리클럽) — 사우나 추천 · 프라이빗 사우나 · 향 조합 · 향수 만들기"
+    title = "더 뢰일리 사우나 가이드 — 사우나 추천 · 프라이빗 사우나 지도 · 저널 · 향기 연구"
     desc = (
-        "사우나 추천과 프라이빗 사우나, 개인 사우나를 찾는 사람을 위한 사우나·향기 연구 웹 저널 뢰일리 클럽(뢰일리클럽). "
+        "사우나 추천과 프라이빗 사우나, 개인 사우나를 찾는 사람을 위한 사우나·향기 연구 웹 저널 더 뢰일리 사우나 가이드(뢰일리 클럽). "
         f"전국·해외 {ALL_TOTAL}곳 사우나 지도와 {len(SCENT_ELEMENTS)}종 향기 원소표, 인터랙티브 향 조합 블렌더와 향수 만들기 가이드를 싣습니다."
     )
     canonical = f"{BASE}/"
     keywords = (
-        "뢰일리클럽, 뢰일리 클럽, 로일리, LÖYLY CLUB, 사우나 추천, 사우나, 개인 사우나, 프라이빗 사우나, 핀란드식 사우나, 온천, 사우나 저널, 사우나 지도, "
+        "더 뢰일리 사우나 가이드, 뢰일리 클럽, 뢰일리클럽, 로일리, LÖYLY CLUB, 사우나 추천, 사우나 추천소, 사우나, 개인 사우나, 프라이빗 사우나, 핀란드식 사우나, 온천, 사우나 저널, 사우나 지도, "
         "향, 향 조합, 향수 만들기, 향기 원소표, LÖYLY SCENT TABLE, 사우나 향, 숲 향기, 피톤치드, α-Pinene, Geosmin, Guaiacol, 향기 화학, 헬싱키, 솜파사우나"
     )
     website = {
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": SITE_NAME,
-        "alternateName": ["뢰일리 클럽", "로일리 클럽", "LÖYLY CLUB", "뢰일리 클럽 사우나 저널", "LÖYLY SCENT TABLE"],
+        "alternateName": list(BRAND_ALT) + ["더 뢰일리 사우나 가이드 사우나 저널", "LÖYLY SCENT TABLE"],
         "url": f"{BASE}/",
         "description": desc,
         "inLanguage": "ko-KR",
@@ -565,8 +572,6 @@ def build_home():
         jsonld=[website, jsonld_org(), jsonld_scent()],
         keywords=keywords,
         extra_head=(
-            f'<!-- naver-site-verification: {SITE["naver_verification"]} -->\n'
-            '<!-- 네이버 서치어드바이저 소유확인: 위 주석 대신 발급받은 <meta name="naver-site-verification" content="..."> 태그를 붙여넣으세요 -->\n'
             f'<link rel="alternate" type="application/json" title="LÖYLY SCENT TABLE data" href="{absurl("data/scent_elements.json")}">'
         ),
     )
@@ -604,13 +609,13 @@ def build_home():
   <div class="wrap hero-in">
     <div class="hero-grid">
       <div class="hero-copy">
-        <p class="kicker kicker--light"><span class="rule"></span>LÖYLY CLUB · SAUNA &amp; SCENT RESEARCH · V1.0</p>
+        <p class="kicker kicker--light"><span class="rule"></span>THE LÖYLY SAUNA GUIDE · SAUNA &amp; SCENT RESEARCH · V1.0</p>
         <h1 class="hero-title">
           <span class="heavy">SAUNA &amp; <span class="em">SCENT</span></span>
           <span class="thin">RESEARCH JOURNAL</span>
         </h1>
         <p class="hero-ko">사우나의 열과 숲의 향을,<br>하나의 향기 언어로 기록합니다.</p>
-        <p class="hero-lede">뢰일리 클럽은 세계의 사우나와 온천, 그리고 그 공간을 채운 향을 연구·기록하는 <strong>사우나 × 향기 연구 웹 저널</strong>입니다.
+        <p class="hero-lede">더 뢰일리 사우나 가이드는 세계의 사우나와 온천, 그리고 그 공간을 채운 향을 연구·기록하는 <strong>사우나 × 향기 연구 웹 저널</strong>입니다.
           핀란드어 ‘뢰일리(löyly)’는 사우나 돌에 물을 부을 때 피어오르는 증기 — 사우나가 내는 목소리입니다.
           직접 찾아 기록한 저널과 6개국 {ALL_TOTAL}곳의 사우나 지도, 그리고 사우나·숲의 향을 분류한 <strong>향기 원소표</strong>를 함께 실었습니다.</p>
         <div class="hero-cta">
@@ -639,7 +644,7 @@ def build_home():
       </aside>
     </div>
     <div class="hero-meta">
-      <div class="hm"><b>화 · 금</b><span>사우나 저널 연재</span></div>
+      <div class="hm"><b>월–금</b><span>사우나 저널 연재</span></div>
       <div class="hm"><b>{ALL_TOTAL}<small>곳</small></b><span>사우나 지도 · 6개국</span></div>
       <div class="hm"><b>{len(SCENT_ELEMENTS)}<small>종</small></b><span>LÖYLY SCENT TABLE</span></div>
       <div class="hm"><b>LÖYLY</b><span>핀란드어 · 사우나의 증기</span></div>
@@ -660,7 +665,7 @@ def build_home():
       <article class="mcol">
         <span class="no">01 —</span>
         <h3>공간과 열의 물리학</h3>
-        <p>사우나의 온도와 습도, 벤치의 높이, 물을 붓는 순간의 증기. 뢰일리 클럽은 시설을 나열하기 전에 열이 머무는 공간의 구조를 먼저 읽습니다.
+        <p>사우나의 온도와 습도, 벤치의 높이, 물을 붓는 순간의 증기. 더 뢰일리 사우나 가이드는 시설을 나열하기 전에 열이 머무는 공간의 구조를 먼저 읽습니다.
           돌과 나무와 물이 어떻게 열을 데우고 식히는지, 그 물리적 조건을 기록의 출발점으로 삼습니다.</p>
       </article>
       <article class="mcol">
@@ -672,8 +677,8 @@ def build_home():
       <article class="mcol">
         <span class="no">03 —</span>
         <h3>오픈 저널 · 큐레이션 미디어</h3>
-        <p>매주 화·금 아침, 세계의 사우나와 온천을 직접 찾아 쓴 에세이를 연재합니다. 향기 원소표 데이터는 CC BY 4.0으로 열어 두어
-          연구자와 기획자, AI 에이전트가 그대로 읽고 인용할 수 있습니다. 예약을 중개하지 않는 큐레이션 미디어입니다.</p>
+        <p>매주 평일(월~금) 아침, 세계의 사우나와 온천을 직접 찾아 쓴 에세이를 연재합니다. 향기 원소표 데이터는 CC BY 4.0으로 열어 두어
+          연구자와 기획자, AI 에이전트가 그대로 읽고 인용할 수 있습니다. 지금은 시설 공식 예약 페이지로 잇는 원클릭 예약 바로가기를 제공하고, 제휴 예약·통합 직접 예약을 단계적으로 준비합니다.</p>
       </article>
     </div>
   </div>
@@ -762,9 +767,9 @@ def build_home():
       </div>
       <div class="sec-side">
         <p class="sec-sub">헬싱키의 항구와 솜파사우나에서 시작해, 나가노의 호숫가, 규슈의 온천, 스웨덴 설원의 사우나, 알프스의 돌 목욕탕, 부다페스트의 온천, 아이슬란드의 우유빛 물까지.
-          매주 화요일과 금요일 아침, 새로운 저널이 올라옵니다.</p>
+          매주 평일(월~금) 아침, 새로운 저널이 올라옵니다.</p>
         <div class="sec-links">
-          <span class="issue-badge">화 · 금 연재</span>
+          <span class="issue-badge">월~금 연재</span>
           <a class="textlink" href="rss.xml">RSS로 구독하기 <span aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -811,15 +816,36 @@ def build_home():
   </div>
 </section>
 
+<section class="app-soon" id="app" aria-labelledby="app-title">
+  <div class="grid-bg grid-bg--faint" aria-hidden="true"></div>
+  <div class="wrap app-soon-in">
+    <div class="app-soon-copy">
+      <p class="kicker kicker--light"><span class="rule"></span>APP · MOBILE · IN PREPARATION</p>
+      <h2 class="app-soon-title" id="app-title"><span class="heavy">LÖYLY CLUB APP</span><span class="thin">COMING SOON</span></h2>
+      <p class="app-soon-ko">뢰일리 클럽 앱 · 출시 준비 중 <span class="app-soon-pill">COMING SOON</span></p>
+      <p class="app-soon-desc">전국·해외 사우나 지도와 통합 예약을 담는 모바일 앱을 준비 중입니다.
+        아직 앱 스토어에는 올라가 있지 않으며, 출시 소식과 제휴 문의는 이메일로 안내드립니다.</p>
+      <div class="app-soon-cta">
+        <a class="btn btn--white btn--sm" href="mailto:{PARTNER_EMAIL}?subject=%EB%A2%B0%EC%9D%BC%EB%A6%AC%20%ED%81%B4%EB%9F%BD%20%EC%95%B1%20%EC%B6%9C%EC%8B%9C%20%EC%86%8C%EC%8B%9D%20%EB%AC%B8%EC%9D%98">출시 소식 · 제휴 문의 <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="app-soon-badge" aria-hidden="true">
+      <span class="asb-k">STATUS</span>
+      <span class="asb-v">COMING<br>SOON</span>
+      <span class="asb-d">SAUNA MAP · BOOKING · SCENT</span>
+    </div>
+  </div>
+</section>
+
 <section class="home-close" aria-labelledby="close-title">
   <div class="wrap home-close-grid">
     <div>
       <p class="kicker kicker--ink"><span class="rule"></span>EDITORIAL · 편집 원칙</p>
       <h2 class="close-title" id="close-title">정통 사우나 문화를,<br>우리 일상의 리듬으로</h2>
-      <p>뢰일리 클럽은 예약을 중개하지 않습니다. 직접 찾아보고 기록한 공간과 향을 소개하는 큐레이션 미디어입니다.
-        글과 사진의 출처는 각 글과 캡션에 표기하며, 제휴 콘텐츠는 스폰서 저널임을 밝힙니다.</p>
+      <p>더 뢰일리 사우나 가이드는 사우나·온천을 기록하는 큐레이션 미디어입니다. 공식 예약 페이지로 잇는 원클릭 예약 바로가기부터 제휴 예약·통합 직접 예약까지 단계적으로 넓히고,
+        예약 연동이 어려운 업체는 홍보·스폰서 저널로 소개합니다. 글과 사진의 출처는 각 글과 캡션에 표기하며, 제휴 콘텐츠는 스폰서 저널임을 밝힙니다.</p>
     </div>
-    <a class="textlink" href="about/">뢰일리 클럽 소개와 제휴·광고 문의 <span aria-hidden="true">→</span></a>
+    <a class="textlink" href="about/">더 뢰일리 사우나 가이드 소개와 제휴·광고 문의 <span aria-hidden="true">→</span></a>
   </div>
 </section>
 """
@@ -857,6 +883,61 @@ def build_home():
 </script>"""
     out = page_shell(prefix="", active="", head_html=h, body=body, extra_scripts=script, body_attrs='data-page="home"')
     (WEB / "index.html").write_text(out, encoding="utf-8")
+
+
+# ------------------------------------------------------------------ COMMENTS
+def comments_section(prefix: str, page_id: str, page_title: str) -> str:
+    """저널·가이드 하단 댓글 섹션. GitHub Discussions(giscus) 또는 브라우저 미리보기 + 1차 자동 검열."""
+    g = GISCUS or {}
+    enabled = bool(g.get("enabled") and g.get("repo") and g.get("repo_id") and g.get("category_id"))
+    giscus_attrs = (
+        f' data-giscus-enabled="{"1" if enabled else "0"}"'
+        f' data-giscus-repo="{attr(g.get("repo", ""))}"'
+        f' data-giscus-repo-id="{attr(g.get("repo_id", ""))}"'
+        f' data-giscus-category="{attr(g.get("category", "Comments"))}"'
+        f' data-giscus-category-id="{attr(g.get("category_id", ""))}"'
+        f' data-giscus-mapping="{attr(g.get("mapping", "pathname"))}"'
+    )
+    static_notice = (
+        "댓글은 GitHub 계정으로 작성되며, 성적 표현·광고/스팸 댓글은 자동 검열로 삭제됩니다."
+        if enabled else
+        "댓글 저장소(GitHub Discussions)를 준비 중입니다. 지금은 이 브라우저에만 저장되는 미리보기 댓글로 작성 규칙과 자동 검열을 먼저 시험할 수 있습니다."
+    )
+    return f"""<section class="comments-sec" id="comments" aria-labelledby="comments-title">
+  <div class="wrap">
+    <div class="cmt" data-comments data-page-id="{attr(page_id)}" data-page-title="{attr(page_title)}"{giscus_attrs}>
+      <div class="cmt-head">
+        <p class="kicker kicker--ink"><span class="rule"></span>COMMENTS · 댓글</p>
+        <h2 class="cmt-title" id="comments-title">이 글에 대한 이야기</h2>
+        <p class="cmt-lede">사우나·온천을 다녀온 이야기나 궁금한 점을 남겨 주세요. 댓글은 <strong>성적 표현·음란/퇴폐·불법 홍보·광고/스팸(링크 도배, 카톡·텔레그램 유도, 전화번호)</strong>을 자동 검열로 차단·삭제합니다.</p>
+      </div>
+      <p class="cmt-status" id="cmtModeNotice" role="status">{esc(static_notice)}</p>
+      <div class="cmt-giscus" id="cmtGiscus" hidden></div>
+      <div class="cmt-fallback" id="cmtFallback">
+        <form class="cmt-form" id="cmtForm" novalidate>
+          <label class="cmt-label" for="cmtBody">댓글 작성 <span class="cmt-mode-tag">PREVIEW · 브라우저 임시 저장</span></label>
+          <textarea class="cmt-body" id="cmtBody" name="body" rows="4" maxlength="1500" required placeholder="사우나·온천 이야기나 질문을 남겨 주세요. (광고·홍보 링크, 연락처, 성적 표현은 게시할 수 없습니다)" aria-describedby="cmtHint cmtWarn"></textarea>
+          <div class="cmt-row">
+            <input class="cmt-name" id="cmtName" name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="이름 (선택)">
+            <span class="cmt-count" id="cmtCount" aria-hidden="true">0 / 1500</span>
+            <button type="submit" class="btn btn--ink btn--sm cmt-submit" id="cmtSubmit">댓글 올리기</button>
+          </div>
+          <p class="cmt-warn" id="cmtWarn" role="alert" hidden></p>
+          <p class="cmt-hint" id="cmtHint">작성한 댓글은 이 브라우저에만 임시로 저장되는 미리보기입니다. 실제 댓글은 GitHub Discussions 연결 후 GitHub 계정으로 작성되며, 같은 검열 규칙이 서버에서 한 번 더 적용됩니다.</p>
+        </form>
+        <div class="cmt-list-wrap">
+          <div class="cmt-list-head"><span>PREVIEW COMMENTS · 미리보기 댓글</span><span id="cmtListCount">0</span></div>
+          <ul class="cmt-list" id="cmtList" aria-live="polite"></ul>
+          <p class="cmt-empty" id="cmtEmpty">아직 댓글이 없습니다. 첫 이야기를 남겨 보세요.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>"""
+
+
+def comments_script(prefix: str) -> str:
+    return f'<script src="{prefix}assets/js/comments.js?v={COMMENTS_V}"></script>'
 
 
 # ------------------------------------------------------------------ JOURNAL page
@@ -1025,12 +1106,13 @@ def build_journal(j):
     </div>
   </footer>
 </article>
+{comments_section(prefix, f"journal/{jid}", j["title"])}
 """
     script = """<script>
 (function(){var bar=document.getElementById('readBar');if(!bar)return;var body=document.querySelector('.art-body-in');
 function upd(){var r=body.getBoundingClientRect(),h=r.height-window.innerHeight+320,top=-r.top+120;var p=h>0?Math.max(0,Math.min(1,top/h)):0;bar.style.width=(p*100).toFixed(1)+'%';}
 window.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();})();
-</script>"""
+</script>""" + comments_script(prefix)
     out = page_shell(prefix=prefix, active="journal", head_html=h, body=body, extra_scripts=script)
     d = WEB / "journal" / jid
     d.mkdir(parents=True, exist_ok=True)
@@ -1038,18 +1120,80 @@ window.addEventListener('scroll',upd,{passive:true});window.addEventListener('re
 
 
 # ------------------------------------------------------------------ MAP page
+def booking_fields(e: dict) -> dict:
+    """booking_url · booking_type 필드를 정규화해 돌려준다.
+
+    우선순위: booking_url > bookUrl > url > link > website > official
+    booking_type 미지정 시: 명시적 booking_url·bookUrl·url·link·website 는 direct,
+    official(official 사이트만 있는 경우)은 official(정보 보기),
+    링크 없이 bookable 이면 direct(예약제), 그 밖에는 none.
+    """
+    out = dict(e)
+    explicit = str(e.get("booking_url") or "").strip()
+    book = str(e.get("bookUrl") or e.get("url") or e.get("link") or e.get("website") or "").strip()
+    official = str(e.get("official") or "").strip()
+    url = explicit or book or official
+    bt = str(e.get("booking_type") or "").strip().lower()
+    if not bt:
+        if explicit or book:
+            bt = "direct"
+        elif official:
+            bt = "official"
+        elif e.get("bookable"):
+            bt = "direct"
+        else:
+            bt = "none"
+    out["booking_url"] = url
+    out["booking_type"] = bt
+    return out
+
+
+BOOKING_LABELS = {"direct": "예약 바로가기 →", "partner": "제휴 예약 →", "official": "정보 보기 →", "info": "정보 보기 →", "none": "정보 보기 →"}
+
+
+def booking_label(e: dict) -> str:
+    bf = booking_fields(e)
+    if bf["booking_url"] and bf["booking_type"] in ("direct", "partner"):
+        return "예약 바로가기 →"
+    return "정보 보기 →"
+
+
+def booking_link_html(e: dict, *, cls: str = "goto goto--book") -> str:
+    bf = booking_fields(e)
+    if not bf["booking_url"]:
+        return ""
+    rel = "noopener" + (" sponsored" if e.get("sponsored") else "")
+    return f'<a class="{cls}" href="{attr(bf["booking_url"])}" target="_blank" rel="{rel}">{booking_label(e)}</a>'
+
+
+def badge_html(e: dict) -> str:
+    out = []
+    if e.get("featured"):
+        out.append('<span class="badge badge--featured">추천</span>')
+    if e.get("sponsored"):
+        out.append('<span class="badge badge--sponsored">스폰서</span>')
+    return "".join(out)
+
+
 def map_item_html(e):
     """정적 목록(Yeti 등 크롤러가 JS 없이 읽는 섹션)."""
     iid = e["id"]
+    badges = badge_html(e)
+    book = booking_link_html(e)
+    acts = (
+        '<div class="dir-acts">'
+        + (book + " " if book else "")
+        + f'<button type="button" class="goto" data-goto="{iid}">사우나 지도에서 위치 보기 ↑</button></div>'
+    )
     if e["type"] == "spring":
         facts = [f'<span>온천수 · {esc(e.get("water", ""))}</span>', f'<span>{esc(e.get("fac", ""))}</span>']
         return (
             f'<li class="dir-item" id="place-{iid}">'
-            f'<div class="dir-item-top"><h5>{esc(e["name"])}</h5><span class="tag">온천지구</span>'
+            f'<div class="dir-item-top"><h5>{esc(e["name"])}</h5>{badges}<span class="tag">온천지구</span>'
             f'<span class="loc">{esc(e["region"])} · {esc(e["area"])}</span></div>'
             f'<p>{esc(e.get("note", ""))}</p>'
             f'<div class="facts">{"".join(facts)}</div>'
-            f'<button type="button" class="goto" data-goto="{iid}">사우나 지도에서 위치 보기 ↑</button></li>'
+            f'{acts}</li>'
         )
     if e["type"] == "overseas":
         facts = []
@@ -1059,11 +1203,11 @@ def map_item_html(e):
             facts.append(f'<span>요금 · {esc(e["fee"])}</span>')
         return (
             f'<li class="dir-item" id="place-{iid}">'
-            f'<div class="dir-item-top"><h5>{esc(e["name"])}</h5><span class="tag">{esc(OV_KIND.get(e["kind"], "온천"))}</span>'
+            f'<div class="dir-item-top"><h5>{esc(e["name"])}</h5>{badges}<span class="tag">{esc(OV_KIND.get(e["kind"], "온천"))}</span>'
             f'<span class="loc">{esc(e["region"])} · {esc(e.get("area", ""))}</span></div>'
             f'<p>{esc(e.get("feature", ""))}</p>'
             f'<div class="facts">{"".join(facts)}</div>'
-            f'<button type="button" class="goto" data-goto="{iid}">사우나 지도에서 위치 보기 ↑</button></li>'
+            f'{acts}</li>'
         )
     # domestic place
     facts = []
@@ -1080,11 +1224,11 @@ def map_item_html(e):
         facts.append(f'<span>{esc(e["hl"][0]["k"])}</span>')
     return (
         f'<li class="dir-item" id="place-{iid}">'
-        f'<div class="dir-item-top"><h5>{esc(e["name"])}</h5><span class="tag">{esc(e.get("catLabel") or CAT_LABEL[e["cat"]])}</span>'
+        f'<div class="dir-item-top"><h5>{esc(e["name"])}</h5>{badges}<span class="tag">{esc(e.get("catLabel") or CAT_LABEL[e["cat"]])}</span>'
         f'<span class="loc">{esc(e["region"])} · {esc(e["area"])}</span></div>'
         f'<p>{esc(e.get("why", ""))}</p>'
         f'<div class="facts">{"".join(facts)}</div>'
-        f'<button type="button" class="goto" data-goto="{iid}">사우나 지도에서 위치 보기 ↑</button></li>'
+        f'{acts}</li>'
     )
 
 
@@ -1093,10 +1237,10 @@ def build_map():
     title = title.replace("&amp;", "&")
     desc = (
         f"사우나 추천 지도. 전국 개인 사우나·프라이빗 사우나 {len(KR_SAUNAS)}곳, 자연휴양림·치유의 숲 {len(KR_FORESTS)}곳, 온천 {len(KR_ONSEN_ALL)}곳, 스파 호텔 {len(KR_HOTELS)}곳과 "
-        f"해외 5개국 {OV_TOTAL}곳까지 6개국 {ALL_TOTAL}곳을 담은 뢰일리 클럽(뢰일리클럽) 사우나 지도. 지역별 목록과 카카오맵·구글맵 길찾기를 제공합니다."
+        f"해외 5개국 {OV_TOTAL}곳까지 6개국 {ALL_TOTAL}곳을 담은 더 뢰일리 사우나 가이드(뢰일리 클럽) 사우나 지도. 지역별 목록과 카카오맵·구글맵 길찾기를 제공합니다."
     )
     url = absurl("map/")
-    keywords = "사우나 추천, 사우나 지도, 개인 사우나, 프라이빗 사우나, 핀란드식 사우나, 사우나, 온천, 전국 사우나, 자연휴양림, 치유의 숲, 일본 온천, 아이슬란드 온천, 뉴질랜드 온천, 뢰일리클럽, 뢰일리 클럽, 로일리"
+    keywords = "사우나 추천, 사우나 지도, 개인 사우나, 프라이빗 사우나, 핀란드식 사우나, 사우나, 온천, 전국 사우나, 자연휴양림, 치유의 숲, 일본 온천, 아이슬란드 온천, 뉴질랜드 온천, 뢰일리클럽, 더 뢰일리 사우나 가이드, 로일리"
 
     # ItemList (114)
     items = []
@@ -1137,7 +1281,7 @@ def build_map():
     itemlist = {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        "name": f"뢰일리 클럽 사우나 지도 — 전국 {KR_TOTAL}곳, 해외 5개국 {OV_TOTAL}곳",
+        "name": f"더 뢰일리 사우나 가이드 사우나 지도 — 전국 {KR_TOTAL}곳, 해외 5개국 {OV_TOTAL}곳",
         "description": desc,
         "url": url,
         "numberOfItems": len(items),
@@ -1215,6 +1359,12 @@ def build_map():
         dir_html.append("".join(map_item_html(e) for e in entries))
         dir_html.append("</ul></div></div>")
 
+    book_total = (
+        sum(1 for p in PLACES if booking_fields(p)["booking_url"] or p.get("bookable"))
+        + sum(1 for s in SPRINGS if booking_fields(s)["booking_url"] or s.get("bookable"))
+        + sum(1 for o in OVERSEAS if booking_fields(o)["booking_url"] or o.get("bookable"))
+    )
+
     body = f"""
 <section class="page-head page-head--map">
   <div class="grid-bg" aria-hidden="true"></div>
@@ -1225,8 +1375,9 @@ def build_map():
     <h1 class="page-mega"><span class="heavy">SAUNA MAP</span><span class="thin">{ALL_TOTAL} PLACES · ONE MAP</span></h1>
     <p class="page-ko">전국 사우나 추천 — 개인 사우나 · 프라이빗 사우나 지도, 그리고 해외 다섯 나라의 온천</p>
     <p class="lede">사우나 추천을 찾는다면, 프라이빗 사우나와 핀란드식 사우나, 개인 사우나, 자연휴양림·치유의 숲, 전통 온천까지 —
-      뢰일리 클럽의 <strong>사우나 지도</strong>는 한국 {KR_TOTAL}곳과 해외 5개국 {OV_TOTAL}곳, 모두 {ALL_TOTAL}곳을 담았습니다.
+      더 뢰일리 사우나 가이드의 <strong>사우나 지도</strong>는 한국 {KR_TOTAL}곳과 해외 5개국 {OV_TOTAL}곳, 모두 {ALL_TOTAL}곳을 담았습니다.
       지도 위 핀을 누르면 시설의 특징과 운영 정보가 열리고, 국내는 카카오맵, 해외는 구글맵 길찾기로 이어집니다.
+      예약 페이지가 있는 시설은 카드에서 <strong>예약 바로가기 →</strong> 버튼으로, 예약 링크가 없는 시설은 <strong>정보 보기 →</strong>로 이어지며, <strong>예약 가능만 보기</strong> 필터로 예약제·예약 링크가 확인된 곳만 골라 볼 수 있습니다.
       지도를 움직이지 않고 읽고 싶다면 아래 <a href="#directory">전체 목록</a>에서 지역명과 특징을 그대로 확인할 수 있습니다.
       처음 고른다면 <a href="../guide/private-sauna/">사우나 추천 · 프라이빗 사우나 가이드</a>의 다섯 기준과 체크리스트부터 읽어 보세요.</p>
   </div>
@@ -1254,6 +1405,10 @@ def build_map():
           </div>
           <div class="chips" id="jpFilters" role="group" aria-label="일본 분류" hidden>
             {jpchips}
+          </div>
+          <div class="book-filter">
+            <button type="button" class="chip chip--book" id="bookOnly" aria-pressed="false"><span class="bf-mark" aria-hidden="true">○</span>예약 가능만 보기 <span class="n">{book_total}</span></button>
+            <span class="book-filter-hint">예약 링크 또는 예약제로 확인된 곳만 표시</span>
           </div>
           <div class="legend" id="legendKr">
             <span><i class="lg-sauna"></i>프라이빗·핀란드식 사우나</span>
@@ -1327,7 +1482,7 @@ def build_map():
     </div>
     {''.join(dir_html)}
     <p class="dir-foot">시설 정보는 공개 자료와 공식 안내를 바탕으로 정리한 것이며, 요금·운영시간·복장은 바뀔 수 있습니다. 방문 전에 시설 공식 안내를 확인하시길 권합니다.
-      국내 시설은 카카오맵, 해외 시설은 구글맵으로 연결됩니다. 해외 사진은 위키미디어 공용 등의 자유 이용 라이선스 자료이며 출처를 사진 아래에 적었습니다.</p>
+      카드의 <strong>예약 바로가기 →</strong>는 시설의 공식 예약 페이지로, <strong>정보 보기 →</strong>는 공식 안내·예약 정보로 연결됩니다. 국내 시설은 카카오맵, 해외 시설은 구글맵으로 연결됩니다. 해외 사진은 위키미디어 공용 등의 자유 이용 라이선스 자료이며 출처를 사진 아래에 적었습니다.</p>
   </div>
 </section>
 
@@ -1343,9 +1498,9 @@ def build_map():
     map_js_obj = {
         "korea": MAPDATA["korea"],
         "overseasMaps": MAPDATA["overseas"],
-        "places": PLACES,
-        "springs": SPRINGS,
-        "overseas": OVERSEAS,
+        "places": [booking_fields(p) for p in PLACES],
+        "springs": [booking_fields(s) for s in SPRINGS],
+        "overseas": [booking_fields(o) for o in OVERSEAS],
     }
     js = "window.LOYLY = " + json.dumps(map_js_obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
     (ASSETS / "js" / "map-data.js").write_text(js, encoding="utf-8")
@@ -1353,9 +1508,9 @@ def build_map():
 
 # ------------------------------------------------------------------ ABOUT page
 def build_about():
-    title = f"소개 — 정통 사우나 문화를 전하는 사우나 저널 | {NAME_KO}"
+    title = f"소개 — 사우나 추천 · 프라이빗 사우나 지도 · 향기 연구 | {NAME_KO}"
     desc = (
-        "뢰일리 클럽은 핀란드식 사우나와 프라이빗 사우나, 온천을 기록하는 사우나 저널입니다. "
+        "더 뢰일리 사우나 가이드는 핀란드식 사우나와 프라이빗 사우나, 온천을 기록하는 사우나 저널입니다. "
         "정통 사우나 문화를 전하는 취지와 편집 원칙, Formula for Environmental Intelligence (FEI) · 썬베어 소개, "
         "그리고 제휴·스폰서 저널·광고 문의를 안내합니다."
     )
@@ -1371,7 +1526,7 @@ def build_about():
     }
     h = head(title=title, desc=desc, canonical=url, prefix="../", og_image="assets/images/og/og-default.jpg",
              jsonld=[about_ld, jsonld_org()],
-             keywords="뢰일리 클럽 소개, 사우나 저널, 프라이빗 사우나, 핀란드식 사우나, 온천, 제휴, 스폰서 저널, 광고 문의, FEI, 썬베어, 로일리")
+             keywords="더 뢰일리 사우나 가이드 소개, 사우나 저널, 프라이빗 사우나, 핀란드식 사우나, 온천, 제휴, 스폰서 저널, 광고 문의, FEI, 썬베어, 로일리")
 
     body = f"""
 <section class="page-head page-head--about">
@@ -1379,12 +1534,13 @@ def build_about():
   <span class="reg reg--tl" aria-hidden="true"></span>
   <span class="reg reg--tr" aria-hidden="true"></span>
   <div class="wrap">
-    <p class="kicker kicker--light"><span class="rule"></span>ABOUT · 소개 · SAUNA &amp; SCENT RESEARCH</p>
-    <h1 class="page-mega"><span class="heavy">ABOUT LÖYLY</span><span class="thin">SAUNA × SCENT JOURNAL</span></h1>
+    <p class="kicker kicker--light"><span class="rule"></span>ABOUT · 더 뢰일리 사우나 가이드 · SAUNA &amp; SCENT RESEARCH</p>
+    <h1 class="page-mega"><span class="heavy">ABOUT LÖYLY</span><span class="thin">SAUNA × SCENT GUIDE</span></h1>
     <p class="page-ko">정통 사우나 문화를, 우리의 일상으로</p>
-    <p class="lede">뢰일리 클럽은 프라이빗 사우나와 핀란드식 사우나, 온천을 찾아 기록하는 <strong>사우나 저널</strong>이자 <strong>사우나 지도</strong>,
+    <p class="lede">더 뢰일리 사우나 가이드는 프라이빗 사우나와 핀란드식 사우나, 온천을 찾아 기록하는 <strong>사우나 저널</strong>이자 <strong>사우나 지도</strong>,
       그리고 사우나·숲의 향을 분류하는 <strong>향기 연구</strong>의 자리입니다.
-      예약을 중개하기보다, 사우나를 둘러싼 자연과 공기, 사람의 회복을 오래 읽히는 글로 남기는 일을 합니다.</p>
+      사우나를 둘러싼 자연과 공기, 사람의 회복을 오래 읽히는 글로 남기는 한편,
+      공식 예약 페이지로 잇는 <strong>통합 예약</strong>과 <strong>홍보·스폰서</strong>로 업체와 독자를 함께 잇습니다.</p>
   </div>
 </section>
 
@@ -1392,11 +1548,11 @@ def build_about():
   <div class="wrap">
 
     <section class="about-grid" aria-labelledby="about-what">
-      <div class="side"><p class="eyebrow">01 · Journal</p><h2 id="about-what">뢰일리 클럽은</h2></div>
+      <div class="side"><p class="eyebrow">01 · Journal</p><h2 id="about-what">더 뢰일리 사우나 가이드는</h2></div>
       <div class="about-prose">
         <p>‘뢰일리(löyly)’는 핀란드어로 사우나 돌에 물을 부을 때 피어오르는 증기, 곧 사우나가 내는 목소리입니다. ‘로일리’로 읽기도 합니다.
-          뢰일리 클럽은 그 증기를 따라 세계의 사우나와 온천을 찾아가, 공간의 빛과 어둠, 물의 온도, 나무와 돌의 냄새를 에세이로 기록합니다.</p>
-        <p>저널은 매주 화요일과 금요일 아침에 새 편이 올라옵니다. 헬싱키의 뢰일리와 솜파사우나, 나가노의 호숫가 사우나, 규슈의 온천, 스웨덴 설원의 사우나, 알프스의 돌 목욕탕, 부다페스트의 온천, 아이슬란드의 우유빛 물까지 —
+          더 뢰일리 사우나 가이드는 그 증기를 따라 세계의 사우나와 온천을 찾아가, 공간의 빛과 어둠, 물의 온도, 나무와 돌의 냄새를 에세이로 기록합니다.</p>
+        <p>저널은 매주 평일(월~금) 아침에 새 편이 올라옵니다. 헬싱키의 뢰일리와 솜파사우나, 나가노의 호숫가 사우나, 규슈의 온천, 스웨덴 설원의 사우나, 알프스의 돌 목욕탕, 부다페스트의 온천, 아이슬란드의 우유빛 물까지 —
           앞으로도 한 편씩 이어 갑니다.</p>
         <p><strong>사우나 지도</strong>에는 국내 프라이빗 사우나·핀란드식 사우나 20곳, 자연휴양림·치유의 숲 15곳, 온천 14곳, 스파 호텔 4곳과 해외 5개국 61곳, 모두 {ALL_TOTAL}곳을 담았습니다.
           핀란드식 사우나 문화를 우리나라에 함께 전하고, 좋은 사우나와 온천을 찾는 사람에게 정확한 길잡이가 되고자 합니다.</p>
@@ -1413,7 +1569,7 @@ def build_about():
         <p>산림과 자연환경, 숲이 사람에게 주는 회복의 경험을 오래 살펴온 시선으로 사우나와 온천을 봅니다.
           사우나를 단순한 시설이 아니라, 물과 불과 돌과 숲이 사람 사이에 놓이는 장소로 읽습니다.</p>
         <ul>
-          <li><b>저널</b> — 세계의 사우나·온천을 직접 찾아 쓰는 에세이. 매주 화·금요일 연재.</li>
+          <li><b>저널</b> — 세계의 사우나·온천을 직접 찾아 쓰는 에세이. 매주 평일(월~금) 연재.</li>
           <li><b>사우나 지도</b> — 국내 {KR_TOTAL}곳과 해외 {OV_TOTAL}곳의 위치·특징·길찾기 안내.</li>
           <li><b>운영</b> — Formula for Environmental Intelligence (FEI) · 썬베어.</li>
         </ul>
@@ -1426,8 +1582,8 @@ def build_about():
         <ul>
           <li><b>직접 확인한 것을 씁니다.</b> 시설의 정보는 공식 안내와 공개 자료를 바탕으로 정리하고, 확인되지 않은 내용은 ‘확인 전’으로 둡니다.</li>
           <li><b>사진의 출처를 밝힙니다.</b> 모든 사진은 캡션에 촬영자와 라이선스를 적습니다. 위키미디어 공용의 자유 이용 라이선스 자료와 각 시설의 공식 안내·보도자료를 이용합니다.</li>
-          <li><b>예약을 중개하지 않습니다.</b> 뢰일리 클럽은 사우나·온천·호텔·자연휴양림을 소개하는 웹 저널·큐레이션 미디어입니다. 지도는 카카오맵·구글맵 길찾기로만 연결됩니다.</li>
-          <li><b>광고와 콘텐츠를 구분합니다.</b> 제휴로 발행하는 글에는 ‘스폰서 저널’임을 본문에 표시하며, 편집 내용은 광고주가 아닌 뢰일리 클럽이 정합니다.</li>
+          <li><b>예약은 단계적으로 넓힙니다.</b> 더 뢰일리 사우나 가이드는 사우나·온천·호텔·자연휴양림을 소개하는 웹 저널·큐레이션 미디어입니다. 지금은 카카오맵·구글맵 길찾기와 시설 공식 예약 페이지로의 <strong>원클릭 예약 바로가기</strong>를 제공하고, 제휴 예약과 통합 직접 예약은 단계적으로 넓혀 갑니다.</li>
+          <li><b>광고와 콘텐츠를 구분합니다.</b> 제휴로 발행하는 글에는 ‘스폰서 저널’임을 본문에 표시하며, 편집 내용은 광고주가 아닌 더 뢰일리 사우나 가이드가 정합니다.</li>
         </ul>
       </div>
     </section>
@@ -1435,23 +1591,45 @@ def build_about():
     <section class="about-grid" id="partnership" aria-labelledby="about-partner">
       <div class="side"><p class="eyebrow">04 · Partnership</p><h2 id="about-partner">제휴 · 스폰서 저널 · 광고 문의</h2></div>
       <div class="about-prose">
-        <p>뢰일리 클럽은 <strong>프라이빗 사우나·온천·호텔·자연휴양림·웰니스 브랜드</strong>와 함께, 과한 배너 대신 읽을거리로 브랜드를 소개하는 에디토리얼 협업을 합니다.
-          아래 세 가지 형태로 제안드립니다.</p>
+        <p>더 뢰일리 사우나 가이드는 <strong>통합 예약 트랙</strong>과 <strong>홍보·스폰서 트랙</strong>, 두 갈래로 성장하고 수익을 만듭니다.
+          예약 연동이 가능한 곳은 예약으로, 직접 예약 연동이 어려운 사우나 업체는 홍보·스폰서로 — 업체의 상황에 맞는 방식을 고릅니다.</p>
+        <div class="biz-tracks">
+          <article class="track">
+            <div class="track-k">TRACK A · 통합 예약 트랙</div>
+            <h3>원클릭 예약 → 제휴 예약 → 통합 직접 예약</h3>
+            <ol class="track-steps">
+              <li><b>1단계 · 원클릭 예약 바로가기</b><span>지금 운영 중. 전국·해외 사우나 지도에서 시설의 공식 예약 페이지·예약 정보로 한 번에 연결합니다.</span></li>
+              <li><b>2단계 · 제휴 예약 연동</b><span>예약 수수료 기반의 제휴 예약 링크·제휴 코드를 연동합니다.</span></li>
+              <li><b>3단계 · 통합 직접 예약</b><span>뢰일리 클럽 앱과 웹에서 여러 시설을 한 번에 비교·예약하는 통합 예약을 준비합니다.</span></li>
+            </ol>
+          </article>
+          <article class="track track--sponsor">
+            <div class="track-k">TRACK B · 홍보·스폰서 트랙 (즉시 운영)</div>
+            <h3>직접 예약 연동이 어려운 업체도 홍보비·광고비로 함께합니다</h3>
+            <ul class="track-list">
+              <li><b>① 단독 스폰서 저널</b> — 공간·건축·향을 취재한 브랜드 단독 저널 발행</li>
+              <li><b>② 사우나 지도 추천·상단 큐레이션 노출</b> — 지도와 추천 목록에 ‘추천 · 스폰서’ 표시와 함께 소개</li>
+              <li><b>③ 신규 오픈 사우나 홍보 · 뉴스레터 소개</b> — 새로 문을 연 사우나의 소식을 저널과 뉴스레터로 안내</li>
+            </ul>
+            <p class="track-note">예약 연동이 필요 없는 업체도 홍보비·광고비 기반으로 바로 협업할 수 있습니다.</p>
+          </article>
+        </div>
+        <h3 class="collab-h">홍보·스폰서 상품 예시</h3>
         <div class="collab-list">
           <div class="collab">
             <span class="no">01</span>
-            <h3>브랜드·공간 스폰서 저널 발행</h3>
-            <p>브랜드의 공간과 철학을 뢰일리 클럽의 저널 형식으로 취재·발행합니다. 글과 사진 구성, 발행 시점을 함께 설계하며, 스폰서 저널임을 본문에 명확히 표시합니다.</p>
+            <h3>단독 스폰서 저널 — 공간·건축·향 취재</h3>
+            <p>브랜드의 공간과 철학을 뢰일리 클럽의 저널 형식으로 취재·발행합니다. 공간의 비례와 빛, 향의 결을 직접 읽고 씁니다. 글과 사진 구성, 발행 시점을 함께 설계하며, 스폰서 저널임을 본문에 명확히 표시합니다.</p>
           </div>
           <div class="collab">
             <span class="no">02</span>
-            <h3>전국·해외 사우나 지도 큐레이션 및 노출</h3>
-            <p>전국 {KR_TOTAL}곳·해외 {OV_TOTAL}곳 사우나 지도와 시설 목록에 브랜드의 공간을 소개하거나, 지역·주제별 큐레이션에 참여할 수 있습니다. 위치와 운영 정보, 공식 링크를 정확하게 안내합니다.</p>
+            <h3>사우나 지도 추천 · 상단 큐레이션 노출</h3>
+            <p>전국 {KR_TOTAL}곳·해외 {OV_TOTAL}곳 사우나 지도와 시설 목록에 브랜드의 공간을 소개하거나, 지역·주제별 큐레이션 상단에 노출합니다. ‘추천·스폰서’ 표시와 함께 위치와 운영 정보, 공식 링크를 정확하게 안내합니다.</p>
           </div>
           <div class="collab">
             <span class="no">03</span>
-            <h3>디스플레이 · 뉴스레터 파트너십</h3>
-            <p>사이트 지면과 앞으로 발행할 뉴스레터(준비 중)에 브랜드 메시지를 에디토리얼 톤에 맞게 소개합니다. 배너는 최소화하고, 읽는 사람에게 도움이 되는 정보와 함께 싣습니다.</p>
+            <h3>신규 오픈 사우나 홍보 · 뉴스레터 소개</h3>
+            <p>새로 문을 연 사우나·온천·스파의 소식을 저널과 뉴스레터(준비 중), 사이트 지면에 에디토리얼 톤에 맞게 소개합니다. 배너는 최소화하고, 읽는 사람에게 도움이 되는 정보와 함께 싣습니다.</p>
           </div>
         </div>
         <div class="partner-box">
@@ -1463,8 +1641,18 @@ def build_about():
       </div>
     </section>
 
+    <section class="about-grid" id="app" aria-labelledby="about-app">
+      <div class="side"><p class="eyebrow">05 · App</p><h2 id="about-app">뢰일리 클럽 앱</h2></div>
+      <div class="about-prose">
+        <div class="app-soon-badge app-soon-badge--inline" aria-hidden="true"><span class="asb-k">APP STATUS</span><span class="asb-v">COMING SOON</span></div>
+        <p><strong>뢰일리 클럽 앱 · 출시 준비 중 (COMING SOON)</strong> — 전국·해외 사우나 지도와 통합 예약을 담는 모바일 앱을 준비 중입니다.
+          아직 앱 스토어에는 올라가 있지 않으며, 출시가 준비되면 이 페이지에서 가장 먼저 안내드립니다.</p>
+        <p>출시 소식이나 제휴 문의는 <a href="mailto:{PARTNER_EMAIL}" style="border-bottom:1px solid var(--line2)">{PARTNER_EMAIL}</a>로 보내 주세요.</p>
+      </div>
+    </section>
+
     <section class="about-grid" aria-labelledby="about-contact">
-      <div class="side"><p class="eyebrow">05 · Contact</p><h2 id="about-contact">연락 · 저작권</h2></div>
+      <div class="side"><p class="eyebrow">06 · Contact</p><h2 id="about-contact">연락 · 저작권</h2></div>
       <div class="about-prose">
         <dl class="contact-dl">
           <dt>문의 이메일</dt><dd><a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></dd>
@@ -1633,10 +1821,10 @@ def _ov_rental_card(o, accent: str, prefix: str) -> str:
 def build_guide_private_sauna():
     prefix = "../../"
     url = absurl("guide/private-sauna/")
-    title = "사우나 추천 · 개인 사우나 · 프라이빗 사우나 고르는 법 — 5가지 기준과 체크리스트 | 뢰일리 클럽"
+    title = "사우나 추천 · 개인 사우나 · 프라이빗 사우나 고르는 법 — 5가지 기준과 체크리스트 | 더 뢰일리 사우나 가이드"
     desc = (
         "사우나 추천을 찾을 때 먼저 보는 다섯 기준(열·습도·물·향·건축 비례)과 개인 사우나·프라이빗 사우나 선택 체크리스트, "
-        "지도 데이터에서 고른 1인·1팀 대관·룸 예약 후보 15곳과 자주 묻는 질문을 정리한 뢰일리 클럽 가이드."
+        "지도 데이터에서 고른 1인·1팀 대관·룸 예약 후보 15곳과 자주 묻는 질문을 정리한 더 뢰일리 사우나 가이드."
     )
     single, team, room, others, rental_ov = private_sauna_groups()
     cand_total = len(single) + len(team) + len(room) + len(rental_ov)
@@ -1645,7 +1833,7 @@ def build_guide_private_sauna():
         ("열", "사우나실의 온도와 돌의 방식", "사우나실의 온도와 스토브의 방식. 전기인지 장작인지, 벤치가 몇 단인지에 따라 몸에 닿는 열의 결이 달라집니다. 같은 온도라도 높은 벤치일수록 뜨겁고 건조하게 느껴집니다.", "확인 포인트 — 온도 숫자보다 스토브 방식(전기·장작)과 벤치 높이"),
         ("습도", "건식 · 습식, 그리고 뢰일리의 빈도", "건식과 습식, 그리고 뢰일리(물 붓기)의 빈도. 돌에 물을 부을 때 피어오르는 증기가 방의 성격을 정합니다. 환기가 잦은 곳은 증기가 오래 머물지 않고, 습식 사우나는 처음부터 공기가 무겁습니다.", "확인 포인트 — 물을 붓는 방식과 환기 주기"),
         ("물", "냉수욕의 온도와 외기 공간", "냉수욕의 온도와 외기(야외) 공간의 유무. 사우나의 만족도는 다음에 들어가는 찬물에서 크게 갈립니다. 14℃ 콜드샤워처럼 온도를 밝혀 둔 곳이면 기대를 맞출 수 있습니다.", "확인 포인트 — 냉수욕 온도, 외기욕·수질 안내"),
-        ("향", "연기, 편백, 비흐타, 스팀", "장작 연기, 편백과 삼나무 벤치, 자작나무·노간주 비흐타, 유칼립투스 스팀. 공간을 채운 향은 사우나의 기억을 오래 남깁니다. 뢰일리 클럽의 향기 원소표 20종과 견주어 보면 취향을 좁히기 쉽습니다.", "확인 포인트 — 비흐타 제공 여부와 자체 향 사용 가능 여부"),
+        ("향", "연기, 편백, 비흐타, 스팀", "장작 연기, 편백과 삼나무 벤치, 자작나무·노간주 비흐타, 유칼립투스 스팀. 공간을 채운 향은 사우나의 기억을 오래 남깁니다. 더 뢰일리 사우나 가이드의 향기 원소표 20종과 견주어 보면 취향을 좁히기 쉽습니다.", "확인 포인트 — 비흐타 제공 여부와 자체 향 사용 가능 여부"),
         ("건축 비례", "방의 크기, 천장, 빛, 동선", "방의 크기와 수용 인원, 천장 높이, 빛이 드는 창, 사우나 밖 휴게실과 외기 공간의 동선. 사람이 적어도 비례가 좋은 방은 답답하지 않습니다. 독채·대관이면 이 비례를 온전히 혼자 쓰게 됩니다.", "확인 포인트 — 수용 인원, 휴게·야외 공간, 예약 단위"),
     ]
     crit_html = []
@@ -1779,14 +1967,14 @@ def build_guide_private_sauna():
     itemlist = {
         "@context": "https://schema.org", "@type": "ItemList",
         "name": "프라이빗 사우나 · 개인 사우나 추천 후보",
-        "description": f"뢰일리 클럽 사우나 지도 데이터에서 1인·1팀·룸·대여 예약이 확인되는 프라이빗 사우나 {cand_total}곳.",
+        "description": f"더 뢰일리 사우나 가이드 사우나 지도 데이터에서 1인·1팀·룸·대여 예약이 확인되는 프라이빗 사우나 {cand_total}곳.",
         "numberOfItems": len(item_entries), "itemListOrder": "https://schema.org/ItemListUnordered",
         "itemListElement": item_entries,
     }
     h = head(
         title=title, desc=desc, canonical=url, prefix=prefix, og_image="assets/images/og/og-default.jpg",
         jsonld=[webpage, faqpage, itemlist],
-        keywords="사우나 추천, 개인 사우나, 프라이빗 사우나, 1인 사우나, 독채 사우나, 대관 사우나, 프라이빗 사우나 추천, 뢰일리클럽, 뢰일리 클럽, 사우나 고르는 법, 사우나 체크리스트, 로일리, 핀란드식 사우나",
+        keywords="사우나 추천, 개인 사우나, 프라이빗 사우나, 1인 사우나, 독채 사우나, 대관 사우나, 프라이빗 사우나 추천, 뢰일리클럽, 더 뢰일리 사우나 가이드, 사우나 고르는 법, 사우나 체크리스트, 로일리, 핀란드식 사우나",
     )
 
     body = f"""
@@ -1804,7 +1992,7 @@ def build_guide_private_sauna():
     <h1 class="page-mega"><span class="heavy">PRIVATE SAUNA</span><span class="thin">HOW TO CHOOSE ONE</span></h1>
     <p class="page-ko">사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드</p>
     <p class="lede">사우나 추천을 검색할 때 늘 같은 질문이 남습니다 — 어디가 나에게 맞는 사우나일까.
-      뢰일리 클럽(뢰일리클럽)이 전국·해외 {ALL_TOTAL}곳을 지도에 담으며 쌓은 기준을 한 장에 정리했습니다.
+      더 뢰일리 사우나 가이드(뢰일리 클럽)가 전국·해외 {ALL_TOTAL}곳을 지도에 담으며 쌓은 기준을 한 장에 정리했습니다.
       <strong>열·습도·물·향·건축 비례</strong> 다섯 가지 기준, <strong>개인 사우나·프라이빗 사우나</strong>를 고르는 체크리스트,
       그리고 지도 데이터에서 실제로 단독 대관·예약제가 확인되는 후보를 모았습니다.</p>
     <div class="hero-cta">
@@ -1822,7 +2010,7 @@ def build_guide_private_sauna():
         <p class="eyebrow">01 · FIVE CRITERIA <span class="ko">다섯 가지 기준</span></p>
         <h2 id="gd-crit">사우나 추천, 다섯 가지 기준</h2>
         <p>사우나는 온도 숫자 하나로 고를 수 없습니다. 같은 90℃라도 벤치 높이와 습도, 물의 온도, 공기에 남는 향에 따라 전혀 다른 방이 됩니다.
-          뢰일리 클럽이 시설을 기록할 때 먼저 보는 다섯 가지 기준입니다.</p>
+          더 뢰일리 사우나 가이드가 시설을 기록할 때 먼저 보는 다섯 가지 기준입니다.</p>
       </div>
       <div class="crit-grid">{''.join(crit_html)}</div>
     </section>
@@ -1851,7 +2039,7 @@ def build_guide_private_sauna():
       <div class="gd-head">
         <p class="eyebrow">03 · CURATED FROM THE MAP <span class="ko">지도 데이터 후보</span></p>
         <h2 id="gd-cand">지도에서 고른 프라이빗 사우나 후보</h2>
-        <p>뢰일리 클럽 사우나 지도에 담긴 국내 사우나 {len(KR_SAUNAS)}곳과 해외 사우나 {len([o for o in OVERSEAS if o.get("kind") == "sauna"])}곳의 공개 데이터에서,
+        <p>더 뢰일리 사우나 가이드 사우나 지도에 담긴 국내 사우나 {len(KR_SAUNAS)}곳과 해외 사우나 {len([o for o in OVERSEAS if o.get("kind") == "sauna"])}곳의 공개 데이터에서,
           예약 방식과 수용 인원 필드에 '1인', '1팀', '룸·타임·욕실 대여'가 확인되는 곳을 골랐습니다. 없는 사실은 채우지 않았습니다.
           요금·운영 시간은 바뀔 수 있으니 방문 전에 시설 공식 안내를 확인하세요.</p>
       </div>
@@ -1878,8 +2066,9 @@ def build_guide_private_sauna():
     </section>
   </div>
 </div>
+{comments_section(prefix, "guide/private-sauna", "사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드")}
 """
-    out = page_shell(prefix=prefix, active="guide", head_html=h, body=body, body_attrs='data-page="guide-sauna"')
+    out = page_shell(prefix=prefix, active="guide", head_html=h, body=body, extra_scripts=comments_script(prefix), body_attrs='data-page="guide-sauna"')
     d = WEB / "guide" / "private-sauna"
     d.mkdir(parents=True, exist_ok=True)
     (d / "index.html").write_text(out, encoding="utf-8")
@@ -1982,10 +2171,10 @@ def _sb_notes(ids):
 def build_guide_scent_blending():
     prefix = "../../"
     url = absurl("guide/scent-blending/")
-    title = "향 · 향 조합 · 향수 만들기 가이드 — 인터랙티브 향 블렌더 | 뢰일리 클럽"
+    title = "향 · 향 조합 · 향수 만들기 가이드 — 인터랙티브 향 블렌더 | 더 뢰일리 사우나 가이드"
     desc = (
         "향기 원소 20종을 2~4개 골라 Top·Heart·Base 비율과 추천 용도를 보는 인터랙티브 향 조합 블렌더, "
-        "실전 향 조합 레시피 6선, 부향률·숙성·안전까지 담은 집에서 향수 만들기 기초를 정리한 뢰일리 클럽 가이드."
+        "실전 향 조합 레시피 6선, 부향률·숙성·안전까지 담은 집에서 향수 만들기 기초를 정리한 더 뢰일리 사우나 가이드."
     )
     init_text = blend_texts(DEFAULT_BLEND)
     init_pct = init_text["pct"]
@@ -2118,7 +2307,7 @@ def build_guide_scent_blending():
     h = head(
         title=title, desc=desc, canonical=url, prefix=prefix, og_image="assets/images/og/og-default.jpg",
         jsonld=[webpage, howto, faqpage],
-        keywords="향, 향 조합, 향수 만들기, 향 블렌더, 향기 원소표, LÖYLY SCENT TABLE, 에센셜 오일, 사우나 로일리, 사우나 향, 디퓨저, 오 드 코롱, 오 드 뚜왈렛, 오 드 퍼퓸, 부향률, 향수 숙성, 뢰일리클럽, 뢰일리 클럽",
+        keywords="향, 향 조합, 향수 만들기, 향 블렌더, 향기 원소표, LÖYLY SCENT TABLE, 에센셜 오일, 사우나 로일리, 사우나 향, 디퓨저, 오 드 코롱, 오 드 뚜왈렛, 오 드 퍼퓸, 부향률, 향수 숙성, 뢰일리클럽, 더 뢰일리 사우나 가이드",
     )
 
     body = f"""
@@ -2136,7 +2325,7 @@ def build_guide_scent_blending():
     <h1 class="page-mega"><span class="heavy">SCENT BLENDING</span><span class="thin">&amp; PERFUME AT HOME</span></h1>
     <p class="page-ko">향 · 향 조합 · 향수 만들기 가이드 &amp; 인터랙티브 블렌더</p>
     <p class="lede">향은 하나로 완성되지 않습니다. 빠르게 날아가는 첫 향(Top), 방의 성격을 정하는 몸통 향(Heart), 오래 남는 잔향(Base),
-      그리고 미량으로 공간을 기억하게 하는 대지·연기(Earth/Smoke). 뢰일리 클럽(뢰일리클럽)의 <strong>향기 원소표 20종</strong>을 그대로 도구로 옮겨,
+      그리고 미량으로 공간을 기억하게 하는 대지·연기(Earth/Smoke). 더 뢰일리 사우나 가이드(뢰일리 클럽)의 <strong>향기 원소표 20종</strong>을 그대로 도구로 옮겨,
       <strong>향 조합</strong>을 직접 섞어 보고 <strong>향수 만들기</strong>의 부향률까지 이어지는 가이드입니다.</p>
     <div class="hero-cta">
       <a class="btn btn--ember" href="#blender">향 블렌더 열기 <span class="arr" aria-hidden="true">↓</span></a>
@@ -2153,7 +2342,7 @@ def build_guide_scent_blending():
         <p class="eyebrow">01 · THE STRUCTURE <span class="ko">향의 3단 구조</span></p>
         <h2 id="gd-struct">향의 3단 구조 — Top · Heart · Base · Earth/Smoke</h2>
         <p>향은 휘발하는 빠르기에 따라 세 겹, 여기에 대지·연기의 결을 더해 네 단계로 나눕니다. 위에 있는 향이 먼저 날아가고, 아래에 있는 향이 오래 남습니다.
-          사우나와 온천, 숲의 향기 요소 {len(SCENT_ELEMENTS)}종을 이 네 단계로 나눈 것이 뢰일리 클럽의 LÖYLY SCENT TABLE입니다.</p>
+          사우나와 온천, 숲의 향기 요소 {len(SCENT_ELEMENTS)}종을 이 네 단계로 나눈 것이 더 뢰일리 사우나 가이드의 LÖYLY SCENT TABLE입니다.</p>
       </div>
       <div class="st-grid">{_stage_cards_html()}</div>
       <div class="el-list-head">
@@ -2271,6 +2460,7 @@ def build_guide_scent_blending():
     </section>
   </div>
 </div>
+{comments_section(prefix, "guide/scent-blending", "향 · 향 조합 · 향수 만들기 가이드")}
 """
 
     sb_elements = [
@@ -2280,7 +2470,7 @@ def build_guide_scent_blending():
     ]
     sb_stages = [{"key": s["key"], "mark": s["mark"], "name": s["name"], "name_ko": s["name_ko"]} for s in SCENT["stages"]]
     sb_data = json.dumps({"elements": sb_elements, "stages": sb_stages, "init": DEFAULT_BLEND}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    extra = f'<script>window.LOYLY_SB = {sb_data};</script>\n' + SB_SCRIPT
+    extra = f'<script>window.LOYLY_SB = {sb_data};</script>\n' + SB_SCRIPT + comments_script(prefix)
     out = page_shell(prefix=prefix, active="guide", head_html=h, body=body, extra_scripts=extra, body_attrs='data-page="guide-scent"')
     d = WEB / "guide" / "scent-blending"
     d.mkdir(parents=True, exist_ok=True)
@@ -2366,7 +2556,7 @@ SB_SCRIPT = r"""<script>
   function noteText(){
     var pct = calc(picked);
     var L = [];
-    L.push('LÖYLY CLUB · 향 조합 노트');
+    L.push('더 뢰일리 사우나 가이드 · 향 조합 노트');
     L.push('');
     L.push('[선택한 원소 ' + picked.length + '/4]');
     picked.forEach(function(id){
@@ -2388,7 +2578,7 @@ SB_SCRIPT = r"""<script>
     });
     L.push('');
     L.push('링크: ' + shareUrl());
-    L.push('— 뢰일리 클럽 LÖYLY CLUB · 향 조합 블렌더 (비율은 에센셜 오일 기준 예시, 의학적 효능 아님)');
+    L.push('— 더 뢰일리 사우나 가이드 · 향 조합 블렌더 (비율은 에센셜 오일 기준 예시, 의학적 효능 아님)');
     return L.join('\n');
   }
   function render(message){
@@ -2512,7 +2702,7 @@ def build_sitemap():
     <lastmod>{latest_date}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <image:image><image:loc>{absurl('assets/images/og/og-default.jpg')}</image:loc></image:image>
+    <image:image><image:loc>{absurl('assets/images/og/og-default.jpg')}</image:loc><image:title>{saxutils.escape(NAME_KO)} — 사우나 추천 · 프라이빗 사우나 지도</image:title></image:image>
   </url>""")
     rows.append(f"""  <url>
     <loc>{absurl('map/')}</loc>
@@ -2540,7 +2730,7 @@ def build_sitemap():
     <lastmod>{d}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>{absurl('assets/' + j["hero"])}</image:loc></image:image>
+    <image:image><image:loc>{absurl('assets/' + j["hero"])}</image:loc><image:title>{saxutils.escape(j["title"])} — {saxutils.escape(NAME_KO)}</image:title></image:image>
   </url>""")
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
@@ -2591,10 +2781,10 @@ def build_rss():
   <title>{saxutils.escape(NAME_KO)} | {NAME_EN} — 사우나 저널</title>
   <link>{BASE}/</link>
   <atom:link href="{absurl('rss.xml')}" rel="self" type="application/rss+xml" />
-  <description>{saxutils.escape(desc_rss := "프라이빗 사우나와 핀란드식 사우나, 온천을 기록하는 사우나 저널. 헬싱키 뢰일리·솜파사우나 등 세계의 사우나와 온천 에세이를 매주 화·금요일 연재합니다.")}</description>
+  <description>{saxutils.escape(desc_rss := "프라이빗 사우나와 핀란드식 사우나, 온천을 기록하는 사우나 저널. 헬싱키 뢰일리·솜파사우나 등 세계의 사우나와 온천 에세이를 매주 평일(월~금) 연재합니다.")}</description>
   <language>ko-KR</language>
   <lastBuildDate>{rfc822(latest)}</lastBuildDate>
-  <generator>LÖYLY CLUB static builder</generator>
+  <generator>THE LÖYLY SAUNA GUIDE static builder</generator>
   <image>
     <url>{absurl('assets/brand/favicon.png')}</url>
     <title>{saxutils.escape(NAME_KO)} | {NAME_EN}</title>
@@ -2608,7 +2798,7 @@ def build_rss():
 
 
 def build_robots():
-    txt = f"""# 뢰일리 클럽 | LÖYLY CLUB — robots.txt
+    txt = f"""# 더 뢰일리 사우나 가이드 | THE LÖYLY SAUNA GUIDE — robots.txt
 # 네이버 서치어드바이저(Yeti)와 일반 검색 로봇 모두에게 전체 공개합니다.
 
 User-agent: *
@@ -2638,6 +2828,7 @@ def build_font():
     for p in DATA.glob("*.json"):
         text.append(p.read_text(encoding="utf-8"))
     text.append((ASSETS / "js" / "map.js").read_text(encoding="utf-8"))
+    text.append((ASSETS / "js" / "comments.js").read_text(encoding="utf-8"))
     chars = sorted(set(c for c in " ".join(text) if ord(c) >= 0x20 and c not in "\n\r\t"))
     out.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -2667,10 +2858,10 @@ def build_404():
 <body>
 <main class="nf">
   <div class="grid-bg" aria-hidden="true"></div>
-  <p class="kicker kicker--light"><span class="rule"></span>404 · NOT FOUND · LÖYLY CLUB</p>
+  <p class="kicker kicker--light"><span class="rule"></span>404 · NOT FOUND · THE LÖYLY SAUNA GUIDE</p>
   <h1 class="nf-title"><span class="heavy">LOST IN STEAM</span><span class="thin">PAGE NOT FOUND</span></h1>
   <p>찾으시는 페이지가 없거나, 주소가 바뀌었습니다.</p>
-  <a class="btn btn--white" href="/loyly-club/">뢰일리 클럽 홈으로 <span class="arr" aria-hidden="true">→</span></a>
+  <a class="btn btn--white" href="/loyly-club/">더 뢰일리 사우나 가이드 홈으로 <span class="arr" aria-hidden="true">→</span></a>
 </main>
 </body>
 </html>
@@ -2679,7 +2870,7 @@ def build_404():
 
 
 def main():
-    print("뢰일리 클럽 웹 저널 빌드")
+    print("더 뢰일리 사우나 가이드 웹 저널 빌드")
     build_og_images()
     build_home()
     for j in JOURNALS:

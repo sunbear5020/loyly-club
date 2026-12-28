@@ -1320,3 +1320,120 @@ figcaption { margin-top: 10px; font-size: 13px; line-height: 1.65; color: #6F6C6
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .001ms !important; scroll-behavior: auto !important; animation: none !important; }
 }
+
+/* ==========================================================================
+   브랜드명 개편 · 통합 예약 UI · 댓글 · 앱 출시 준비 중
+   ========================================================================== */
+.brand-ko { max-width: 230px; line-height: 1.15; word-break: keep-all; }
+
+/* ---------- 예약 · 추천/스폰서 배지 ---------- */
+.book-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; }
+.chip--book { border-color: var(--line2); }
+.chip--book .bf-mark { font-size: 9px; color: var(--bronze); margin-right: 2px; }
+.chip--book.is-on { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+.chip--book.is-on .n, .chip--book.is-on .bf-mark { color: #FFFFFF; }
+.book-filter-hint { font-size: 11px; color: var(--faint); line-height: 1.5; }
+.spot-badges { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
+.badge { display: inline-flex; align-items: center; font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; padding: 3px 6px; line-height: 1; white-space: nowrap; }
+.badge--featured { background: var(--ink); color: #FFFFFF; }
+.badge--sponsored { background: var(--amber); color: var(--dark); }
+.bk-tag { display: inline-block; margin-left: 5px; padding: 2px 5px; background: rgba(200, 100, 40, .12); color: var(--accent-deep); font-family: var(--mono); font-size: 8.5px; font-weight: 500; vertical-align: 1px; }
+.dir-acts { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.dir-acts .goto { margin-top: 0; }
+.dir-item .goto--book { color: var(--accent-deep); border-color: var(--accent); }
+.dir-item .goto--book:hover { color: var(--ink); }
+.linkout--book { white-space: nowrap; }
+
+/* ---------- 이중 수익화 · 성장 구조 (about #partnership) ---------- */
+.collab-h { margin-top: 26px; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--ink2); }
+.biz-tracks { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.track { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); padding: 20px 20px 18px; min-width: 0; }
+.track--sponsor { border-top-color: var(--ember); }
+.track-k { font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: .1em; color: var(--bronze); text-transform: uppercase; }
+.track h3 { margin-top: 8px; font-size: 17px; font-weight: 800; letter-spacing: -.03em; line-height: 1.4; }
+.about-prose .track-steps, .about-prose .track-list { margin-top: 14px; list-style: none; padding: 0; display: grid; gap: 10px; }
+.about-prose .track-steps li, .about-prose .track-list li { padding-left: 0; margin: 0; font-size: 13px; line-height: 1.7; color: var(--muted); }
+.about-prose .track-steps li::before, .about-prose .track-list li::before { display: none; }
+.about-prose .track-steps b, .about-prose .track-list b { display: block; color: var(--ink); font-size: 13.5px; margin-bottom: 2px; }
+.track-steps span { display: block; }
+.about-prose .track-note { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink2); line-height: 1.7; }
+
+/* ---------- 뢰일리 클럽 앱 · COMING SOON ---------- */
+.app-soon { position: relative; overflow: hidden; background: var(--dark); color: var(--darkInk); padding: clamp(40px, 5vw, 76px) 0; border-top: 1px solid rgba(255, 255, 255, .08); }
+.app-soon .grid-bg { opacity: .5; }
+.app-soon-in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(24px, 4vw, 60px); align-items: center; }
+.app-soon-title { margin-top: 14px; display: flex; flex-direction: column; gap: 2px; }
+.app-soon-title .heavy { font-family: var(--display); font-weight: 400; font-size: clamp(38px, 5vw, 72px); line-height: .95; letter-spacing: .01em; color: #FFFFFF; }
+.app-soon-title .thin { font-family: var(--cond); font-weight: 300; font-style: italic; font-size: clamp(20px, 2.6vw, 36px); letter-spacing: .04em; color: var(--accent-light); }
+.app-soon-ko { margin-top: 18px; font-family: var(--serif); font-size: clamp(19px, 2.1vw, 26px); font-weight: 600; letter-spacing: -.02em; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: #FFFFFF; }
+.app-soon-pill { font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: .12em; padding: 5px 8px; border: 1px solid var(--accent-light); color: var(--accent-light); }
+.app-soon-desc { margin-top: 12px; max-width: 62ch; font-size: 14.5px; line-height: 1.8; color: var(--darkMuted); }
+.app-soon-cta { margin-top: 22px; }
+.app-soon-badge { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; min-width: 210px; padding: 26px 24px; border: 1.5px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .03); transform: rotate(-2deg); }
+.asb-k { font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; color: var(--accent-light); }
+.asb-v { font-family: var(--display); font-size: 42px; line-height: .95; color: #FFFFFF; letter-spacing: .01em; }
+.asb-d { font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; color: var(--darkFaint); }
+.app-soon-badge--inline { margin: 0 0 14px; min-width: 0; display: inline-flex; flex-direction: row; align-items: center; gap: 10px; padding: 10px 14px; transform: none; background: var(--ink); border-color: var(--ink); }
+.app-soon-badge--inline .asb-v { font-size: 20px; line-height: 1; }
+
+/* ---------- 댓글 ---------- */
+.comments-sec { background: var(--bg); border-top: 1px solid var(--line); padding: clamp(36px, 4.5vw, 68px) 0 clamp(40px, 5vw, 76px); }
+.cmt { max-width: 980px; }
+.cmt-title { margin-top: 10px; font-size: clamp(24px, 2.6vw, 34px); font-weight: 800; letter-spacing: -.035em; line-height: 1.3; }
+.cmt-lede { margin-top: 10px; font-size: 14.5px; line-height: 1.8; color: var(--muted); max-width: 78ch; }
+.cmt-lede strong { color: var(--ink2); font-weight: 700; }
+.cmt-status { margin-top: 18px; padding: 12px 14px; background: var(--bg2); border-left: 3px solid var(--accent); font-size: 12.5px; line-height: 1.7; color: var(--ink2); }
+.cmt-status.is-live { border-left-color: var(--teal); background: var(--teal-soft); }
+.cmt-giscus { margin-top: 20px; }
+.cmt-form { margin-top: 20px; background: var(--paper); border: 1px solid var(--line); padding: 18px 18px 16px; }
+.cmt-label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.cmt-mode-tag { font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: .08em; color: var(--bronze); }
+.cmt-body { margin-top: 8px; width: 100%; min-height: 110px; resize: vertical; border: 1px solid var(--line2); background: var(--bg); padding: 12px 14px; font: inherit; font-size: 14.5px; line-height: 1.7; color: var(--ink); }
+.cmt-body:focus { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--paper); }
+.cmt-body.is-invalid { border-color: #B3261E; }
+.cmt-row { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cmt-name { flex: 1 1 160px; min-width: 0; border: 1px solid var(--line); background: var(--bg); padding: 10px 12px; font: inherit; font-size: 13px; color: var(--ink); }
+.cmt-count { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+.cmt-submit { margin-left: auto; }
+.cmt-submit:disabled { opacity: .45; cursor: not-allowed; }
+.cmt-warn { margin-top: 10px; padding: 10px 12px; background: rgba(179, 38, 30, .08); border-left: 3px solid #B3261E; color: #7A1B15; font-size: 12.5px; line-height: 1.65; }
+.cmt-hint { margin-top: 10px; font-size: 11px; color: var(--faint); line-height: 1.7; }
+.cmt-list-wrap { margin-top: 18px; }
+.cmt-list-head { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; color: var(--bronze); }
+.cmt-list { list-style: none; margin: 0; padding: 0; }
+.cmt-item { padding: 14px 0; border-bottom: 1px solid var(--line3); }
+.cmt-item-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.cmt-item-name { font-size: 13px; font-weight: 700; }
+.cmt-item-time { font-family: var(--mono); font-size: 10px; color: var(--faint); }
+.cmt-item-del { margin-left: auto; border: 0; background: none; padding: 0; font-size: 11px; color: var(--faint); border-bottom: 1px solid var(--line2); cursor: pointer; }
+.cmt-item-del:hover { color: var(--accent-deep); border-color: var(--accent); }
+.cmt-item-body { margin-top: 6px; font-size: 14px; line-height: 1.75; color: var(--ink2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmt-empty { padding: 18px 0; font-size: 13px; color: var(--muted); }
+.cmt-empty[hidden], .cmt-fallback[hidden], .cmt-giscus[hidden], .cmt-warn[hidden] { display: none !important; }
+
+/* ---------- 반응형 ---------- */
+@media (max-width: 860px) {
+  .biz-tracks { grid-template-columns: 1fr; }
+  .app-soon-in { grid-template-columns: 1fr; }
+  .app-soon-badge { display: none; }
+  .brand-ko { font-size: 14px; max-width: 150px; }
+}
+@media (max-width: 640px) {
+  .head-in { gap: 6px; }
+  .brand { gap: 5px; }
+  .brand-box { height: 38px; }
+  .brand-main { font-size: 17px; padding: 0 7px; }
+  .brand-lab { font-size: 8px; padding: 0 5px; }
+  .brand-ko { display: block; font-size: 9px; line-height: 1.2; max-width: 66px; letter-spacing: -.03em; }
+  .site-nav { gap: 5px; }
+  .site-nav .en { font-size: 9.5px; letter-spacing: -.01em; }
+  .sound-toggle { width: 30px; padding: 0; }
+  .sound-toggle .st-txt { display: none; }
+  .cmt-row .cmt-submit { margin-left: 0; width: 100%; }
+  .cmt-form { padding: 14px 14px 12px; }
+  .app-soon-ko { font-size: 18px; }
+}
+@media (max-width: 400px) {
+  .brand-ko { font-size: 8.5px; max-width: 60px; }
+  .site-nav .en { font-size: 9px; }
+}

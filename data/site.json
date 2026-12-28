@@ -1,12 +1,21 @@
 {
   "base_url": "https://sunbear5020.github.io/loyly-club",
-  "site_name": "뢰일리 클럽 | LÖYLY CLUB",
-  "name_ko": "뢰일리 클럽",
-  "name_en": "LÖYLY CLUB",
+  "site_name": "더 뢰일리 사우나 가이드 | THE LÖYLY SAUNA GUIDE",
+  "name_ko": "더 뢰일리 사우나 가이드",
+  "name_en": "THE LÖYLY SAUNA GUIDE",
+  "alias_ko": "뢰일리 클럽",
   "author": "Formula for Environmental Intelligence (FEI) · 썬베어",
   "author_short": "썬베어",
   "author_org": "Formula for Environmental Intelligence (FEI)",
   "partnership_email": "bkim5020@gmail.com",
   "contact_email": "bkim5020@gmail.com",
-  "naver_verification": "여기에 서치어드바이저 토큰 추가"
+  "naver_verification": "a37714a1dcbed0b8233d6fe7cd72036ec86bdb28",
+  "giscus": {
+    "enabled": false,
+    "repo": "sunbear5020/loyly-club",
+    "repo_id": "",
+    "category": "Comments",
+    "category_id": "",
+    "mapping": "pathname"
+  }
 }

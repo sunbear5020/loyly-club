@@ -760,7 +760,7 @@
     $('#kNoteLegend') && ($('#kNoteLegend').hidden = !kr);
     state.sel = null;
     state.garea = false;
-    if (kr) { state.kf = 'all'; state.jp = 'all'; syncChips(); renderKorea(); activateKakao(); }
+    if (kr) { state.kf = 'all'; state.jp = 'all'; syncChips(); renderKorea(); activateKakao(); if (kakaoReady()) fitKakao(); }
     else {
       if (r === 'jp') state.jp = 'all';
       syncChips();

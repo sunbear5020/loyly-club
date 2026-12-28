@@ -2971,7 +2971,7 @@ def build_404():
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>페이지를 찾을 수 없습니다 | {esc(NAME_KO)}</title>
 <meta name="robots" content="noindex,follow">
-<link rel="stylesheet" href="/loyly-club/assets/css/site.css?v={CSS_V}">
+<link rel="stylesheet" href="{BASE}/assets/css/site.css?v={CSS_V}">
 </head>
 <body>
 <main class="nf">
@@ -2979,7 +2979,7 @@ def build_404():
   <p class="kicker kicker--light"><span class="rule"></span>404 · NOT FOUND · THE LÖYLY SAUNA GUIDE</p>
   <h1 class="nf-title"><span class="heavy">LOST IN STEAM</span><span class="thin">PAGE NOT FOUND</span></h1>
   <p>찾으시는 페이지가 없거나, 주소가 바뀌었습니다.</p>
-  <a class="btn btn--white" href="/loyly-club/">더 로일리 사우나 가이드 홈으로 <span class="arr" aria-hidden="true">→</span></a>
+  <a class="btn btn--white" href="{BASE}/">더 로일리 사우나 가이드 홈으로 <span class="arr" aria-hidden="true">→</span></a>
 </main>
 </body>
 </html>

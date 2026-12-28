@@ -1,97 +1,97 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://sunbear5020.github.io/loyly-club/</loc>
+    <loc>https://theloyly.kr/</loc>
     <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <image:image><image:loc>https://sunbear5020.github.io/loyly-club/assets/images/og/og-default.jpg</image:loc><image:title>더 로일리 사우나 가이드 — 사우나 추천 · 프라이빗 사우나 지도</image:title></image:image>
+    <image:image><image:loc>https://theloyly.kr/assets/images/og/og-default.jpg</image:loc><image:title>더 로일리 사우나 가이드 — 사우나 추천 · 프라이빗 사우나 지도</image:title></image:image>
   </url>
   <url>
-    <loc>https://sunbear5020.github.io/loyly-club/map/</loc>
+    <loc>https://theloyly.kr/map/</loc>
     <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://sunbear5020.github.io/loyly-club/about/</loc>
+    <loc>https://theloyly.kr/about/</loc>
     <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://sunbear5020.github.io/loyly-club/guide/private-sauna/</loc>
+    <loc>https://theloyly.kr/guide/private-sauna/</loc>
     <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://sunbear5020.github.io/loyly-club/guide/scent-blending/</loc>
+    <loc>https://theloyly.kr/guide/scent-blending/</loc>
     <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://sunbear5020.github.io/loyly-club/journal/loyly/</loc>
+    <loc>https://theloyly.kr/journal/loyly/</loc>
     <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://sunbear5020.github.io/loyly-club/assets/images/journal/loyly/hero.jpg</image:loc><image:title>헬싱키, 발트해를 품은 사우나 — 뢰일리 — 더 로일리 사우나 가이드</image:title></image:image>
+    <image:image><image:loc>https://theloyly.kr/assets/images/journal/loyly/hero.jpg</image:loc><image:title>헬싱키, 발트해를 품은 사우나 — 뢰일리 — 더 로일리 사우나 가이드</image:title></image:image>
   </url>
   <url>
-    <loc>https://sunbear5020.github.io/loyly-club/journal/nojiri/</loc>
+    <loc>https://theloyly.kr/journal/nojiri/</loc>
     <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://sunbear5020.github.io/loyly-club/assets/images/journal/nojiri/hero.jpg</image:loc><image:title>나가노 노지리호, 물이 식는 계절의 사우나 — 더 로일리 사우나 가이드</image:title></image:image>
+    <image:image><image:loc>https://theloyly.kr/assets/images/journal/nojiri/hero.jpg</image:loc><image:title>나가노 노지리호, 물이 식는 계절의 사우나 — 더 로일리 사우나 가이드</image:title></image:image>
   </url>
   <url>
-    <loc>https://sunbear5020.github.io/loyly-club/journal/ureshino/</loc>
+    <loc>https://theloyly.kr/journal/ureshino/</loc>
     <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://sunbear5020.github.io/loyly-club/assets/images/journal/ureshino/hero.jpg</image:loc><image:title>사가 다케오, 약초탕과 100도의 방 — 라칸노유 — 더 로일리 사우나 가이드</image:title></image:image>
+    <image:image><image:loc>https://theloyly.kr/assets/images/journal/ureshino/hero.jpg</image:loc><image:title>사가 다케오, 약초탕과 100도의 방 — 라칸노유 — 더 로일리 사우나 가이드</image:title></image:image>
   </url>
   <url>
-    <loc>https://sunbear5020.github.io/loyly-club/journal/kiruna/</loc>
+    <loc>https://theloyly.kr/journal/kiruna/</loc>
     <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://sunbear5020.github.io/loyly-club/assets/images/journal/kiruna/hero.jpg</image:loc><image:title>키루나, 설원의 황금 달걀 — Solar Egg — 더 로일리 사우나 가이드</image:title></image:image>
+    <image:image><image:loc>https://theloyly.kr/assets/images/journal/kiruna/hero.jpg</image:loc><image:title>키루나, 설원의 황금 달걀 — Solar Egg — 더 로일리 사우나 가이드</image:title></image:image>
   </url>
   <url>
-    <loc>https://sunbear5020.github.io/loyly-club/journal/vals/</loc>
+    <loc>https://theloyly.kr/journal/vals/</loc>
     <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://sunbear5020.github.io/loyly-club/assets/images/journal/vals/hero.jpg</image:loc><image:title>발스, 돌로 만든 목욕탕 — 테르메 발스 — 더 로일리 사우나 가이드</image:title></image:image>
+    <image:image><image:loc>https://theloyly.kr/assets/images/journal/vals/hero.jpg</image:loc><image:title>발스, 돌로 만든 목욕탕 — 테르메 발스 — 더 로일리 사우나 가이드</image:title></image:image>
   </url>
   <url>
-    <loc>https://sunbear5020.github.io/loyly-club/journal/szechenyi/</loc>
+    <loc>https://theloyly.kr/journal/szechenyi/</loc>
     <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://sunbear5020.github.io/loyly-club/assets/images/journal/szechenyi/hero.jpg</image:loc><image:title>부다페스트, 노란 건물의 겨울 — 세체니 온천 — 더 로일리 사우나 가이드</image:title></image:image>
+    <image:image><image:loc>https://theloyly.kr/assets/images/journal/szechenyi/hero.jpg</image:loc><image:title>부다페스트, 노란 건물의 겨울 — 세체니 온천 — 더 로일리 사우나 가이드</image:title></image:image>
   </url>
   <url>
-    <loc>https://sunbear5020.github.io/loyly-club/journal/bluelagoon/</loc>
+    <loc>https://theloyly.kr/journal/bluelagoon/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://sunbear5020.github.io/loyly-club/assets/images/journal/bluelagoon/hero.jpg</image:loc><image:title>레이캬네스, 용암 위에 고인 우유빛 물 — 블루라군 — 더 로일리 사우나 가이드</image:title></image:image>
+    <image:image><image:loc>https://theloyly.kr/assets/images/journal/bluelagoon/hero.jpg</image:loc><image:title>레이캬네스, 용암 위에 고인 우유빛 물 — 블루라군 — 더 로일리 사우나 가이드</image:title></image:image>
   </url>
   <url>
-    <loc>https://sunbear5020.github.io/loyly-club/journal/sompasauna/</loc>
+    <loc>https://theloyly.kr/journal/sompasauna/</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://sunbear5020.github.io/loyly-club/assets/images/journal/sompasauna/hero.jpg</image:loc><image:title>헬싱키, 스스로 불을 지피는 사우나 — 솜파사우나 — 더 로일리 사우나 가이드</image:title></image:image>
+    <image:image><image:loc>https://theloyly.kr/assets/images/journal/sompasauna/hero.jpg</image:loc><image:title>헬싱키, 스스로 불을 지피는 사우나 — 솜파사우나 — 더 로일리 사우나 가이드</image:title></image:image>
   </url>
   <url>
-    <loc>https://sunbear5020.github.io/loyly-club/journal/rajaportti/</loc>
+    <loc>https://theloyly.kr/journal/rajaportti/</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://sunbear5020.github.io/loyly-club/assets/images/journal/rajaportti/hero.jpg</image:loc><image:title>탐페레, 하나의 화덕을 반으로 나눈 사우나 — 라야포르티 — 더 로일리 사우나 가이드</image:title></image:image>
+    <image:image><image:loc>https://theloyly.kr/assets/images/journal/rajaportti/hero.jpg</image:loc><image:title>탐페레, 하나의 화덕을 반으로 나눈 사우나 — 라야포르티 — 더 로일리 사우나 가이드</image:title></image:image>
   </url>
 </urlset>

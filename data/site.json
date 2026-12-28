@@ -1,5 +1,5 @@
 {
-  "base_url": "https://sunbear5020.github.io/loyly-club",
+  "base_url": "https://theloyly.kr",
   "site_name": "더 로일리 사우나 가이드 | THE LÖYLY SAUNA GUIDE",
   "name_ko": "더 로일리 사우나 가이드",
   "name_en": "THE LÖYLY SAUNA GUIDE",
@@ -9,7 +9,7 @@
   "author_org": "Formula for Environmental Intelligence (FEI)",
   "partnership_email": "bkim5020@gmail.com",
   "contact_email": "bkim5020@gmail.com",
-  "naver_verification": "a37714a1dcbed0b8233d6fe7cd72036ec86bdb28",
+  "naver_verification": "",
   "giscus": {
     "enabled": false,
     "repo": "sunbear5020/loyly-club",

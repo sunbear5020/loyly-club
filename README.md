@@ -1,6 +1,6 @@
 # 더 로일리 사우나 가이드 (THE LÖYLY SAUNA GUIDE)
 
-`https://sunbear5020.github.io/loyly-club/` — GitHub Pages로 배포하는 정적 사이트입니다.
+`https://theloyly.kr/` (구 `https://sunbear5020.github.io/loyly-club/` — 커스텀 도메인 연결 후 새 주소로 301 리다이렉트) — GitHub Pages(`gh-pages` 브랜치, `CNAME` = `theloyly.kr`)로 배포하는 정적 사이트입니다.
 이전 이름 **뢰일리 클럽(LÖYLY CLUB)** 을 대표 브랜드로 이어 가며, **사우나 저널 + 전국·해외 사우나 지도 153곳 + LÖYLY SCENT TABLE(향기 원소표 20종) + 소개**를 담은 매거진형 웹 저널입니다.
 2026-12 리디자인은 Oo La Lab(`oola-lab.com/pages/chemistry-of-oo`) 스타일을 따릅니다 — 화이트 바 · 다크 `#0F0F0E` 히어로/매니페스토 · 직교 그리드와 레지스트레이션 크로스 · Anton(초고굵기) + Barlow Condensed Italic(얇은 이탤릭) · 인터랙티브 향기 원소표.
 
@@ -137,7 +137,7 @@ projects/loyly-club-web/
 
 ## 네이버 서치어드바이저 등록 (사용자/메인에서 1회)
 
-1. https://searchadvisor.naver.com → 사이트 추가 → `https://sunbear5020.github.io/loyly-club/`
+1. https://searchadvisor.naver.com → 사이트 추가 → `https://theloyly.kr/`
 2. 소유확인: 'HTML 태그' 방식 — 위 토큰이 이미 모든 페이지 `<meta name="naver-site-verification">` 로 들어 있습니다.
 3. 서치어드바이저 → **요청 → 사이트맵 제출**: `sitemap.xml`
 4. **요청 → RSS 제출**: `rss.xml`

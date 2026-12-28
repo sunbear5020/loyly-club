@@ -7,5 +7,5 @@ Allow: /
 User-agent: Yeti
 Allow: /
 
-Sitemap: https://sunbear5020.github.io/loyly-club/sitemap.xml
-RSS: https://sunbear5020.github.io/loyly-club/rss.xml
+Sitemap: https://theloyly.kr/sitemap.xml
+RSS: https://theloyly.kr/rss.xml

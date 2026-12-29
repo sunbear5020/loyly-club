@@ -1519,7 +1519,9 @@
    "19:00",
    "21:00",
    "23:00"
-  ]
+  ],
+  "booking_url": "https://m.place.naver.com/place/1071546155",
+  "booking_type": "info"
  },
  {
   "id": "namu",

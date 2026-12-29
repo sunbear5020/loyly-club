@@ -1,0 +1,587 @@
+{
+  "id": "loyly-camping",
+  "name": "LÖYLY CAMPING GUIDE",
+  "name_ko": "국립·공립·사립 국내 유명 캠핑지",
+  "version": "1.0",
+  "datePublished": "2026-12-29",
+  "url": "https://theloyly.kr/camping/",
+  "description": "국립공원 야영장, 지자체 공립 캠핑장, 전국 유명 사립 캠핑장을 국립·공립·사립으로 나눠 정리한 더 로일리 사우나 가이드 캠핑 안내.",
+  "note": "요금·운영 기간·예약 방식은 시설과 공식 기관의 안내에 따라 바뀔 수 있습니다. 방문 전 각 캠핑장 공식 페이지와 예약처에서 확인하세요.",
+  "ownerships": [
+    {
+      "key": "national",
+      "name": "국립",
+      "desc": "국립공원공단이 운영하는 국립공원 야영장"
+    },
+    {
+      "key": "public",
+      "name": "공립",
+      "desc": "지자체·시설관리공단·공공기관이 운영하는 야영장"
+    },
+    {
+      "key": "private",
+      "name": "사립",
+      "desc": "민간이 운영하는 유명 오토캠핑·글램핑장"
+    }
+  ],
+  "sites": [
+    {
+      "id": "seorak_camp",
+      "name": "설악동 자동차야영장",
+      "ownership": "국립",
+      "region": "강원",
+      "area": "강원 속초 설악산",
+      "camp_type": "오토캠핑·카라반·캠핑카",
+      "highlight": "설악산 계곡과 전나무 숲 아래 200여 영지, 동해와 설악 워터피아도 가까운 국립공원 대표 야영장",
+      "official_url": "https://reservation.knps.or.kr/reservation/searchSimpleCampReservation.do",
+      "official_label": "국립공원공단 예약시스템 — 야영장 예약",
+      "booking_info": "국립공원공단 예약시스템(reservation.knps.or.kr) · 추첨제·선착순",
+      "lat": 38.16269,
+      "lng": 128.48495,
+      "nearby_sauna": [
+        {
+          "id": "waterpia",
+          "name": "설악 워터피아",
+          "km": 6.3
+        },
+        {
+          "id": "cheoksan",
+          "name": "척산온천",
+          "km": 7.7
+        }
+      ]
+    },
+    {
+      "id": "sagimak",
+      "name": "북한산 사기막 야영장",
+      "ownership": "국립",
+      "region": "경기",
+      "area": "경기 고양 북한산",
+      "camp_type": "풀옵션(하우스)·일반",
+      "highlight": "북한산 능선 아래 소나무 숲과 산책로를 끼고 있어 서울에서 가장 가까운 국립공원 야영장",
+      "official_url": "https://reservation.knps.or.kr/reservation/searchSimpleCampReservation.do",
+      "official_label": "국립공원공단 예약시스템 — 야영장 예약",
+      "booking_info": "국립공원공단 예약시스템(reservation.knps.or.kr) · 추첨제·선착순",
+      "lat": 37.67579,
+      "lng": 126.96723,
+      "nearby_sauna": [
+        {
+          "id": "raku_jae",
+          "name": "라쿠재 (북촌 한옥 스테이)",
+          "km": 10.2
+        },
+        {
+          "id": "fourseasons_seoul",
+          "name": "포시즌스 호텔 서울 사우나",
+          "km": 11.7
+        }
+      ]
+    },
+    {
+      "id": "baemsagol",
+      "name": "지리산 뱀사골 야영장",
+      "ownership": "국립",
+      "region": "전북",
+      "area": "전북 남원 지리산",
+      "camp_type": "오토캠핑·일반",
+      "highlight": "뱀사골 계곡 물소리를 따라 걸을 수 있는 지리산 북부의 계곡형 야영장",
+      "official_url": "https://reservation.knps.or.kr/reservation/searchSimpleCampReservation.do",
+      "official_label": "국립공원공단 예약시스템 — 야영장 예약",
+      "booking_info": "국립공원공단 예약시스템(reservation.knps.or.kr) · 추첨제·선착순",
+      "lat": 35.37109,
+      "lng": 127.57825,
+      "nearby_sauna": [
+        {
+          "id": "stay_meomeo",
+          "name": "스테이 머머",
+          "km": 9.4
+        },
+        {
+          "id": "jirisan",
+          "name": "지리산온천",
+          "km": 11.8
+        }
+      ]
+    },
+    {
+      "id": "dalgung",
+      "name": "지리산 달궁 야영장",
+      "ownership": "국립",
+      "region": "전북",
+      "area": "전북 남원 지리산",
+      "camp_type": "오토캠핑·일반",
+      "highlight": "달궁계곡과 지리산 능선이 맞닿은 넓은 계곡형 야영장",
+      "official_url": "https://reservation.knps.or.kr/reservation/searchSimpleCampReservation.do",
+      "official_label": "국립공원공단 예약시스템 — 야영장 예약",
+      "booking_info": "국립공원공단 예약시스템(reservation.knps.or.kr) · 추첨제·선착순",
+      "lat": 35.3549,
+      "lng": 127.55816,
+      "nearby_sauna": [
+        {
+          "id": "stay_meomeo",
+          "name": "스테이 머머",
+          "km": 7.0
+        },
+        {
+          "id": "jirisan",
+          "name": "지리산온천",
+          "km": 9.3
+        }
+      ]
+    },
+    {
+      "id": "samga",
+      "name": "소백산 삼가 야영장",
+      "ownership": "국립",
+      "region": "경북",
+      "area": "경북 영주 소백산",
+      "camp_type": "오토캠핑·풀옵션",
+      "highlight": "소백산 남서 자락, 삼가저수지와 산책로를 낀 국립공원 야영장",
+      "official_url": "https://reservation.knps.or.kr/reservation/searchSimpleCampReservation.do",
+      "official_label": "국립공원공단 예약시스템 — 야영장 예약",
+      "booking_info": "국립공원공단 예약시스템(reservation.knps.or.kr) · 추첨제·선착순",
+      "lat": 36.92642,
+      "lng": 128.5019,
+      "nearby_sauna": []
+    },
+    {
+      "id": "deogyudae",
+      "name": "덕유산 덕유대 야영장",
+      "ownership": "국립",
+      "region": "전북",
+      "area": "전북 무주 덕유산",
+      "camp_type": "오토캠핑·일반·풀옵션",
+      "highlight": "향적봉 아래 해발 900m 고지의 소나무 숲 야영장",
+      "official_url": "https://reservation.knps.or.kr/reservation/searchSimpleCampReservation.do",
+      "official_label": "국립공원공단 예약시스템 — 야영장 예약",
+      "booking_info": "국립공원공단 예약시스템(reservation.knps.or.kr) · 추첨제·선착순",
+      "lat": 35.89034,
+      "lng": 127.77427,
+      "nearby_sauna": []
+    },
+    {
+      "id": "mongsanpo",
+      "name": "태안해안 몽산포 야영장",
+      "ownership": "국립",
+      "region": "충남",
+      "area": "충남 태안 태안해안",
+      "camp_type": "오토캠핑",
+      "highlight": "몽산포 해변과 소나무 숲이 바로 이어지는 서해안 국립공원 야영장",
+      "official_url": "https://reservation.knps.or.kr/reservation/searchSimpleCampReservation.do",
+      "official_label": "국립공원공단 예약시스템 — 야영장 예약",
+      "booking_info": "국립공원공단 예약시스템(reservation.knps.or.kr) · 추첨제·선착순",
+      "lat": 36.67019,
+      "lng": 126.28844,
+      "nearby_sauna": []
+    },
+    {
+      "id": "gosapo",
+      "name": "변산반도 고사포 야영장",
+      "ownership": "국립",
+      "region": "전북",
+      "area": "전북 부안 변산반도",
+      "camp_type": "오토캠핑·카라반",
+      "highlight": "고사포 해변이 한눈에 내려다보이는 변산반도 서해 야영장",
+      "official_url": "https://reservation.knps.or.kr/reservation/searchSimpleCampReservation.do",
+      "official_label": "국립공원공단 예약시스템 — 야영장 예약",
+      "booking_info": "국립공원공단 예약시스템(reservation.knps.or.kr) · 추첨제·선착순",
+      "lat": 35.66266,
+      "lng": 126.51047,
+      "nearby_sauna": []
+    },
+    {
+      "id": "jaraseom",
+      "name": "가평 자라섬 캠핑장",
+      "ownership": "공립",
+      "region": "경기",
+      "area": "경기 가평 자라섬",
+      "camp_type": "오토캠핑·카라반",
+      "highlight": "북한강 한가운데 섬 위, 자라섬 생태공원과 이화원을 함께 걷는 수도권 대표 공영 캠핑장",
+      "official_url": "https://www.gpfmc.or.kr/page/selectPage.do?muNo=707",
+      "official_label": "가평군시설관리공단 — 자라섬 캠핑장 예약 안내",
+      "booking_info": "가평군시설관리공단 공식 예약(땡큐캠핑 연계) · 매월 10일 14시 오픈",
+      "lat": 37.81982,
+      "lng": 127.52066,
+      "nearby_sauna": [
+        {
+          "id": "hanoktake",
+          "name": "하녹타케",
+          "km": 4.2
+        },
+        {
+          "id": "staymallae",
+          "name": "스테이말래",
+          "km": 11.7
+        }
+      ]
+    },
+    {
+      "id": "nanji",
+      "name": "서울 난지 캠핑장",
+      "ownership": "공립",
+      "region": "서울",
+      "area": "서울 마포 난지한강공원",
+      "camp_type": "오토캠핑·프리캠핑·글램핑",
+      "highlight": "한강과 하늘공원이 바로 곁인 서울 도심 캠핑장 — 124면의 넓은 사이트",
+      "official_url": "https://www.seoul.go.kr/storyw/campingjang/nanji.do",
+      "official_label": "서울특별시 — 난지 캠핑장 안내",
+      "booking_info": "서울시 공공서비스 예약(yeyak.seoul.go.kr) · 매월 15일 오픈",
+      "lat": 37.57013,
+      "lng": 126.87256,
+      "nearby_sauna": [
+        {
+          "id": "loop_gangseo",
+          "name": "루프 사우나 프라이빗 강서 화곡",
+          "km": 3.6
+        },
+        {
+          "id": "usana",
+          "name": "우사나 사우나 하우스",
+          "km": 3.9
+        }
+      ]
+    },
+    {
+      "id": "noeul",
+      "name": "서울 노을 캠핑장",
+      "ownership": "공립",
+      "region": "서울",
+      "area": "서울 마포 월드컵공원",
+      "camp_type": "오토캠핑",
+      "highlight": "월드컵공원 높은 자리에서 한강 노을을 바라보는 조용한 도심 캠핑장",
+      "official_url": "https://www.seoul.go.kr/storyw/campingjang/noel.do",
+      "official_label": "서울특별시 — 노을 캠핑장 안내",
+      "booking_info": "서울시 공공서비스 예약 · 매월 15일 오픈",
+      "lat": 37.57321,
+      "lng": 126.87382,
+      "nearby_sauna": [
+        {
+          "id": "loop_gangseo",
+          "name": "루프 사우나 프라이빗 강서 화곡",
+          "km": 3.9
+        },
+        {
+          "id": "usana",
+          "name": "우사나 사우나 하우스",
+          "km": 3.9
+        }
+      ]
+    },
+    {
+      "id": "gimnyeong",
+      "name": "제주 김녕해수욕장 야영장",
+      "ownership": "공립",
+      "region": "제주",
+      "area": "제주 제주시 구좌 김녕",
+      "camp_type": "일반(잔디)",
+      "highlight": "김녕 해변과 풍차 해안, 올레길이 이어지는 바닷가 야영장",
+      "official_url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000019768",
+      "official_label": "비짓제주 — 김녕해수욕장야영장 안내",
+      "booking_info": "현장 선착순(마을 운영) · 성수기 환경관리비 별도",
+      "lat": 33.55837,
+      "lng": 126.76193,
+      "nearby_sauna": [
+        {
+          "id": "onsum",
+          "name": "제주 온쉼",
+          "km": 11.9
+        },
+        {
+          "id": "heulae",
+          "name": "흐레",
+          "km": 12.4
+        }
+      ]
+    },
+    {
+      "id": "mokgye",
+      "name": "충주 목계솔밭캠핑장",
+      "ownership": "공립",
+      "region": "충북",
+      "area": "충북 충주 중앙탑 목계솔밭",
+      "camp_type": "오토캠핑",
+      "highlight": "남한강과 목계솔밭 소나무 숲이 마주하는 강변 캠핑장",
+      "official_url": "https://www.cjfmc.or.kr/camp",
+      "official_label": "충주시시설관리공단 — 목계솔밭캠핑장",
+      "booking_info": "충주시시설관리공단 온라인 예약",
+      "lat": 37.07458,
+      "lng": 127.87963,
+      "nearby_sauna": [
+        {
+          "id": "resom",
+          "name": "포레스트 리솜 · 해브나인 스파",
+          "km": 15.2
+        },
+        {
+          "id": "suanbo",
+          "name": "수안보온천",
+          "km": 28.2
+        }
+      ]
+    },
+    {
+      "id": "darian",
+      "name": "단양 다리안관광지 야영장",
+      "ownership": "공립",
+      "region": "충북",
+      "area": "충북 단양 소백산 다리안",
+      "camp_type": "오토캠핑·원두막·돔하우스",
+      "highlight": "소백산 다리안계곡과 폭포를 끼고 있어 여름에도 시원한 계곡형 야영장",
+      "official_url": "https://tour.chungbuk.go.kr/www/selectTourCntnts.do?key=78&searchMainSe=STAY&tourNo=2442",
+      "official_label": "충북나드리 — 다리안관광지야영장 안내",
+      "booking_info": "단양관광공사 온라인 예약(camp.dytc.or.kr) · 월별 오픈",
+      "lat": 36.96489,
+      "lng": 128.42029,
+      "nearby_sauna": []
+    },
+    {
+      "id": "yeongok",
+      "name": "강릉 연곡해변 솔향기캠핑장",
+      "ownership": "공립",
+      "region": "강원",
+      "area": "강원 강릉 연곡해변",
+      "camp_type": "오토캠핑·카라반",
+      "highlight": "동해안 소나무 숲과 연곡 해변이 만나는 무장애 여가 캠핑장",
+      "official_url": "https://camping.gtdc.or.kr/",
+      "official_label": "강릉관광개발공사 — 연곡해변 솔향기캠핑장 예약",
+      "booking_info": "강릉관광개발공사 통합예약 · 매월 1일 오픈",
+      "lat": 37.8599,
+      "lng": 128.8521,
+      "nearby_sauna": [
+        {
+          "id": "byeolbyeol_villa",
+          "name": "별별별장",
+          "km": 6.5
+        },
+        {
+          "id": "seojibyeoldam",
+          "name": "서지별담",
+          "km": 7.8
+        }
+      ]
+    },
+    {
+      "id": "badanaeum",
+      "name": "강릉 바다내음 캠핑장",
+      "ownership": "공립",
+      "region": "강원",
+      "area": "강원 강릉 강동 안인진",
+      "camp_type": "오토캠핑·글램핑",
+      "highlight": "사이트 1열에서 동해 바다를 바로 보는 해안 캠핑장",
+      "official_url": "https://autocamping.gtdc.or.kr/",
+      "official_label": "강릉관광개발공사 — 바다내음 캠핑장 예약",
+      "booking_info": "강릉관광개발공사 온라인 예약",
+      "lat": 37.71788,
+      "lng": 129.00509,
+      "nearby_sauna": [
+        {
+          "id": "stay_hwangi",
+          "name": "스테이 환기",
+          "km": 10.9
+        },
+        {
+          "id": "seojibyeoldam",
+          "name": "서지별담",
+          "km": 13.0
+        }
+      ]
+    },
+    {
+      "id": "sound251",
+      "name": "가평 캠핑소리251",
+      "ownership": "사립",
+      "region": "경기",
+      "area": "경기 가평 서면",
+      "camp_type": "오토캠핑·글램핑",
+      "highlight": "계곡과 숲 사이, 반려견과 함께할 수 있는 가평 캠핑장",
+      "official_url": "https://soundofcamping251.modoo.at/",
+      "official_label": "캠핑소리251 공식 홈페이지",
+      "booking_info": "자체 홈페이지·네이버 예약",
+      "lat": 37.6413,
+      "lng": 127.51094,
+      "nearby_sauna": [
+        {
+          "id": "yumyeong",
+          "name": "유명산자연휴양림",
+          "km": 4.1
+        },
+        {
+          "id": "myforet_cabanon",
+          "name": "마이포레 더 카바농",
+          "km": 7.8
+        }
+      ]
+    },
+    {
+      "id": "hjm",
+      "name": "가평 황정민키즈글램핑&오토캠핑장",
+      "ownership": "사립",
+      "region": "경기",
+      "area": "경기 가평 조종",
+      "camp_type": "글램핑·오토캠핑",
+      "highlight": "명지산 계곡과 키즈 시설을 갖춘 가평 가족 글램핑장",
+      "official_url": "https://www.hjmglamping.co.kr/",
+      "official_label": "황정민키즈글램핑&오토캠핑장 공식 홈페이지",
+      "booking_info": "자체 홈페이지 및 제휴 예약 플랫폼",
+      "lat": 37.86922,
+      "lng": 127.35441,
+      "nearby_sauna": [
+        {
+          "id": "heypinland_gapyeong",
+          "name": "가평 헤이핀란드",
+          "km": 0.8
+        },
+        {
+          "id": "hanoktake",
+          "name": "하녹타케",
+          "km": 13.8
+        }
+      ]
+    },
+    {
+      "id": "campunak",
+      "name": "포천 캠프운악",
+      "ownership": "사립",
+      "region": "경기",
+      "area": "경기 포천 화현 운악산",
+      "camp_type": "오토캠핑·풀옵션",
+      "highlight": "운악산 자락 고지 숲속, 사계절 인기 있는 포천 대표 캠핑장",
+      "official_url": "https://www.campunak.co.kr/",
+      "official_label": "캠프운악 공식 홈페이지",
+      "booking_info": "자체 홈페이지 실시간 예약",
+      "lat": 37.89483,
+      "lng": 127.30607,
+      "nearby_sauna": [
+        {
+          "id": "heypinland_gapyeong",
+          "name": "가평 헤이핀란드",
+          "km": 5.8
+        },
+        {
+          "id": "jjim",
+          "name": "가평 찜질방앗간",
+          "km": 14.3
+        }
+      ]
+    },
+    {
+      "id": "camping_lounge",
+      "name": "포천 캠핑라운지",
+      "ownership": "사립",
+      "region": "경기",
+      "area": "경기 포천 이동 백운계곡",
+      "camp_type": "오토캠핑",
+      "highlight": "백운계곡 물길을 따라 자리한 산속 캠핑장",
+      "official_url": "http://www.campinglounge.com/",
+      "official_label": "포천 캠핑라운지 공식 홈페이지",
+      "booking_info": "자체 홈페이지 예약",
+      "lat": 38.04743,
+      "lng": 127.3694,
+      "nearby_sauna": [
+        {
+          "id": "jjim",
+          "name": "가평 찜질방앗간",
+          "km": 9.1
+        },
+        {
+          "id": "heypinland_gapyeong",
+          "name": "가평 헤이핀란드",
+          "km": 20.7
+        }
+      ]
+    },
+    {
+      "id": "turtle",
+      "name": "양평 거북바위 캠핑장",
+      "ownership": "사립",
+      "region": "경기",
+      "area": "경기 양평 서종",
+      "camp_type": "오토캠핑·애견동반",
+      "highlight": "북한강과 용문산 자락 사이, 거북바위 조망과 산책로가 있는 캠핑장",
+      "official_url": "http://www.turtlecamp.co.kr/",
+      "official_label": "거북바위 캠핑장 공식 홈페이지",
+      "booking_info": "자체 홈페이지 예약",
+      "lat": 37.56734,
+      "lng": 127.42918,
+      "nearby_sauna": [
+        {
+          "id": "myforet_cabanon",
+          "name": "마이포레 더 카바농",
+          "km": 3.2
+        },
+        {
+          "id": "aneuk_seojong",
+          "name": "아늑서종",
+          "km": 5.0
+        }
+      ]
+    },
+    {
+      "id": "glen252",
+      "name": "양평 글렌252",
+      "ownership": "사립",
+      "region": "경기",
+      "area": "경기 양평 양동",
+      "camp_type": "오토캠핑·글램핑",
+      "highlight": "산과 계곡이 둘러싼 양평 동쪽의 조용한 글램핑·캠핑장",
+      "official_url": "https://glen252.modoo.at/",
+      "official_label": "글렌252 공식 홈페이지",
+      "booking_info": "전화·문자 예약",
+      "lat": 37.45705,
+      "lng": 127.72672,
+      "nearby_sauna": [
+        {
+          "id": "sameum",
+          "name": "산음자연휴양림",
+          "km": 11.5
+        },
+        {
+          "id": "mul",
+          "name": "물의집",
+          "km": 21.4
+        }
+      ]
+    },
+    {
+      "id": "yongoreum",
+      "name": "홍천 용오름 캠핑장",
+      "ownership": "사립",
+      "region": "강원",
+      "area": "강원 홍천 서석",
+      "camp_type": "오토캠핑",
+      "highlight": "홍천 산지 계곡의 맑은 물과 소나무 숲을 끼고 있는 내륙 계곡형 캠핑장",
+      "official_url": "https://rhhfar.modoo.at",
+      "official_label": "홍천 용오름 캠핑장 공식 홈페이지",
+      "booking_info": "자체 홈페이지 예약",
+      "lat": 37.72088,
+      "lng": 128.23607,
+      "nearby_sauna": [
+        {
+          "id": "nook_hongcheon",
+          "name": "누크 (NOOK)",
+          "km": 18.2
+        },
+        {
+          "id": "bangtaesan",
+          "name": "방태산자연휴양림",
+          "km": 26.2
+        }
+      ]
+    },
+    {
+      "id": "paradog",
+      "name": "태안 파라독스 오토캠핑장",
+      "ownership": "사립",
+      "region": "충남",
+      "area": "충남 태안 소원 마감포",
+      "camp_type": "오토캠핑·글램핑·펜션",
+      "highlight": "마감포 해변 갯벌과 서해 낙조를 가까이에서 볼 수 있는 태안 캠핑장",
+      "official_url": "http://www.paradog.kr/",
+      "official_label": "태안 파라독스 공식 홈페이지",
+      "booking_info": "자체 홈페이지 예약",
+      "lat": 36.7525,
+      "lng": 126.29364,
+      "nearby_sauna": []
+    }
+  ]
+}

@@ -107,6 +107,17 @@ def absurl(path: str = "") -> str:
     return f"{BASE}/{path}" if path else f"{BASE}/"
 
 
+def img_src(path: str, prefix: str = "") -> str:
+    """저널 이미지 경로. http(s) URL이면 원격 이미지를 그대로 쓰고,
+    아니면 로컬 assets/ 아래 파일로 본다. (바이너리 push가 안 되는
+    환경에서 라이선스 사진을 원격 URL로 싣기 위한 지원 — 뮤즈)"""
+    return path if path.startswith(("http://", "https://")) else f"{prefix}assets/{path}"
+
+
+def img_abs(path: str) -> str:
+    return path if path.startswith(("http://", "https://")) else absurl("assets/" + path)
+
+
 def won(n) -> str:
     try:
         return f"{int(n):,}"
@@ -370,6 +381,8 @@ def build_og_images():
     og_dir = IMG / "og"
     og_dir.mkdir(parents=True, exist_ok=True)
     for j in JOURNALS:
+        if j["hero"].startswith(("http://", "https://")):
+            continue
         src = WEB / "assets" / j["hero"]
         make_og(src, og_dir / f"{j['id']}.jpg")
     latest_og = og_dir / f"{LATEST['id']}.jpg"
@@ -970,7 +983,7 @@ def build_home():
     for j in sorted(JOURNALS, key=lambda x: -x["no"])[:6]:
         cards.append(
             f'<a class="jcard" href="journal/{j["id"]}/">'
-            f'<div class="jcard-img"><img src="assets/{j["hero"]}" alt="{attr(alt_from_cap(j["heroCap"], j["title"]))}" loading="lazy" decoding="async" width="1200" height="900">'
+            f'<div class="jcard-img"><img src="{img_src(j["hero"])}" alt="{attr(alt_from_cap(j["heroCap"], j["title"]))}" loading="lazy" decoding="async" width="1200" height="900">'
             f'<span class="jcard-no">{j["no"]:02d}</span></div>'
             f'<div class="jcard-body">'
             f'<span class="jcard-country">{esc(j["country"])} · {esc(j["place"])}</span>'
@@ -990,7 +1003,7 @@ def build_home():
         car_slides.append(
             f'<article class="p-car-slide" role="group" aria-roledescription="slide" aria-label="{i + 1} / {len(car_journals)}">'
             f'<a class="p-feature-media" href="journal/{j["id"]}/" aria-label="{attr(j["title"])} 저널 읽기">'
-            f'<img src="assets/{j["hero"]}" alt="{attr(alt_from_cap(j["heroCap"], j["title"]))}" {img_attrs} decoding="async" width="2000" height="1125"></a>'
+            f'<img src="{img_src(j["hero"])}" alt="{attr(alt_from_cap(j["heroCap"], j["title"]))}" {img_attrs} decoding="async" width="2000" height="1125"></a>'
             f'<div class="wrap p-feature-text"><div class="p-feature-main">'
             f'<p class="p-label">JOURNAL {j["no"]:02d} — {esc(j["country"])} · {esc(j["place"])}</p>'
             f'<{title_tag} class="p-feature-title"{title_id}><a href="journal/{j["id"]}/">{esc(j["title"])}</a></{title_tag}>'
@@ -1400,8 +1413,8 @@ def build_journal(j):
     url = absurl(f"journal/{jid}/")
     title = f'{j["title"]} | {NAME_KO} 사우나 저널'
     desc = j["dek"]
-    og_img = f"assets/images/og/{jid}.jpg"
-    hero_abs = absurl(f'assets/{j["hero"]}')
+    og_img = j["hero"] if j["hero"].startswith(("http://", "https://")) else f"assets/images/og/{jid}.jpg"
+    hero_abs = img_abs(j["hero"])
     date_pub = iso_date(j.get("datePublished"))
     date_iso = f"{date_pub}T09:30:00+09:00"
     date_mod = iso_date(j.get("dateModified") or j.get("datePublished"))
@@ -1469,7 +1482,7 @@ def build_journal(j):
         elif t == "img":
             cap = b.get("cap", "")
             parts.append(
-                f'<figure class="art-fig wide"><img src="{prefix}assets/{b["src"]}" alt="{attr(alt_from_cap(cap, j["title"]))}" loading="lazy" decoding="async">'
+                f'<figure class="art-fig wide"><img src="{img_src(b["src"], prefix)}" alt="{attr(alt_from_cap(cap, j["title"]))}" loading="lazy" decoding="async">'
                 f"<figcaption>{esc(cap)}</figcaption></figure>"
             )
             fig_count += 1
@@ -1491,7 +1504,7 @@ def build_journal(j):
     def pg(x, direction):
         return (
             f'<a class="{direction}" href="{prefix}journal/{x["id"]}/">'
-            f'<span class="pg-img"><img src="{prefix}assets/{x["hero"]}" alt="" loading="lazy" decoding="async"></span>'
+            f'<span class="pg-img"><img src="{img_src(x["hero"], prefix)}" alt="" loading="lazy" decoding="async"></span>'
             f'<span><span class="pg-k">{"← 이전 저널" if direction == "prev" else "다음 저널 →"} · {x["no"]:02d}</span>'
             f'<span class="pg-t" style="display:block">{esc(x["title"])}</span></span></a>'
         )
@@ -1525,7 +1538,7 @@ def build_journal(j):
 
   <div class="art-hero">
     <figure>
-      <img src="{prefix}assets/{j["hero"]}" alt="{attr(alt_from_cap(j["heroCap"], j["title"]))}" fetchpriority="high" decoding="async" itemprop="image">
+      <img src="{img_src(j["hero"], prefix)}" alt="{attr(alt_from_cap(j["heroCap"], j["title"]))}" fetchpriority="high" decoding="async" itemprop="image">
       <figcaption>{esc(j["heroCap"])}</figcaption>
     </figure>
   </div>
@@ -3742,7 +3755,7 @@ def build_sitemap():
     <lastmod>{d}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>{absurl('assets/' + j["hero"])}</image:loc><image:title>{saxutils.escape(j["title"])} — {saxutils.escape(NAME_KO)}</image:title></image:image>
+    <image:image><image:loc>{img_abs(j["hero"])}</image:loc><image:title>{saxutils.escape(j["title"])} — {saxutils.escape(NAME_KO)}</image:title></image:image>
   </url>""")
     for slug in ("privacy", "terms"):
         rows.append(f"""  <url>
@@ -3761,7 +3774,7 @@ def build_sitemap():
 
 def rss_description_html(j) -> str:
     out = [f"<p><strong>{esc(j['dek'])}</strong></p>"]
-    out.append(f'<p><img src="{absurl("assets/" + j["hero"])}" alt="{attr(alt_from_cap(j["heroCap"], j["title"]))}" /></p>')
+    out.append(f'<p><img src="{img_abs(j["hero"])}" alt="{attr(alt_from_cap(j["heroCap"], j["title"]))}" /></p>')
     out.append(f"<p>{esc(j['heroCap'])}</p>")
     for b in j["blocks"]:
         t = b.get("t")

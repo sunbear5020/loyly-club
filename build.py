@@ -1932,6 +1932,8 @@ def build_map():
         </div>
       </div>
 
+      {kr_region_picker_html()}
+
       <div class="map-layout">
         <div class="map-col map-col--main">
           <div class="map-stage map-stage--live" id="kmapWrap">
@@ -2607,6 +2609,80 @@ REGION_PAGE_DEFS = [
     ("sejong", "세종", "SEJONG"),
 ]
 REGION_CATS = ("sauna", "onsen", "hotel")
+
+# 한국 지도 지역 클릭 선택: 시·도 타일 지도(위치·크기를 단순화한 도식)에서
+# 지역을 누르면 지도 페이지 목록·핀이 해당 지역 시설만으로 필터링된다.
+# (slug, 지역명, x, y, w, h) — viewBox 0 0 320 360
+KR_REGION_TILES = [
+    ("gyeonggi", "경기", 72, 16, 102, 62),
+    ("gangwon", "강원", 182, 16, 112, 92),
+    ("incheon", "인천", 34, 86, 56, 44),
+    ("seoul", "서울", 98, 86, 52, 44),
+    ("chungnam", "충남", 34, 138, 76, 58),
+    ("chungbuk", "충북", 118, 138, 62, 58),
+    ("gyeongbuk", "경북", 188, 116, 106, 80),
+    ("jeonbuk", "전북", 34, 204, 66, 52),
+    ("daejeon", "대전", 108, 204, 42, 38),
+    ("gyeongnam", "경남", 158, 204, 78, 62),
+    ("busan", "부산", 244, 204, 50, 44),
+    ("jeonnam", "전남", 34, 264, 88, 50),
+    ("jeju", "제주", 34, 322, 78, 30),
+]
+
+
+def kr_region_counts() -> dict:
+    """국내 전 시설(사우나·휴양림·온천·호텔+온천지구)의 시·도별 수."""
+    counts = {}
+    for e in list(PLACES) + list(SPRINGS):
+        name = ((e.get("area") or "").split() or [""])[0]
+        if name:
+            counts[name] = counts.get(name, 0) + 1
+    return counts
+
+
+def kr_region_picker_html() -> str:
+    counts = kr_region_counts()
+    page_slugs = {slug for slug, _n, _e, _i in region_pages()}
+    tiles = []
+    chips = [
+        f'<button type="button" class="kr-chip is-on" data-kr-region="all" aria-pressed="true">'
+        f'전국 <span class="n">{KR_TOTAL}곳</span></button>'
+    ]
+    for slug, name, x, y, w, h in KR_REGION_TILES:
+        n = counts.get(name, 0)
+        tiles.append(
+            f'<g class="kr-tile" data-kr-region="{slug}" tabindex="0" role="button" '
+            f'aria-pressed="false" aria-label="{name} {n}곳만 보기">'
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}"></rect>'
+            f'<text class="kr-tile-name" x="{x + w / 2:g}" y="{y + h / 2 - 2:g}">{name}</text>'
+            f'<text class="kr-tile-n" x="{x + w / 2:g}" y="{y + h / 2 + 15:g}">{n}곳</text></g>'
+        )
+        page_link = (
+            f'<a class="kr-chip-page" href="../guide/{slug}-sauna/" '
+            f'aria-label="{name} 지역 사우나 추천 페이지">{name} 추천 페이지 ↗</a>'
+            if slug in page_slugs else ""
+        )
+        chips.append(
+            f'<span class="kr-chip-wrap"><button type="button" class="kr-chip" '
+            f'data-kr-region="{slug}" aria-pressed="false">{name} '
+            f'<span class="n">{n}곳</span></button>{page_link}</span>'
+        )
+    return f"""
+      <div class="kr-picker" id="krRegionPicker">
+        <div class="kr-picker-map">
+          <p class="kr-picker-k">REGION · 지역으로 고르기</p>
+          <svg class="kr-tilemap" viewBox="0 0 320 360" role="group" aria-label="한국 지역 지도 — 지역을 눌러 해당 지역 시설만 보기">
+            {''.join(tiles)}
+          </svg>
+          <p class="kr-picker-note">지역을 누르면 아래 지도와 목록이 그 지역 시설만으로 바뀝니다. 같은 지역을 다시 누르면 전국으로 돌아갑니다.</p>
+        </div>
+        <div class="kr-picker-side">
+          <p class="kr-picker-k">전국 {KR_TOTAL}곳 · 시·도별</p>
+          <div class="kr-chips" role="group" aria-label="지역 선택 버튼">{''.join(chips)}</div>
+          <p class="kr-picker-note" id="krRegionStatus" role="status" aria-live="polite">전국 {KR_TOTAL}곳을 표시하고 있습니다.</p>
+        </div>
+      </div>
+"""
 
 
 def region_pages() -> list:

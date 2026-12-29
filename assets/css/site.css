@@ -2187,3 +2187,31 @@ body { background: #fff; }
   .foot-main { grid-template-columns: 1fr; }
   .sg-foot { flex-direction: column; }
 }
+
+/* ==========================================================================
+   PENTAGRAM 보완 (2026-12-29, 커비) — 흰 배경 전환 뒤 안쪽 페이지 머리·어두운 띠 복구
+   ========================================================================== */
+/* 안쪽 페이지 머리: 흰 바탕 위 검은 글자 */
+.page-head, .art-head { background: #fff; color: #111; border-bottom: 1px solid #111; }
+.page-mega .heavy, .page-mega .thin { color: #111; }
+.page-ko { color: #111; }
+.page-head .lede { color: #333; }
+.page-head .lede strong { color: #111; }
+.page-head .lede a { color: #111; border-bottom-color: rgba(17, 17, 17, .4); }
+.crumbs { color: #5A5A5A; }
+.crumbs a:hover { color: #111; }
+.crumbs .now { color: #111; }
+.art-title { color: #111; }
+.art-dek { color: #333; }
+.art-meta { color: #5A5A5A; border-top-color: rgba(17, 17, 17, .14); }
+.art-meta b { color: #111; }
+.art-meta .sep { background: #8A8A8A; }
+/* 어두운 띠로 설계된 섹션(가이드 체크리스트·향 조합 블렌더·제휴 상자·404)은 검정 바탕 유지 */
+.gd-dark { background: #111; color: #fff; }
+.partner-box { background: #111; border-color: #111; color: #EDEAE3; }
+.crit--cta { background: #111; border-color: #111; }
+.safety { background: #111; }
+.nf { background: #111; color: #fff; }
+/* 홈 향기 섹션: 흰 바탕에 묻힌 글자 */
+.scent-foot strong { color: #111; }
+.dict-head h3 span { color: #5A5A5A; }

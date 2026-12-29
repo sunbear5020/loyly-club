@@ -79,7 +79,18 @@ OVERSEAS = json.loads((DATA / "overseas.json").read_text(encoding="utf-8"))
 MAPDATA = json.loads((DATA / "map.json").read_text(encoding="utf-8"))
 SCENT = json.loads((DATA / "scent_elements.json").read_text(encoding="utf-8"))
 SCENT_STAGES = {s["key"]: s for s in SCENT["stages"]}
+SCENT_FAMILIES = {f["key"]: f for f in SCENT["families"]}
 SCENT_ELEMENTS = SCENT["elements"]
+# 국내 트레킹 코스 · 캠핑지 (2026-12-29 사용자 지시)
+TREK = json.loads((DATA / "trekking.json").read_text(encoding="utf-8"))
+TREK_COURSES = TREK["courses"]
+CAMP = json.loads((DATA / "camping.json").read_text(encoding="utf-8"))
+CAMP_SITES = CAMP["sites"]
+OWNERSHIPS = ["국립", "공립", "사립"]
+CAMP_COUNT = {o: sum(1 for c in CAMP_SITES if c["ownership"] == o) for o in OWNERSHIPS}
+TREK_TOTAL = len(TREK_COURSES)
+CAMP_TOTAL = len(CAMP_SITES)
+assert TREK_TOTAL == 19 and CAMP_TOTAL == 24 and all(CAMP_COUNT[o] == 8 for o in OWNERSHIPS)
 
 JOURNALS.sort(key=lambda j: j["no"])
 LATEST = JOURNALS[-1]
@@ -593,13 +604,17 @@ def footer(prefix: str) -> str:
         <a href="{home}#journal">사우나 저널</a>
         <a href="{prefix}guide/private-sauna/">사우나 추천 · 프라이빗 사우나 가이드</a>
         <a href="{prefix}guide/scent-blending/">향 조합 · 향수 만들기 가이드</a>
+        <a href="{prefix}trekking/">국내 트레킹 코스 {TREK_TOTAL}선</a>
+        <a href="{prefix}camping/">국내 캠핑지 {CAMP_TOTAL}곳</a>
         <a href="{prefix}about/">소개</a>
         <a href="{home}#scent-table">향기 원소표</a>
         <a href="{prefix}about/#partnership" class="foot-partner">입점·홍보 문의</a>
       </nav>
       <nav class="foot-nav" aria-label="데이터와 피드">
         <span class="foot-label">Data &amp; Feed</span>
-        <a href="{prefix}data/scent_elements.json">향기 원소표 JSON</a>
+        <a href="{prefix}data/scent_elements.json">사우나 오일 원소표 JSON</a>
+        <a href="{prefix}data/trekking.json">트레킹 코스 JSON</a>
+        <a href="{prefix}data/camping.json">캠핑지 JSON</a>
         <a href="{prefix}rss.xml">RSS 피드</a>
         <a href="{prefix}sitemap.xml">사이트맵</a>
         <a href="{prefix}robots.txt">robots.txt</a>
@@ -654,18 +669,19 @@ def jsonld_org():
 # ------------------------------------------------------------------ HOME
 
 def jsonld_scent():
-    """LÖYLY SCENT TABLE — 검색·AI 에이전트가 읽는 DefinedTermSet."""
+    """LÖYLY SAUNA OIL TABLE — 검색·AI 에이전트가 읽는 DefinedTermSet (사우나 오일 24종)."""
     return {
         "@context": "https://schema.org",
         "@type": "DefinedTermSet",
         "@id": f"{BASE}/#scent-table",
-        "name": "LÖYLY SCENT TABLE — 사우나 · 숲 향기 원소표",
-        "alternateName": ["더 로일리 사우나 가이드 향기 원소표", "더 뢰일리 사우나 가이드 향기 원소표", "로일리 클럽 향기 원소표", "LÖYLY SCENT TABLE v1.0"],
+        "name": "LÖYLY SAUNA OIL TABLE — 사우나 오일 원소표",
+        "alternateName": ["더 로일리 사우나 가이드 사우나 오일 원소표", "더 로일리 향기 원소표", "로일리 클럽 향기 원소표", "사우나 에센셜 오일 24종", "LÖYLY SAUNA OIL TABLE v2.0"],
         "description": SCENT["description"],
         "url": f"{BASE}/#scent-table",
         "inLanguage": "ko-KR",
         "version": SCENT["version"],
         "datePublished": SCENT["datePublished"],
+        "dateModified": SCENT.get("dateModified", SCENT["datePublished"]),
         "creator": {"@type": "Organization", "name": SITE_NAME, "url": f"{BASE}/"},
         "publisher": {"@type": "Organization", "name": SITE_NAME, "url": f"{BASE}/", "logo": {"@type": "ImageObject", "url": absurl("assets/brand/favicon.png")}},
         "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -676,11 +692,11 @@ def jsonld_scent():
                 "@id": f"{BASE}/#element-{e['id']}",
                 "termCode": e["symbol"],
                 "name": f'{e["name_ko"]} ({e["name_en"]})',
-                "alternateName": e["compound"],
+                "alternateName": f'{e["latin"]} · {e["compound"]}',
                 "description": (
-                    f'휘발 단계: {SCENT_STAGES[e["stage"]]["name"]} ({SCENT_STAGES[e["stage"]]["name_ko"]}). '
-                    f'원천: {e["source_ko"]}. 대표 휘발성 성분: {", ".join(e["compounds"])}. '
-                    f'향의 결: {e["character_ko"]} 사우나·온천 맥락: {e["context_ko"]}'
+                    f'계열: {SCENT_FAMILIES[e["family"]]["name_ko"]}. 학명: {e["latin"]}. '
+                    f'향의 묘사: {e["character_ko"]} 첫 향: {e["top_note_ko"]} 남는 향: {e["dry_note_ko"]} '
+                    f'어울리는 사우나 순간: {e["moment_ko"]} 주의: {e["caution_ko"]}'
                 ),
                 "inDefinedTermSet": f"{BASE}/#scent-table",
                 "url": f"{BASE}/#element-{e['id']}",
@@ -688,6 +704,11 @@ def jsonld_scent():
             for e in SCENT_ELEMENTS
         ],
     }
+
+
+def _scent_search_text(e) -> str:
+    fam = SCENT_FAMILIES[e["family"]]
+    return " ".join([e["name_ko"], e["name_en"], e["latin"], fam["name_ko"], e["character_ko"]]).lower()
 
 
 def scent_tiles() -> str:
@@ -698,9 +719,9 @@ def scent_tiles() -> str:
         style = f' style="grid-column:{col};grid-row:{row}"' if col else ""
         on = i == 0
         out.append(
-            f'<button type="button" class="el el--{e["stage"]}{" is-on" if on else ""}" '
+            f'<button type="button" class="el el--{e["stage"]} el--f-{e["family"]}{" is-on" if on else ""}" '
             f'role="option" aria-selected="{"true" if on else "false"}" aria-controls="sd-{e["id"]}" '
-            f'data-el="{e["id"]}"{style}>'
+            f'data-el="{e["id"]}" data-family="{e["family"]}" data-search="{attr(_scent_search_text(e))}"{style}>'
             f'<span class="el-mark" aria-hidden="true">{e["mark"]}</span>'
             f'<span class="el-sym">{esc(e["symbol"])}</span>'
             f'<span class="el-name">{esc(e["name_ko"])}</span>'
@@ -714,25 +735,26 @@ def scent_panels() -> str:
     out = []
     total = len(SCENT_ELEMENTS)
     for i, e in enumerate(SCENT_ELEMENTS):
-        st = SCENT_STAGES[e["stage"]]
+        fam = SCENT_FAMILIES[e["family"]]
         chips = "".join(f'<span class="chem">{esc(c)}</span>' for c in e["compounds"])
         hidden = "" if i == 0 else " hidden"
-        sub = esc(e["name_en"]) if e["name_en"].strip().lower() == e["compound"].strip().lower() else f'{esc(e["name_en"])} <span>·</span> {esc(e["compound"])}'
         out.append(
-            f'<article class="sd-panel sd-panel--{e["stage"]}" id="sd-{e["id"]}" data-panel="{e["id"]}" data-stage="{e["stage"]}" role="tabpanel"{hidden}>'
+            f'<article class="sd-panel sd-panel--{e["family"]}" id="sd-{e["id"]}" data-panel="{e["id"]}" data-stage="{e["stage"]}" data-family="{e["family"]}" role="tabpanel"{hidden}>'
             f'<div class="sd-top"><span class="sd-mark" aria-hidden="true">{e["mark"]}</span>'
-            f'<span class="sd-stage">{esc(st["name"])} · {esc(st["name_ko"])}</span>'
+            f'<span class="sd-stage">{esc(fam["name_ko"])} · {esc(fam["name"])}</span>'
             f'<span class="sd-idx">{i + 1:02d} / {total:02d}</span></div>'
             f'<div class="sd-hero"><span class="sd-sym">{esc(e["symbol"])}</span>'
             f'<div><h3 class="sd-name">{esc(e["name_ko"])}</h3>'
-            f'<p class="sd-en">{sub}</p></div></div>'
+            f'<p class="sd-en">{esc(e["name_en"])} <span>·</span> <i>{esc(e["latin"])}</i></p></div></div>'
             f'<dl class="sd-dl">'
+            f'<div><dt>향의 묘사 · SCENT</dt><dd>{esc(e["character_ko"])}</dd></div>'
+            f'<div><dt>첫 향 → 남는 향 · NOTES</dt><dd><b>{esc(e["top_note_ko"])}</b> → {esc(e["dry_note_ko"])}</dd></div>'
+            f'<div><dt>어울리는 사우나 순간 · MOMENT</dt><dd>{esc(e["moment_ko"])}</dd></div>'
             f'<div><dt>원천 · SOURCE</dt><dd>{esc(e["source_ko"])}</dd></div>'
-            f'<div><dt>대표 휘발성 성분 · VOLATILES</dt><dd class="chems">{chips}</dd></div>'
-            f'<div><dt>향의 결 · CHARACTER</dt><dd>{esc(e["character_ko"])}</dd></div>'
-            f'<div><dt>사우나 · 온천 맥락 · CONTEXT</dt><dd>{esc(e["context_ko"])}</dd></div>'
+            f'<div><dt>대표 향 성분 · KEY VOLATILES</dt><dd class="chems">{chips}</dd></div>'
+            f'<div><dt>주의 · CAUTION</dt><dd>{esc(e["caution_ko"])}</dd></div>'
             f'</dl>'
-            f'<p class="sd-note">{esc(st["description"])}</p>'
+            f'<p class="sd-note">{esc(SCENT["note"])}</p>'
             f"</article>"
         )
     return "".join(out)
@@ -741,19 +763,21 @@ def scent_panels() -> str:
 def scent_dictionary() -> str:
     out = []
     for i, e in enumerate(SCENT_ELEMENTS):
-        st = SCENT_STAGES[e["stage"]]
+        fam = SCENT_FAMILIES[e["family"]]
         chems = ", ".join(e["compounds"])
         out.append(
-            f'<article class="dict-item dict-item--{e["stage"]}" id="element-{e["id"]}">'
+            f'<article class="dict-item dict-item--f-{e["family"]}" id="element-{e["id"]}" data-family="{e["family"]}" data-search="{attr(_scent_search_text(e))}">'
             f'<div class="dict-top"><span class="dict-sym">{esc(e["symbol"])}</span>'
             f'<span class="dict-mark" aria-hidden="true">{e["mark"]}</span>'
-            f'<span class="dict-stage">{esc(st["name_ko"])} · {esc(st["name"])}</span></div>'
-            f'<h4 class="dict-name">{esc(e["name_ko"])} <small>{esc(e["name_en"])}</small></h4>'
+            f'<span class="dict-stage">{esc(fam["name_ko"])} · {esc(fam["name"])}</span></div>'
+            f'<h4 class="dict-name">{esc(e["name_ko"])} <small>{esc(e["name_en"])} · {esc(e["latin"])}</small></h4>'
             f'<dl class="dict-dl">'
+            f'<div><dt>향의 묘사</dt><dd>{esc(e["character_ko"])}</dd></div>'
+            f'<div><dt>첫 향 · 남는 향</dt><dd>{esc(e["top_note_ko"])} → {esc(e["dry_note_ko"])}</dd></div>'
+            f'<div><dt>어울리는 순간</dt><dd>{esc(e["moment_ko"])}</dd></div>'
+            f'<div><dt>주의</dt><dd>{esc(e["caution_ko"])}</dd></div>'
+            f'<div><dt>대표 성분</dt><dd>{esc(chems)}</dd></div>'
             f'<div><dt>원천</dt><dd>{esc(e["source_ko"])}</dd></div>'
-            f'<div><dt>대표 휘발성 성분</dt><dd>{esc(chems)}</dd></div>'
-            f'<div><dt>향의 결</dt><dd>{esc(e["character_ko"])}</dd></div>'
-            f'<div><dt>사우나 · 온천 맥락</dt><dd>{esc(e["context_ko"])}</dd></div>'
             f"</dl></article>"
         )
     return "".join(out)
@@ -1054,39 +1078,53 @@ def build_home():
   <div class="wrap">
     <div class="scent-head">
       <div>
-        <p class="kicker kicker--light"><span class="rule"></span>THE LÖYLY SCENT TABLE · OLFACTIVE TAXONOMY · V1.0</p>
+        <p class="kicker kicker--light"><span class="rule"></span>THE LÖYLY SAUNA OIL TABLE · OLFACTIVE TAXONOMY · V2.0</p>
         <h2 class="mega mega--scent" id="scent-title">
-          <span class="heavy">SELECT ANY ELEMENT</span>
+          <span class="heavy">SELECT ANY OIL</span>
           <span class="thin">TO EXPLORE IT</span>
         </h2>
       </div>
       <div class="scent-intro">
-        <p>향 {len(SCENT_ELEMENTS)}종. 날아가는 속도로 나눴습니다. 타일을 누르면 원천과 성분이 열립니다.</p>
-        <ul class="legend" aria-label="휘발 단계 범례">
-          {''.join(f'<li class="lg lg--{s["key"]}"><i aria-hidden="true">{s["mark"]}</i>{esc(s["name"])} <span>{esc(s["name_ko"])}</span></li>' for s in SCENT["stages"])}
+        <p>사우나에 어울리는 에센셜 오일 {len(SCENT_ELEMENTS)}종. 계열로 나눴습니다. 타일을 누르면 향의 묘사와 첫 향·남는 향, 어울리는 사우나 순간이 열립니다.</p>
+        <ul class="legend" aria-label="오일 계열 범례">
+          {''.join(f'<li class="lg lg--f-{f["key"]}"><i aria-hidden="true">{f["mark"]}</i>{esc(f["name_ko"])} <span>{esc(f["name"])}</span></li>' for f in SCENT["families"])}
         </ul>
       </div>
+    </div>
+
+    <div class="scent-filter" role="group" aria-label="오일 계열 필터와 검색">
+      <div class="sf-chips" id="scentFamilyChips">
+        <button type="button" class="chip chip--scent is-on" data-sf="all">전체 <span class="n">{len(SCENT_ELEMENTS)}</span></button>
+        {''.join(f'<button type="button" class="chip chip--scent" data-sf="{f["key"]}">{esc(f["name_ko"])} <span class="n">{sum(1 for e in SCENT_ELEMENTS if e["family"] == f["key"])}</span></button>' for f in SCENT["families"])}
+      </div>
+      <div class="sf-search">
+        <label class="sr-only" for="scentSearch">오일 검색</label>
+        <input id="scentSearch" type="search" autocomplete="off" spellcheck="false" placeholder="오일 이름·향·학명 검색 (예: 편백, 시트러스, Eucalyptus)">
+        <button type="button" class="chip chip--scent sf-clear" id="scentSearchClear" hidden>× 지우기</button>
+      </div>
+      <p class="sf-status" id="scentFilterStatus" role="status" aria-live="polite"></p>
     </div>
 
     <div class="scent-layout">
       <div class="scent-grid" role="listbox" aria-label="사우나 · 숲 향기 원소표 — 타일을 눌러 원소를 살펴보세요">
         {scent_tiles()}
       </div>
-      <aside class="scent-detail" id="scentDetail" data-stage="{SCENT_ELEMENTS[0]['stage']}" aria-label="향기 원소 상세">
+      <aside class="scent-detail" id="scentDetail" data-stage="{SCENT_ELEMENTS[0]['stage']}" data-family="{SCENT_ELEMENTS[0]['family']}" aria-label="사우나 오일 상세">
         {scent_panels()}
       </aside>
     </div>
 
     <div class="scent-foot">
-      <p><strong>읽는 법</strong> — 휘발 단계(Top · Heart · Base · Earth/Smoke)는 대표 성분의 일반적인 증발 거동과 후각적 인상을 바탕으로 한 이 표의 분류이며, 엄밀한 물리·화학 상수가 아닙니다.
-        이 표는 향의 화학과 후각 설명을 위한 것이고, 치료·예방 등 의학적 효능을 뜻하지 않습니다.
+      <p><strong>읽는 법</strong> — 계열(침엽·수목 / 시트러스 / 허브·쿨링 / 수지·우디)과 첫 향·남는 향 구분은 향의 인상을 정리한 편의상 분류이며, 엄밀한 물리·화학 상수가 아닙니다.
+        이 표는 향의 설명을 위한 것이고, 치료·예방 등 의학적 효능을 뜻하지 않습니다. 에센셜 오일 원액을 피부에 직접 바르거나 돌 위에 그대로 붓지 말고, 사우나 로일리에는 물에 희석한 소량만 쓰세요.
+        {''.join(f'<span class="scent-safety-line">{esc(x)}</span>' for x in SCENT.get('safety', []))}
         기계 판독용 데이터: <a href="data/scent_elements.json" download>data/scent_elements.json</a> · 라이선스 CC BY 4.0.</p>
     </div>
 
     <div class="scent-dictionary" aria-labelledby="dict-title">
       <div class="dict-head">
-        <h3 id="dict-title">SCENT ELEMENTS <span>전체 원소 사전</span></h3>
-        <p>스크립트 없이도 읽히도록 {len(SCENT_ELEMENTS)}종 원소의 원천 · 성분 · 향의 결 · 맥락을 모두 적었습니다.</p>
+        <h3 id="dict-title">SAUNA OILS <span>전체 오일 사전</span></h3>
+        <p>스크립트 없이도 읽히도록 {len(SCENT_ELEMENTS)}종 오일의 학명 · 향의 묘사 · 첫 향과 남는 향 · 어울리는 순간 · 주의사항을 모두 적었습니다.</p>
       </div>
       <div class="dict-grid">{scent_dictionary()}</div>
     </div>
@@ -1180,7 +1218,7 @@ def build_home():
 
 <section class="p-quote" aria-label="선언">
   <div class="wrap">
-    <blockquote class="p-quote-text">돌에 물을 부으면 증기가 오릅니다.<br>그 짧은 숨결을, 향의 이름으로 적어 둡니다.</blockquote>
+    <blockquote class="p-quote-text">돌은 침묵하고, 물은 흐릅니다. 둘이 부딪혀<br>피어오르는 짧은 안개, 인간은 그 사라짐의 흔적을 향으로 기억합니다.</blockquote>
     <p class="p-quote-by">THE LÖYLY SAUNA GUIDE — 사우나와 향의 기록</p>
   </div>
 </section>
@@ -1197,7 +1235,7 @@ def build_home():
   <div class="wrap">
     <div class="p-sec-head">
       <h2 class="p-sec-title" id="guides-title">Guides &amp; regions</h2>
-      <p class="p-sec-note">가기 전에 읽는 안내서 두 편. 지역별 추천 페이지.</p>
+      <p class="p-sec-note">가기 전에 읽는 안내서와 걷기·캠핑 가이드. 지역별 추천 페이지.</p>
     </div>
     <div class="p-rows">
       <a class="p-row" href="guide/private-sauna/">
@@ -1209,6 +1247,16 @@ def build_home():
         <span class="p-row-no">02</span>
         <span class="p-row-main"><span class="p-row-title">향 조합 · 향수 만들기 가이드 &amp; 인터랙티브 블렌더</span><span class="p-row-desc">향 두세 가지를 섞어 보는 블렌더. 레시피 여섯 편.</span></span>
         <span class="p-row-cat">GUIDE</span><span class="p-row-go" aria-hidden="true">→</span>
+      </a>
+      <a class="p-row" href="trekking/">
+        <span class="p-row-no">03</span>
+        <span class="p-row-main"><span class="p-row-title">국내 트레킹 코스 {TREK_TOTAL}선 — 걷고 나면 사우나가 가까이</span><span class="p-row-desc">국립공원·둘레길·올레길·숲길. 코스별 거리·난이도·가까운 사우나.</span></span>
+        <span class="p-row-cat">TREK</span><span class="p-row-go" aria-hidden="true">→</span>
+      </a>
+      <a class="p-row" href="camping/">
+        <span class="p-row-no">04</span>
+        <span class="p-row-main"><span class="p-row-title">국내 캠핑지 {CAMP_TOTAL}곳 — 국립 {CAMP_COUNT['국립']} · 공립 {CAMP_COUNT['공립']} · 사립 {CAMP_COUNT['사립']}</span><span class="p-row-desc">국립공원 야영장부터 공립·사립 유명 캠핑장까지. 예약처와 가까운 사우나.</span></span>
+        <span class="p-row-cat">CAMP</span><span class="p-row-go" aria-hidden="true">→</span>
       </a>
     </div>
     {region_links_html("")}
@@ -1262,31 +1310,80 @@ def build_home():
 (function(){
   var btns = Array.prototype.slice.call(document.querySelectorAll('.scent-grid .el'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('#scentDetail .sd-panel'));
+  var dicts = Array.prototype.slice.call(document.querySelectorAll('.dict-grid .dict-item'));
+  var chips = Array.prototype.slice.call(document.querySelectorAll('#scentFamilyChips [data-sf]'));
+  var searchEl = document.getElementById('scentSearch');
+  var clearEl = document.getElementById('scentSearchClear');
+  var statusEl = document.getElementById('scentFilterStatus');
   if (!btns.length) return;
+  var sf = { fam: 'all', q: '' };
   function select(id, scroll) {
     btns.forEach(function(b){
       var on = b.getAttribute('data-el') === id;
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    var stage = '';
-    panels.forEach(function(p){ var on = p.getAttribute('data-panel') === id; p.hidden = !on; if (on) stage = p.getAttribute('data-stage') || ''; });
+    var stage = '', fam = '';
+    panels.forEach(function(p){ var on = p.getAttribute('data-panel') === id; p.hidden = !on; if (on) { stage = p.getAttribute('data-stage') || ''; fam = p.getAttribute('data-family') || ''; } });
     var d0 = document.getElementById('scentDetail');
     if (d0 && stage) d0.setAttribute('data-stage', stage);
+    if (d0 && fam) d0.setAttribute('data-family', fam);
     if (scroll && window.matchMedia('(max-width: 1200px)').matches) {
       var d = document.getElementById('scentDetail');
       if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+  function applyFilter() {
+    var toks = sf.q ? sf.q.split(' ').filter(Boolean) : [];
+    var shown = [];
+    btns.forEach(function(b){
+      var ok = (sf.fam === 'all' || b.getAttribute('data-family') === sf.fam);
+      if (ok && toks.length) {
+        var h = b.getAttribute('data-search') || '';
+        for (var i = 0; i < toks.length; i++) { if (h.indexOf(toks[i]) === -1) { ok = false; break; } }
+      }
+      b.hidden = !ok;
+      if (ok) shown.push(b);
+    });
+    dicts.forEach(function(d){
+      var ok = (sf.fam === 'all' || d.getAttribute('data-family') === sf.fam);
+      if (ok && toks.length) {
+        var h = d.getAttribute('data-search') || '';
+        for (var i = 0; i < toks.length; i++) { if (h.indexOf(toks[i]) === -1) { ok = false; break; } }
+      }
+      d.hidden = !ok;
+    });
+    chips.forEach(function(c){ var on = c.getAttribute('data-sf') === sf.fam; c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    if (clearEl) clearEl.hidden = !sf.q;
+    if (statusEl) statusEl.textContent = (sf.fam === 'all' ? '전체' : ({needle:'침엽·수목',citrus:'시트러스',herb:'허브·쿨링',resin:'수지·우디'}[sf.fam] || sf.fam)) + ' · ' + shown.length + '종 오일' + (sf.q ? ' · “' + sf.q.trim() + '”' : '');
+    if (shown.length) {
+      var cur = shown.filter(function(b){ return b.classList.contains('is-on'); })[0];
+      if (!cur) select(shown[0].getAttribute('data-el'), false);
     }
   }
   btns.forEach(function(b, i){
     b.addEventListener('click', function(){ select(b.getAttribute('data-el'), true); });
     b.addEventListener('keydown', function(ev){
       var k = ev.key, n = null;
-      if (k === 'ArrowRight' || k === 'ArrowDown') n = btns[(i + 1) % btns.length];
-      else if (k === 'ArrowLeft' || k === 'ArrowUp') n = btns[(i - 1 + btns.length) % btns.length];
+      var vis = btns.filter(function(x){ return !x.hidden; });
+      var idx = vis.indexOf(b);
+      if (k === 'ArrowRight' || k === 'ArrowDown') n = vis[(idx + 1) % vis.length];
+      else if (k === 'ArrowLeft' || k === 'ArrowUp') n = vis[(idx - 1 + vis.length) % vis.length];
       if (n) { ev.preventDefault(); n.focus(); select(n.getAttribute('data-el'), false); }
     });
   });
+  chips.forEach(function(c){
+    c.addEventListener('click', function(){ sf.fam = c.getAttribute('data-sf'); applyFilter(); });
+  });
+  if (searchEl) searchEl.addEventListener('input', function(){
+    sf.q = String(searchEl.value || '').toLowerCase().replace(/\\s+/g, ' ').trim();
+    applyFilter();
+  });
+  if (clearEl) clearEl.addEventListener('click', function(){
+    if (searchEl) searchEl.value = '';
+    sf.q = ''; applyFilter(); if (searchEl) searchEl.focus();
+  });
+  applyFilter();
 })();
 (function(){
   /* 메인 타일 시간별 교체 — 현재 시각의 시간(hour)을 시드로 결정적으로 고른다.
@@ -1739,6 +1836,29 @@ def map_item_html(e):
     )
 
 
+def map_extra_item_html(e):
+    """정적 목록 — 트레킹 코스·캠핑지 (JS 없이 읽히는 섹션)."""
+    iid = e["id"]
+    if e["_kind"] == "trek":
+        tag = f'<span class="tag tag--trek">트레킹 · {esc(e["difficulty"])}</span>'
+        facts = [f'<span>{e["distance_km"]:g}km</span>', f'<span>{esc(e["duration"])}</span>', f'<span>계절 · {esc(e["season"])}</span>']
+        desc = e["highlight"]
+        link = f'<a class="goto goto--book" href="{attr(e["official_url"])}" target="_blank" rel="noopener">공식 안내 →</a>'
+    else:
+        tag = f'<span class="tag tag--camp">캠핑 · {esc(e["ownership"])}</span>'
+        facts = [f'<span>{esc(e["camp_type"])}</span>', f'<span>예약 · {esc(e["booking_info"])}</span>']
+        desc = e["highlight"]
+        link = f'<a class="goto goto--book" href="{attr(e["official_url"])}" target="_blank" rel="noopener">공식·예약 페이지 →</a>'
+    return (
+        f'<li class="dir-item" id="place-{iid}">'
+        f'<div class="dir-item-top"><h5>{esc(e["name"])}</h5>{tag}'
+        f'<span class="loc">{esc(e["area"])}</span></div>'
+        f'<p>{esc(desc)}</p>'
+        f'<div class="facts">{"".join(facts)}</div>'
+        f'<div class="dir-acts">{link} <button type="button" class="goto" data-goto="{iid}">지도에서 위치 보기 ↑</button></div></li>'
+    )
+
+
 def build_map():
     title = f"사우나 추천 — 개인 사우나·프라이빗 사우나 전국 {len(KR_SAUNAS)}곳·온천·자연휴양림 {KR_TOTAL}곳, 해외 5개국 {OV_TOTAL}곳 | {NAME_KO}"
     title = title.replace("&amp;", "&")
@@ -1814,11 +1934,13 @@ def build_map():
         tabs.append(f'<button type="button" class="rtab{" is-on" if cc == "kr" else ""}" data-region="{cc}" role="tab" aria-selected="{"true" if cc == "kr" else "false"}">{CCNAME[cc]} <span class="n">{CC_COUNT[cc]}</span></button>')
     # korea chips
     kf = [
-        ("all", "전체", KR_TOTAL),
+        ("all", "전체", KR_TOTAL + TREK_TOTAL + CAMP_TOTAL),
         ("sauna", "프라이빗 사우나", len(KR_SAUNAS)),
         ("forest", "자연휴양림", len(KR_FORESTS)),
         ("onsen", "온천", len(KR_ONSEN_ALL)),
         ("hotel", "스파 호텔", len(KR_HOTELS)),
+        ("trek", "트레킹", TREK_TOTAL),
+        ("camp", "캠핑", CAMP_TOTAL),
     ]
     kchips = "".join(
         f'<button type="button" class="chip{" is-on" if k == "all" else ""}" data-kf="{k}">{lab} <span class="n">{n}</span></button>'
@@ -1828,6 +1950,9 @@ def build_map():
     jpchips = f'<button type="button" class="chip is-on" data-jp="all">전체 <span class="n">{CC_COUNT["jp"]}</span></button>' + "".join(
         f'<button type="button" class="chip" data-jp="{k}">{OV_KIND[k]} <span class="n">{jp_counts[k]}</span></button>'
         for k in ("onsen", "sauna", "spa")
+    )
+    campchips = '<button type="button" class="chip is-on" data-camp="전체">전체 <span class="n">' + str(CAMP_TOTAL) + '</span></button>' + "".join(
+        f'<button type="button" class="chip" data-camp="{o}">{o} <span class="n">{CAMP_COUNT[o]}</span></button>' for o in OWNERSHIPS
     )
 
     land = "".join(f'<path class="land" d="{attr(d)}"/>' for d in MAPDATA["korea"]["land"])
@@ -1849,6 +1974,12 @@ def build_map():
         dir_html.append(f'<div class="dir-group"><h4>{lab} — {n}곳</h4><ul class="dir-list">')
         dir_html.append("".join(map_item_html(e) for e in entries))
         dir_html.append("</ul></div>")
+    dir_html.append('<div class="dir-group"><h4>국내 트레킹 코스 — ' + str(TREK_TOTAL) + '개(사우나 통계와 별도)</h4><ul class="dir-list">')
+    dir_html.append("".join(map_extra_item_html(dict(c, _kind="trek")) for c in TREK_COURSES))
+    dir_html.append("</ul></div>")
+    dir_html.append('<div class="dir-group"><h4>국내 캠핑지 — ' + str(CAMP_TOTAL) + '곳(국립 ' + str(CAMP_COUNT["국립"]) + ' · 공립 ' + str(CAMP_COUNT["공립"]) + ' · 사립 ' + str(CAMP_COUNT["사립"]) + ', 사우나 통계와 별도)</h4><ul class="dir-list">')
+    dir_html.append("".join(map_extra_item_html(dict(c, _kind="camp")) for c in CAMP_SITES))
+    dir_html.append("</ul></div>")
     dir_html.append("</div>")
 
     cc_blurb = {
@@ -1914,6 +2045,9 @@ def build_map():
           <div class="chips" id="jpFilters" role="group" aria-label="일본 분류" hidden>
             {jpchips}
           </div>
+          <div class="chips" id="campFilters" role="group" aria-label="캠핑 구분" hidden>
+            {campchips}
+          </div>
           <div class="book-filter">
             <button type="button" class="chip chip--book" id="bookOnly" aria-pressed="false"><span class="bf-mark" aria-hidden="true">○</span>예약 가능만 보기 <span class="n">{book_total}</span></button>
             <span class="book-filter-hint">예약 링크 또는 예약제로 확인된 곳만 표시</span>
@@ -1923,7 +2057,10 @@ def build_map():
             <span><i class="lg-forest"></i>자연휴양림·치유의 숲</span>
             <span><i class="lg-onsen"></i>온천·온천지구</span>
             <span><i class="lg-hotel"></i>스파 호텔</span>
+            <span><i class="lg-trek"></i>트레킹 코스</span>
+            <span><i class="lg-camp"></i>캠핑지(국립·공립·사립)</span>
           </div>
+          <p class="map-breakdown" id="mapBreakdown">사우나·온천·스파·휴양림 {KR_TOTAL}곳 · 트레킹 {TREK_TOTAL}개 코스 · 캠핑 {CAMP_TOTAL}곳(국립 {CAMP_COUNT['국립']}·공립 {CAMP_COUNT['공립']}·사립 {CAMP_COUNT['사립']}) — 트레킹·캠핑은 사우나 통계와 따로 셉니다.</p>
           <div class="legend" id="legendOv" hidden>
             <span><i class="lg-onsen"></i>온천</span>
             <span><i class="lg-sauna"></i>사우나</span>
@@ -2038,6 +2175,22 @@ def build_map():
         "places": [booking_fields(p) for p in PLACES],
         "springs": [booking_fields(s) for s in SPRINGS],
         "overseas": [booking_fields(o) for o in OVERSEAS],
+        "trekking": [
+            {"id": c["id"], "name": c["name"], "kind": "trek", "region": c["region"], "area": c["area"],
+             "lat": c["lat"], "lng": c["lng"], "distance_km": c["distance_km"], "duration": c["duration"],
+             "difficulty": c["difficulty"], "highlight": c["highlight"], "season": c["season"],
+             "official_url": c["official_url"], "official_label": c.get("official_label", ""),
+             "nearby_sauna": c.get("nearby_sauna", [])}
+            for c in TREK_COURSES
+        ],
+        "camping": [
+            {"id": c["id"], "name": c["name"], "kind": "camp", "ownership": c["ownership"], "region": c["region"],
+             "area": c["area"], "lat": c["lat"], "lng": c["lng"], "camp_type": c["camp_type"],
+             "highlight": c["highlight"], "official_url": c["official_url"], "booking_url": c["official_url"],
+             "booking_type": "official", "booking_info": c["booking_info"], "official_label": c.get("official_label", ""),
+             "nearby_sauna": c.get("nearby_sauna", [])}
+            for c in CAMP_SITES
+        ],
     }
     js = "window.LOYLY = " + json.dumps(map_js_obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
     (ASSETS / "js" / "map-data.js").write_text(js, encoding="utf-8")
@@ -2338,7 +2491,7 @@ def build_guide_private_sauna():
         ("열", "사우나실의 온도와 돌의 방식", "사우나실의 온도와 스토브의 방식. 전기인지 장작인지, 벤치가 몇 단인지에 따라 몸에 닿는 열의 결이 달라집니다. 같은 온도라도 높은 벤치일수록 뜨겁고 건조하게 느껴집니다.", "확인 포인트 — 온도 숫자보다 스토브 방식(전기·장작)과 벤치 높이"),
         ("습도", "건식 · 습식, 그리고 뢰일리의 빈도", "건식과 습식, 그리고 뢰일리(물 붓기)의 빈도. 돌에 물을 부을 때 피어오르는 증기가 방의 성격을 정합니다. 환기가 잦은 곳은 증기가 오래 머물지 않고, 습식 사우나는 처음부터 공기가 무겁습니다.", "확인 포인트 — 물을 붓는 방식과 환기 주기"),
         ("물", "냉수욕의 온도와 외기 공간", "냉수욕의 온도와 외기(야외) 공간의 유무. 사우나의 만족도는 다음에 들어가는 찬물에서 크게 갈립니다. 14℃ 콜드샤워처럼 온도를 밝혀 둔 곳이면 기대를 맞출 수 있습니다.", "확인 포인트 — 냉수욕 온도, 외기욕·수질 안내"),
-        ("향", "연기, 편백, 비흐타, 스팀", "장작 연기, 편백과 삼나무 벤치, 자작나무·노간주 비흐타, 유칼립투스 스팀. 공간을 채운 향은 사우나의 기억을 오래 남깁니다. 더 로일리 사우나 가이드의 향기 원소표 20종과 견주어 보면 취향을 좁히기 쉽습니다.", "확인 포인트 — 비흐타 제공 여부와 자체 향 사용 가능 여부"),
+        ("향", "연기, 편백, 비흐타, 스팀", "장작 연기, 편백과 삼나무 벤치, 자작나무·노간주 비흐타, 유칼립투스 스팀. 공간을 채운 향은 사우나의 기억을 오래 남깁니다. 더 로일리 사우나 가이드의 향기 원소표(사우나 오일 24종)와 견주어 보면 취향을 좁히기 쉽습니다.", "확인 포인트 — 비흐타 제공 여부와 자체 향 사용 가능 여부"),
         ("건축 비례", "방의 크기, 천장, 빛, 동선", "방의 크기와 수용 인원, 천장 높이, 빛이 드는 창, 사우나 밖 휴게실과 외기 공간의 동선. 사람이 적어도 비례가 좋은 방은 답답하지 않습니다. 독채·대관이면 이 비례를 온전히 혼자 쓰게 됩니다.", "확인 포인트 — 수용 인원, 휴게·야외 공간, 예약 단위"),
     ]
     crit_html = []
@@ -2425,7 +2578,7 @@ def build_guide_private_sauna():
 
     rel = [
         ("MAP · 사우나 지도", f"6개국 {ALL_TOTAL}곳 사우나·온천 지도", f"프라이빗 사우나 {len(KR_SAUNAS)}곳을 포함한 국내 {KR_TOTAL}곳과 해외 5개국 {OV_TOTAL}곳. 핀을 누르면 시설 설명과 길찾기가 열립니다.", f"{prefix}map/"),
-        ("GUIDE · 향 조합", "향 조합 · 향수 만들기 가이드", "향기 원소 20종을 섞어 보는 인터랙티브 블렌더와 실전 레시피 6선, 집에서 향수 만들기 기초.", f"{prefix}guide/scent-blending/"),
+        ("GUIDE · 향 조합", "향 조합 · 향수 만들기 가이드", "사우나 오일 24종을 섞어 보는 인터랙티브 블렌더와 실전 레시피 6선, 집에서 향수 만들기 기초.", f"{prefix}guide/scent-blending/"),
         ("JOURNAL 08 · 핀란드", "헬싱키, 스스로 불을 지피는 사우나 — 솜파사우나", "불을 지피는 공동 사우나와 연기 사우나의 공기를 기록했습니다.", f"{prefix}journal/sompasauna/"),
         ("JOURNAL 02 · 일본", "나가노 노지리호, 물이 식는 계절의 사우나", "호숫가의 통나무 사우나 — The Sauna의 3~5호동 3시간 대여 사례가 담긴 저널입니다.", f"{prefix}journal/nojiri/"),
         ("JOURNAL 01 · 핀란드", "헬싱키, 발트해를 품은 사우나 — 뢰일리", "항구 끝 사우나에서 바다로 이어지는 동선, 핀란드 사우나의 기준이 된 공간.", f"{prefix}journal/loyly/"),
@@ -2848,22 +3001,22 @@ def build_region_pages():
 
 SCENT_RECIPES = [
     {"name": "북유럽 자작나무 숲", "sub": "NORDIC BIRCH FOREST", "ids": ["pi", "ju", "bi"],
-     "why": "솔잎의 첫 향에 노간주 가지의 푸른 수지, 자작나무 껍질 타르의 잔향을 얹은 북유럽 사우나의 기본 구조 향입니다. 비흐타(솔가지) 향을 떠올리고 싶은 날에.",
+     "why": "솔잎의 첫 향에 노간주 가지의 푸른 수지, 자작나무의 가죽 같은 잔향을 얹은 북유럽 사우나의 기본 구조 향입니다. 비흐타(솔가지) 향을 떠올리고 싶은 날에.",
      "use": "사우나 로일리 — 물 1L에 4방울. 첫 향이 살짝 앞서고 잔향이 바닥을 받칩니다."},
-    {"name": "비 오는 편백 사우나", "sub": "RAINY HINOKI", "ids": ["hi", "ge", "ce"],
-     "why": "편백의 깨끗한 목향과 삼나무 벤치의 마른 잔향 사이에 비 온 뒤 흙내음(geosmin)을 미량으로 둡니다. 오래된 일본 목욕탕과 비 오는 날의 숲길을 닮았습니다.",
-     "use": "로일리·디퓨저 — 흙내음(비·흙)은 아주 적게, 1방울을 넘기지 않을 때 가장 자연스럽습니다."},
+    {"name": "비 오는 편백 사우나", "sub": "RAINY HINOKI", "ids": ["hi", "ce", "te"],
+     "why": "편백의 깨끗한 목향과 삼나무의 마른 잔향 사이에 티트리의 젖은 약초 향을 미량으로 둡니다. 비 오는 날의 일본 목욕탕과 숲길을 닮았습니다.",
+     "use": "사우나 로일리·디퓨저 — 티트리는 1방울을 넘기지 않을 때 가장 자연스럽습니다."},
     {"name": "시트러스 모닝 유칼립투스", "sub": "CITRUS MORNING EUCALYPTUS", "ids": ["li", "eu", "me"],
-     "why": "감귤 껍질의 밝은 단맛, 유칼립투스의 시원한 약초 향, 박하의 차가운 끝맺음. 모두 빠르게 날아가는 첫 향이라 아침 사우나와 냉수욕 전에 잘 어울립니다.",
+     "why": "라임 껍질의 밝은 산미, 유칼립투스의 시원한 약초 향, 페퍼민트의 차가운 끝맺음. 모두 빠르게 날아가는 첫 향이라 아침 사우나와 냉수욕 전에 잘 어울립니다.",
      "use": "사우나 로일리 — 물 1L에 4~5방울. 사우나에 들어가기 직전에 부으면 가장 선명합니다."},
-    {"name": "온천 유황과 삼나무", "sub": "SULFUR & CEDAR", "ids": ["su", "hi", "ce"],
-     "why": "유황천 특유의 광물 향에 편백과 삼나무의 목향을 겹췄습니다. 온천 마을에 도착한 순간의 공기를 실내에서 재현하는 조합입니다.",
-     "use": "디퓨저 — 유황은 극소량으로만. 개인 향수에는 권하지 않는 향의 결입니다."},
-    {"name": "스모키 저녁 휴식", "sub": "SMOKY EVENING", "ids": ["gu", "la", "sa", "bi"],
-     "why": "장작 연기(guaiacol)와 자작나무의 가죽 같은 무게를, 라벤더의 부드러운 몸통 향과 백단의 크리미한 잔향으로 감쌉니다. 연기 사우나(savusauna) 뒤의 저녁에.",
-     "use": "디퓨저·개인 향수 — 연기는 0.5mL 이하로 두면 방을 태우지 않고 저녁의 공기만 남습니다."},
+    {"name": "수지와 편백, 저녁 사우나", "sub": "FRANKINCENSE & HINOKI", "ids": ["fr", "hi", "ce"],
+     "why": "프랑킨센스 수지의 달콤하고 스모키한 향에 편백의 맑은 목향과 삼나무의 마른 잔향을 겹쳤습니다. 저녁 마지막 세션의 공기에 어울립니다.",
+     "use": "디퓨저·사우나 로일리 — 수지는 소량으로, 물 1L에 3방울 정도."},
+    {"name": "스모키 저녁 휴식", "sub": "SMOKY EVENING", "ids": ["bi", "la", "sa"],
+     "why": "자작나무의 연기 낀 가죽 향을 라벤더의 부드러운 몸통 향과 샌달우드의 크리미한 잔향으로 감쌉니다. 연기 사우나(savusauna) 뒤의 저녁에.",
+     "use": "디퓨저 — 자작나무 타르 성분은 0.5mL 이하로 두면 방을 태우지 않고 저녁의 공기만 남습니다."},
     {"name": "허브 민트 쿨다운", "sub": "HERB MINT COOLDOWN", "ids": ["me", "ro", "la"],
-     "why": "박하의 차가운 첫 향, 로즈마리의 날카로운 초록빛, 라벤더의 낮은 온도. 사우나와 냉수욕 사이를 이어 주는 휴게실에 어울리는 허브 조합입니다.",
+     "why": "페퍼민트의 차가운 첫 향, 로즈마리의 날카로운 초록빛, 라벤더의 낮은 온도. 사우나와 냉수욕 사이를 이어 주는 휴게실에 어울리는 허브 조합입니다.",
      "use": "사우나 로일리 — 물 1L에 3방울. 냉수욕 직전 스팀에 올려도 좋습니다."},
 ]
 DEFAULT_BLEND = ["pi", "ju", "bi"]
@@ -2947,7 +3100,7 @@ def build_guide_scent_blending():
     _scent_cand_total = len(_s1) + len(_s2) + len(_s3) + len(_s5)
     title = "향 · 향 조합 · 향수 만들기 가이드 — 인터랙티브 향 블렌더 | 더 로일리 사우나 가이드"
     desc = (
-        "향기 원소 20종을 2~4개 골라 Top·Heart·Base 비율과 추천 용도를 보는 인터랙티브 향 조합 블렌더, "
+        "사우나 에센셜 오일 24종을 2~4개 골라 첫 향·몸통 향·잔향 비율과 추천 용도를 보는 인터랙티브 향 조합 블렌더, "
         "실전 향 조합 레시피 6선, 부향률·숙성·안전까지 담은 집에서 향수 만들기 기초를 정리한 더 로일리 사우나 가이드."
     )
     init_text = blend_texts(DEFAULT_BLEND)
@@ -3040,7 +3193,7 @@ def build_guide_scent_blending():
     )
 
     rel = [
-        ("SCENT TABLE · 홈", "LÖYLY SCENT TABLE — 사우나 · 숲 향기 원소표", "사우나·온천·숲의 향기 요소 20종을 원천·휘발성 성분·향의 결로 정리한 원소표와 원소별 상세.", f"{prefix}#scent-table"),
+        ("SCENT TABLE · 홈", "LÖYLY SCENT TABLE — 사우나 · 숲 향기 원소표", "사우나에 어울리는 에센셜 오일 24종을 계열·향의 묘사·첫 향과 남는 향으로 정리한 오일 원소표와 오일별 상세.", f"{prefix}#scent-table"),
         ("GUIDE · 사우나 추천", "사우나 추천 · 개인 사우나 · 프라이빗 사우나 가이드", f"열·습도·물·향·건축 비례 다섯 기준과 체크리스트, 지도에서 고른 프라이빗 사우나 후보 {_scent_cand_total}곳.", f"{prefix}guide/private-sauna/"),
         ("MAP · 사우나 지도", f"6개국 {ALL_TOTAL}곳 사우나·온천 지도", f"향을 찾아갈 수 있는 실제 공간 — 전국 {KR_TOTAL}곳과 해외 5개국 {OV_TOTAL}곳.", f"{prefix}map/"),
         ("JOURNAL 08 · 핀란드", "헬싱키, 스스로 불을 지피는 사우나 — 솜파사우나", "장작 연기와 그을린 나무 냄새가 가득한 공동 사우나의 기록.", f"{prefix}journal/sompasauna/"),
@@ -3064,7 +3217,7 @@ def build_guide_scent_blending():
     howto = {
         "@context": "https://schema.org", "@type": "HowTo",
         "name": "집에서 향수 만들기 — 향 조합과 부향률 기초",
-        "description": "향기 원소 20종 중 2~4개를 골라 향을 조합하고, 부향률에 따라 오 드 코롱·오 드 뚜왈렛·오 드 퍼퓸을 만들어 숙성하는 순서입니다.",
+        "description": "사우나 오일 24종 중 2~4개를 골라 향을 조합하고, 부향률에 따라 오 드 코롱·오 드 뚜왈렛·오 드 퍼퓸을 만들어 숙성하는 순서입니다.",
         "totalTime": "P28D",
         "supply": ["향료(에센셜 오일 블렌드)", "향수용 에탄올(95% 이상) 또는 캐리어 오일", "스프레이 또는 롤온 용기", "라벨"],
         "tool": ["전자저울 또는 방울 계량 도구", "스포이트", "작은 유리병"],
@@ -3099,7 +3252,7 @@ def build_guide_scent_blending():
     <h1 class="page-mega"><span class="heavy">SCENT BLENDING</span><span class="thin">&amp; PERFUME AT HOME</span></h1>
     <p class="page-ko">향 · 향 조합 · 향수 만들기 가이드 &amp; 인터랙티브 블렌더</p>
     <p class="lede">향은 하나로 완성되지 않습니다. 빠르게 날아가는 첫 향(Top), 방의 성격을 정하는 몸통 향(Heart), 오래 남는 잔향(Base),
-      그리고 미량으로 공간을 기억하게 하는 대지·연기(Earth/Smoke). 더 로일리 사우나 가이드(로일리 클럽)의 <strong>향기 원소표 20종</strong>을 그대로 도구로 옮겨,
+      그리고 미량으로 공간을 기억하게 하는 대지·연기(Earth/Smoke). 더 로일리 사우나 가이드(로일리 클럽)의 <strong>사우나 오일 원소표 24종</strong>을 그대로 도구로 옮겨,
       <strong>향 조합</strong>을 직접 섞어 보고 <strong>향수 만들기</strong>의 부향률까지 이어지는 가이드입니다.</p>
     <div class="hero-cta">
       <a class="btn btn--ember" href="#blender">향 블렌더 열기 <span class="arr" aria-hidden="true">↓</span></a>
@@ -3141,7 +3294,7 @@ def build_guide_scent_blending():
       </div>
       <div class="sb-wrap">
         <div>
-          <div class="sb-grid" id="sbGrid" role="group" aria-label="향기 원소 20종 — 2~4개를 골라 향 조합 만들기">{tiles_html}</div>
+          <div class="sb-grid" id="sbGrid" role="group" aria-label="사우나 오일 24종 — 2~4개를 골라 향 조합 만들기">{tiles_html}</div>
           <p class="sb-hint">타일을 다시 누르면 선택이 해제됩니다 · 2~4개 · 최대 4개까지</p>
           <noscript><p class="sb-noscript">향 조합 블렌더는 자바스크립트로 동작합니다. 스크립트가 꺼져 있어도 아래의 ‘실전 향 조합 레시피 6선’은 그대로 읽고 따라 할 수 있습니다.</p></noscript>
         </div>
@@ -3186,7 +3339,7 @@ def build_guide_scent_blending():
       <div class="gd-head">
         <p class="eyebrow">03 · SIX RECIPES <span class="ko">실전 향 조합 레시피</span></p>
         <h2 id="gd-rec">실전 향 조합 레시피 6선</h2>
-        <p>향기 원소표 20종의 코드로 만든 여섯 가지 조합입니다. 각 카드의 비율 막대는 블렌더와 같은 규칙(첫 향 1.5 · 몸통 향 1.2 · 잔향 0.8 · 대지 0.5 가중)으로 계산한 예시이며,
+        <p>사우나 오일 원소표 24종의 코드로 만든 여섯 가지 조합입니다. 각 카드의 비율 막대는 블렌더와 같은 규칙(첫 향 1.5 · 몸통 향 1.2 · 잔향 0.8 · 대지 0.5 가중)으로 계산한 예시이며,
           스크립트 없이도 그대로 읽고 따라 할 수 있습니다.</p>
       </div>
       <div class="rec-grid">{''.join(rec_cards)}</div>
@@ -3798,6 +3951,244 @@ def build_terms():
 
 
 # ------------------------------------------------------------------ sitemap / rss / robots / 404
+# ------------------------------------------------------------------ TREKKING / CAMPING pages
+TK_REGION_ORDER = ["서울", "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"]
+
+
+def _tk_regions(courses):
+    found = {c["region"] for c in courses}
+    return [r for r in TK_REGION_ORDER if r in found] + sorted(found - set(TK_REGION_ORDER))
+
+
+def _nearby_html(items) -> str:
+    if not items:
+        return ""
+    links = "".join(
+        f'<a href="../map/?place={attr(n["id"])}">{esc(n["name"])} <small>{n["km"]:g}km</small></a>'
+        for n in items
+    )
+    return f'<p class="tk-near"><span>가까운 사우나·온천</span>{links}</p>'
+
+
+def trek_card_html(c, i) -> str:
+    return (
+        f'<article class="tk-card" id="course-{c["id"]}" data-region="{attr(c["region"])}" data-diff="{attr(c["difficulty"])}">'
+        f'<div class="tk-top"><span class="tk-no">{i + 1:02d}</span>'
+        f'<span class="tk-tag tk-tag--{ {"쉬움": "easy", "보통": "mid", "어려움": "hard"}[c["difficulty"]] }">{esc(c["difficulty"])}</span>'
+        f'<span class="tk-region">{esc(c["area"])}</span></div>'
+        f'<h3 class="tk-name">{esc(c["name"])}</h3>'
+        f'<p class="tk-hl">{esc(c["highlight"])}</p>'
+        f'<dl class="tk-facts">'
+        f'<div><dt>거리</dt><dd>{c["distance_km"]:g}km</dd></div>'
+        f'<div><dt>시간</dt><dd>{esc(c["duration"])}</dd></div>'
+        f'<div><dt>계절</dt><dd>{esc(c["season"])}</dd></div></dl>'
+        f'{_nearby_html(c.get("nearby_sauna", []))}'
+        f'<div class="tk-acts">'
+        f'<a class="goto goto--book" href="{attr(c["official_url"])}" target="_blank" rel="noopener">공식 안내 ↗</a>'
+        f'<a class="goto" href="../map/?place={attr(c["id"])}">지도에서 보기 ↑</a></div>'
+        f'<p class="tk-src">{esc(c.get("official_label", "공식 안내"))}</p>'
+        f'</article>'
+    )
+
+
+def camp_card_html(c, i) -> str:
+    own_cls = {"국립": "nat", "공립": "pub", "사립": "pri"}[c["ownership"]]
+    return (
+        f'<article class="tk-card cp-card" id="camp-{c["id"]}" data-region="{attr(c["region"])}" data-own="{attr(c["ownership"])}">'
+        f'<div class="tk-top"><span class="tk-no">{i + 1:02d}</span>'
+        f'<span class="cp-own cp-own--{own_cls}">{esc(c["ownership"])}</span>'
+        f'<span class="tk-region">{esc(c["area"])}</span></div>'
+        f'<h3 class="tk-name">{esc(c["name"])}</h3>'
+        f'<p class="cp-type">{esc(c["camp_type"])}</p>'
+        f'<p class="tk-hl">{esc(c["highlight"])}</p>'
+        f'<dl class="tk-facts"><div><dt>예약처</dt><dd>{esc(c["booking_info"])}</dd></div></dl>'
+        f'{_nearby_html(c.get("nearby_sauna", []))}'
+        f'<div class="tk-acts">'
+        f'<a class="goto goto--book" href="{attr(c["official_url"])}" target="_blank" rel="noopener">공식·예약 페이지 ↗</a>'
+        f'<a class="goto" href="../map/?place={attr(c["id"])}">지도에서 보기 ↑</a></div>'
+        f'<p class="tk-src">{esc(c.get("official_label", "공식 안내"))}</p>'
+        f'</article>'
+    )
+
+
+def build_trekking():
+    url = absurl("trekking/")
+    title = f"국내 트레킹 코스 추천 — 국립공원·숲길·둘레길·올레길 {TREK_TOTAL}선 | {NAME_KO}"
+    desc = (
+        f"국립공원공단·산림청·제주·지자체 공식 안내로 고른 국내 유명 트레킹 코스 {TREK_TOTAL}곳. "
+        "설악산 울산바위, 오대산 선재길, 한라산, 지리산 둘레길, 사려니숲길, 제주 올레길, 내장산, 주왕산, 변산반도 등 "
+        "코스별 거리·시간·난이도·계절과 가까운 사우나·온천을 함께 안내합니다."
+    )
+    keywords = "트레킹 코스, 등산 코스 추천, 국내 트레킹, 설악산 울산바위, 오대산 선재길, 한라산 어리목, 지리산 둘레길, 제주 올레길, 사려니숲길, 내장산, 주왕산, 변산반도, 사우나 여행"
+    regions = _tk_regions(TREK_COURSES)
+    reg_chips = '<button type="button" class="chip is-on" data-tk-reg="all">전체 <span class="n">' + str(TREK_TOTAL) + '</span></button>' + "".join(
+        f'<button type="button" class="chip" data-tk-reg="{attr(r)}">{esc(r)} <span class="n">{sum(1 for c in TREK_COURSES if c["region"] == r)}</span></button>'
+        for r in regions
+    )
+    diff_chips = "".join(
+        f'<button type="button" class="chip{" is-on" if d == "전체" else ""}" data-tk-diff="{attr(d)}">{esc(d)} <span class="n">{TREK_TOTAL if d == "전체" else sum(1 for c in TREK_COURSES if c["difficulty"] == d)}</span></button>'
+        for d in ["전체", "쉬움", "보통", "어려움"]
+    )
+    cards = "".join(trek_card_html(c, i) for i, c in enumerate(TREK_COURSES))
+    items = [
+        {"@type": "ListItem", "position": i + 1, "name": c["name"], "url": f"{url}#course-{c['id']}",
+         "item": {"@type": "TouristAttraction", "name": c["name"], "description": c["highlight"],
+                  "address": c["area"], "geo": {"@type": "GeoCoordinates", "latitude": c["lat"], "longitude": c["lng"]},
+                  "url": c["official_url"]}}
+        for i, c in enumerate(TREK_COURSES)
+    ]
+    webpage = {"@context": "https://schema.org", "@type": "WebPage", "@id": url, "url": url, "name": title, "description": desc,
+               "inLanguage": "ko-KR", "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{BASE}/"},
+               "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
+                   {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{BASE}/"},
+                   {"@type": "ListItem", "position": 2, "name": "트레킹 코스", "item": url}]}}
+    itemlist = {"@context": "https://schema.org", "@type": "ItemList", "name": f"국내 트레킹 코스 {TREK_TOTAL}선", "url": url,
+                "numberOfItems": len(items), "itemListElement": items}
+    h = head(title=title, desc=desc, canonical=url, prefix="../", og_image="assets/images/og/og-default.jpg",
+             jsonld=[webpage, itemlist], keywords=keywords)
+    body = f"""
+<section class="page-head">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="kicker kicker--light"><span class="rule"></span>TREKKING · 사우나와 함께 걷는 길</p>
+    <h1 class="page-mega"><span class="heavy">TREK &amp; SOAK</span><span class="thin">{TREK_TOTAL} COURSES</span></h1>
+    <p class="page-ko">국내 유명 트레킹 코스 {TREK_TOTAL}선 — 걷고 나면 사우나·온천이 가까이</p>
+    <p class="lede">국립공원공단·산림청·제주·지자체 공식 안내를 바탕으로 고른 트레킹 코스입니다. 설악산과 오대산, 지리산과 한라산, 내장산 단풍길과 제주 올레길까지 —
+      코스마다 거리·소요 시간·난이도·추천 계절과 <strong>가까운 사우나·온천</strong>을 함께 적었습니다.
+      카드의 <strong>공식 안내 ↗</strong>로 국립공원 탐방코스·지자체 안내를 확인하고, <strong>지도에서 보기 ↑</strong>를 누르면 <a href="../map/">사우나 지도</a>에 같은 위치가 표시됩니다.
+      코스의 거리와 시간은 기관의 공식 안내 기준이며 탐방로 통제·기상·계절 운영에 따라 달라질 수 있으니 출발 전 공식 안내에서 입산 시간과 통제 여부를 꼭 확인하세요.</p>
+  </div>
+</section>
+
+<section class="tk-sec" aria-label="트레킹 코스 목록">
+  <div class="wrap">
+    <div class="tk-filters">
+      <div class="chips" id="tkRegionChips" role="group" aria-label="지역 필터">{reg_chips}</div>
+      <div class="chips" id="tkDiffChips" role="group" aria-label="난이도 필터">{diff_chips}</div>
+      <p class="tk-status" id="tkStatus" role="status" aria-live="polite">전체 {TREK_TOTAL}개 코스</p>
+    </div>
+    <div class="tk-grid" id="tkGrid">{cards}</div>
+    <p class="tk-note">{esc(TREK["note"])} 함께 보기 · <a href="../camping/">국내 캠핑지 {CAMP_TOTAL}곳</a> · <a href="../map/">전국 사우나 지도</a> · <a href="../#scent-table">사우나 오일 원소표</a></p>
+  </div>
+</section>
+<script>
+(function(){{
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#tkGrid .tk-card'));
+  var regB = Array.prototype.slice.call(document.querySelectorAll('#tkRegionChips [data-tk-reg]'));
+  var difB = Array.prototype.slice.call(document.querySelectorAll('#tkDiffChips [data-tk-diff]'));
+  var st = document.getElementById('tkStatus');
+  var f = {{ reg: 'all', diff: '전체' }};
+  function apply(){{
+    var n = 0;
+    cards.forEach(function(c){{
+      var ok = (f.reg === 'all' || c.getAttribute('data-region') === f.reg) && (f.diff === '전체' || c.getAttribute('data-diff') === f.diff);
+      c.hidden = !ok; if (ok) n++;
+    }});
+    regB.forEach(function(b){{ var on = b.getAttribute('data-tk-reg') === f.reg; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }});
+    difB.forEach(function(b){{ var on = b.getAttribute('data-tk-diff') === f.diff; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }});
+    if (st) st.textContent = (f.reg === 'all' ? '전체' : f.reg) + ' · ' + f.diff + ' · ' + n + '개 코스';
+  }}
+  regB.forEach(function(b){{ b.addEventListener('click', function(){{ f.reg = b.getAttribute('data-tk-reg'); apply(); }}); }});
+  difB.forEach(function(b){{ b.addEventListener('click', function(){{ f.diff = b.getAttribute('data-tk-diff'); apply(); }}); }});
+  apply();
+}})();
+</script>
+"""
+    out = page_shell(prefix="../", active="trek", head_html=h, body=body, body_attrs='data-page="trekking"')
+    d = WEB / "trekking"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(out, encoding="utf-8")
+
+
+def build_camping():
+    url = absurl("camping/")
+    title = f"국내 캠핑장 추천 — 국립·공립·사립 캠핑지 {CAMP_TOTAL}곳 | {NAME_KO}"
+    desc = (
+        f"국립공원 야영장 {CAMP_COUNT['국립']}곳, 지자체 공립 캠핑장 {CAMP_COUNT['공립']}곳, 전국 유명 사립 캠핑장 {CAMP_COUNT['사립']}곳 — "
+        f"국립·공립·사립으로 나눠 정리한 국내 캠핑지 {CAMP_TOTAL}곳. "
+        "설악동·사기막·뱀사골·덕유대 국립공원 야영장, 자라섬·난지·노을·연곡 솔향기 공립 캠핑장, 가평·양평·포천·홍천·태안 유명 사립 캠핑장과 예약처·지도를 안내합니다."
+    )
+    keywords = "국내 캠핑장 추천, 캠핑장, 국립공원 야영장, 공립 캠핑장, 사립 캠핑장, 오토캠핑, 글램핑, 설악동 야영장, 자라섬 캠핑장, 난지 캠핑장, 노을 캠핑장, 연곡 솔향기, 가평 캠핑장, 양평 캠핑장, 포천 캠핑장, 태안 캠핑장"
+    regions = [r for r in TK_REGION_ORDER if any(c["region"] == r for c in CAMP_SITES)] + sorted({c["region"] for c in CAMP_SITES} - set(TK_REGION_ORDER))
+    own_chips = (
+        f'<button type="button" class="chip is-on" data-cp-own="전체">전체 <span class="n">{CAMP_TOTAL}</span></button>'
+        + "".join(f'<button type="button" class="chip" data-cp-own="{o}">{o} <span class="n">{CAMP_COUNT[o]}</span></button>' for o in OWNERSHIPS)
+    )
+    reg_chips = '<button type="button" class="chip is-on" data-cp-reg="all">전체 <span class="n">' + str(CAMP_TOTAL) + '</span></button>' + "".join(
+        f'<button type="button" class="chip" data-cp-reg="{attr(r)}">{esc(r)} <span class="n">{sum(1 for c in CAMP_SITES if c["region"] == r)}</span></button>'
+        for r in regions
+    )
+    cards = "".join(camp_card_html(c, i) for i, c in enumerate(CAMP_SITES))
+    items = [
+        {"@type": "ListItem", "position": i + 1, "name": c["name"], "url": f"{url}#camp-{c['id']}",
+         "item": {"@type": "Campground", "name": c["name"], "description": c["highlight"], "address": c["area"],
+                  "geo": {"@type": "GeoCoordinates", "latitude": c["lat"], "longitude": c["lng"]}, "url": c["official_url"]}}
+        for i, c in enumerate(CAMP_SITES)
+    ]
+    webpage = {"@context": "https://schema.org", "@type": "WebPage", "@id": url, "url": url, "name": title, "description": desc,
+               "inLanguage": "ko-KR", "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{BASE}/"},
+               "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
+                   {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{BASE}/"},
+                   {"@type": "ListItem", "position": 2, "name": "캠핑지", "item": url}]}}
+    itemlist = {"@context": "https://schema.org", "@type": "ItemList", "name": f"국내 캠핑지 {CAMP_TOTAL}곳 — 국립·공립·사립", "url": url,
+                "numberOfItems": len(items), "itemListElement": items}
+    h = head(title=title, desc=desc, canonical=url, prefix="../", og_image="assets/images/og/og-default.jpg",
+             jsonld=[webpage, itemlist], keywords=keywords)
+    body = f"""
+<section class="page-head">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="kicker kicker--light"><span class="rule"></span>CAMPING · 국립 · 공립 · 사립 국내 캠핑지</p>
+    <h1 class="page-mega"><span class="heavy">CAMP &amp; SOAK</span><span class="thin">{CAMP_TOTAL} SITES</span></h1>
+    <p class="page-ko">국내 유명 캠핑지 {CAMP_TOTAL}곳 — 국립 {CAMP_COUNT['국립']} · 공립 {CAMP_COUNT['공립']} · 사립 {CAMP_COUNT['사립']}</p>
+    <p class="lede">한국관광공사 고캠핑, 국립공원공단 예약시스템, 지자체·시설관리공단, 캠핑장 공식 페이지를 확인해 고른 국내 캠핑지입니다.
+      <strong>국립</strong>은 국립공원공단이 운영하는 국립공원 야영장 {CAMP_COUNT['국립']}곳, <strong>공립</strong>은 지자체·시설관리공단이 운영하는 야영장 {CAMP_COUNT['공립']}곳,
+      <strong>사립</strong>은 전국적으로 이름난 오토캠핑·글램핑장 {CAMP_COUNT['사립']}곳입니다.
+      캠핑지마다 예약처와 공식 페이지, 가까운 사우나·온천을 함께 적었습니다. <strong>지도에서 보기 ↑</strong>를 누르면 <a href="../map/">사우나 지도</a>에 같은 위치와 국립·공립·사립 구분이 표시됩니다.
+      요금·운영 기간·예약 방식은 바뀔 수 있으니 방문 전 공식 페이지와 예약처에서 확인하세요.</p>
+  </div>
+</section>
+
+<section class="tk-sec" aria-label="캠핑지 목록">
+  <div class="wrap">
+    <div class="tk-filters">
+      <div class="chips" id="cpOwnChips" role="group" aria-label="운영 주체 필터">{own_chips}</div>
+      <div class="chips" id="cpRegChips" role="group" aria-label="지역 필터">{reg_chips}</div>
+      <p class="tk-status" id="cpStatus" role="status" aria-live="polite">전체 {CAMP_TOTAL}곳 · 국립 {CAMP_COUNT['국립']} · 공립 {CAMP_COUNT['공립']} · 사립 {CAMP_COUNT['사립']}</p>
+    </div>
+    <div class="tk-grid" id="cpGrid">{cards}</div>
+    <p class="tk-note">{esc(CAMP["note"])} 함께 보기 · <a href="../trekking/">국내 트레킹 코스 {TREK_TOTAL}선</a> · <a href="../map/">전국 사우나 지도</a> · <a href="../#scent-table">사우나 오일 원소표</a></p>
+  </div>
+</section>
+<script>
+(function(){{
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#cpGrid .tk-card'));
+  var ownB = Array.prototype.slice.call(document.querySelectorAll('#cpOwnChips [data-cp-own]'));
+  var regB = Array.prototype.slice.call(document.querySelectorAll('#cpRegChips [data-cp-reg]'));
+  var st = document.getElementById('cpStatus');
+  var f = {{ own: '전체', reg: 'all' }};
+  function apply(){{
+    var n = 0;
+    cards.forEach(function(c){{
+      var ok = (f.own === '전체' || c.getAttribute('data-own') === f.own) && (f.reg === 'all' || c.getAttribute('data-region') === f.reg);
+      c.hidden = !ok; if (ok) n++;
+    }});
+    ownB.forEach(function(b){{ var on = b.getAttribute('data-cp-own') === f.own; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }});
+    regB.forEach(function(b){{ var on = b.getAttribute('data-cp-reg') === f.reg; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }});
+    if (st) st.textContent = (f.own === '전체' ? '전체' : f.own) + ' · ' + (f.reg === 'all' ? '전국' : f.reg) + ' · ' + n + '곳';
+  }}
+  ownB.forEach(function(b){{ b.addEventListener('click', function(){{ f.own = b.getAttribute('data-cp-own'); apply(); }}); }});
+  regB.forEach(function(b){{ b.addEventListener('click', function(){{ f.reg = b.getAttribute('data-cp-reg'); apply(); }}); }});
+  apply();
+}})();
+</script>
+"""
+    out = page_shell(prefix="../", active="camp", head_html=h, body=body, body_attrs='data-page="camping"')
+    d = WEB / "camping"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(out, encoding="utf-8")
+
+
 def build_sitemap():
     def _mod(j):
         return iso_date(j.get("dateModified") or j.get("datePublished"))
@@ -3821,6 +4212,13 @@ def build_sitemap():
     <lastmod>{latest_date}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+  </url>""")
+    for tslug, tpri in (("trekking", "0.9"), ("camping", "0.9")):
+        rows.append(f"""  <url>
+    <loc>{absurl(tslug + '/')}</loc>
+    <lastmod>{iso_date("2026-12-29")}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>{tpri}</priority>
   </url>""")
     for gslug, gpri in (("private-sauna", "0.9"), ("scent-blending", "0.9")):
         rows.append(f"""  <url>
@@ -4001,6 +4399,8 @@ def main():
     build_guide_private_sauna()
     build_guide_scent_blending()
     build_region_pages()
+    build_trekking()
+    build_camping()
     build_privacy()
     build_terms()
     build_sitemap()
@@ -4010,7 +4410,7 @@ def main():
     build_font()
     (WEB / ".nojekyll").write_text("", encoding="utf-8")
     # 요약
-    pages = ["index.html", "map/index.html", "about/index.html", "privacy/index.html", "terms/index.html", "guide/private-sauna/index.html", "guide/scent-blending/index.html"] + [f"guide/{s}-sauna/index.html" for s, _n, _e, _i in region_pages()] + [f"journal/{j['id']}/index.html" for j in JOURNALS]
+    pages = ["index.html", "map/index.html", "about/index.html", "privacy/index.html", "terms/index.html", "guide/private-sauna/index.html", "guide/scent-blending/index.html", "trekking/index.html", "camping/index.html"] + [f"guide/{s}-sauna/index.html" for s, _n, _e, _i in region_pages()] + [f"journal/{j['id']}/index.html" for j in JOURNALS]
     total = 0
     for p in pages:
         fp = WEB / p

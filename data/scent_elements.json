@@ -1,14 +1,15 @@
 {
   "id": "loyly-scent-table",
-  "name": "LÖYLY SCENT TABLE",
-  "name_ko": "사우나 · 숲 향기 원소표",
-  "version": "1.0",
+  "name": "LÖYLY SAUNA OIL TABLE",
+  "name_ko": "사우나 오일 원소표",
+  "version": "2.0",
   "datePublished": "2026-12-24",
+  "dateModified": "2026-12-29",
   "url": "https://theloyly.kr/#scent-table",
-  "publisher": "뢰일리 클럽 (LÖYLY CLUB) · Formula for Environmental Intelligence (FEI) · 썬베어",
-  "description": "사우나·온천·숲 치유 환경의 대표 향기 요소 20종을 휘발 단계(Top · Heart · Base · Earth/Smoke)로 정리한 뢰일리 클럽의 향기 원소표. 각 원소는 식물·환경 원천, 대표 휘발성 성분, 향의 결, 어울리는 사우나·온천 맥락을 갖는다.",
-  "note": "휘발 단계는 대표 성분의 일반적인 증발 거동과 후각적 인상을 바탕으로 한 이 표의 분류이며, 물리·화학적 엄밀한 상수가 아닙니다. 이 표는 향의 화학과 후각 설명을 위한 것이며, 치료·예방 등 의학적 효능을 뜻하지 않습니다.",
-  "license": "CC BY 4.0 — 출처(뢰일리 클럽 · LÖYLY CLUB)를 밝히면 자유롭게 인용·재사용할 수 있습니다.",
+  "publisher": "더 로일리 사우나 가이드 (THE LÖYLY SAUNA GUIDE) · FEI · 썬베어",
+  "description": "사우나·로일리(Aufguss)에 어울리는 에센셜 오일 24종을 계열(침엽·수목 / 시트러스 / 허브·쿨링 / 수지·우디)로 정리한 더 로일리 사우나 가이드의 사우나 오일 원소표. 각 오일은 학명, 대표 향 성분, 향의 묘사(첫 향·남는 향), 어울리는 사우나 순간, 주의사항을 갖는다.",
+  "note": "이 표의 계열·휘발 단계 구분은 향의 인상을 정리한 편의상 분류이며, 치료·예방 등 의학적 효능을 뜻하지 않습니다. 에센셜 오일은 의약품이 아니고, 원액을 피부에 직접 바르거나 돌 위에 그대로 붓지 않습니다. 사우나 로일리는 물에 희석한 소량만 씁니다.",
+  "license": "CC BY 4.0 — 출처(더 로일리 사우나 가이드)를 밝히면 자유롭게 인용·재사용할 수 있습니다.",
   "stages": [
     {
       "key": "top",
@@ -36,277 +37,704 @@
       "mark": "◇",
       "name": "Earth / Smoke",
       "name_ko": "대지 · 연기",
-      "description": "미량으로도 공간의 기억을 정하는 대지·광물·연기의 결. 흙, 비, 유황, 장작 연기."
+      "description": "미량으로도 공간의 기억을 정하는 대지·수지·연기의 결."
     }
+  ],
+  "families": [
+    {
+      "key": "needle",
+      "mark": "▲",
+      "name": "Needle & Wood",
+      "name_ko": "침엽·수목",
+      "description": "소나무·전나무·편백·삼나무·주니퍼·사이프러스 — 핀란드 사우나와 숲의 수지.",
+      "color": "#3F7A2B"
+    },
+    {
+      "key": "citrus",
+      "mark": "○",
+      "name": "Citrus",
+      "name_ko": "시트러스",
+      "description": "레몬·베르가못·자몽·오렌지·라임 — 아침과 냉수욕 전의 밝은 첫 향.",
+      "color": "#1E7D75"
+    },
+    {
+      "key": "herb",
+      "mark": "△",
+      "name": "Herb & Cooling",
+      "name_ko": "허브·쿨링",
+      "description": "유칼립투스·페퍼민트·로즈마리·라벤더·클라리 세이지·티트리·레몬그라스·타임 — 스팀과 쿨다운의 향.",
+      "color": "#2E6E8E"
+    },
+    {
+      "key": "resin",
+      "mark": "□",
+      "name": "Resin & Woody",
+      "name_ko": "수지·우디",
+      "description": "프랑킨센스·샌달우드·자작나무·베티버 — 저녁 사우나와 잔향의 향.",
+      "color": "#94621B"
+    }
+  ],
+  "safety": [
+    "에센셜 오일은 의학적 효능을 목적으로 하지 않습니다. 향 설명은 후각과 사용 경험을 위한 것이며 치료·예방을 뜻하지 않습니다.",
+    "원액을 피부에 직접 바르지 말고, 사우나 돌 위에 원액을 그대로 붓지 않습니다. 로일리 물(약 1L)에 총 2~5방울을 미리 희석해 소량만 씁니다.",
+    "물통에 뜨는 오일은 미끄럼을 만들 수 있으니 바닥과 벤치를 닦고, 오일을 넣은 로일리 물을 마시지 않습니다.",
+    "임신부·영유아·반려동물이 있는 공간에서는 사용 전 전문가나 수의사 안내를 확인하고 고농도 흡입을 피합니다.",
+    "냉압착 시트러스 오일은 피부에 바르고 햇빛에 노출되면 자극(광독성)이 생길 수 있어 사우나 로일리·디퓨저 전용으로만 씁니다.",
+    "향료 등급(100% pure) 오일을 서늘하고 어두운 곳에 밀봉 보관하고, 개봉 후에는 산화 여부를 확인합니다."
   ],
   "elements": [
     {
       "id": "pi",
       "symbol": "Pi",
-      "stage": "top",
-      "mark": "○",
-      "name_en": "Pine",
-      "name_ko": "소나무",
+      "family": "needle",
+      "stage": "heart",
+      "mark": "▲",
+      "name_ko": "스코츠 파인",
+      "name_en": "Scots Pine",
+      "latin": "Pinus sylvestris",
       "compound": "α-Pinene",
-      "source_ko": "소나무(Pinus densiflora·Pinus sylvestris) 잎과 수지, 침엽수 숲",
-      "compounds": ["α-Pinene", "β-Pinene", "Camphene", "Bornyl acetate"],
-      "character_ko": "차갑고 선명한 솔잎의 수지향. 숲의 공기를 한 번에 밀어내는 첫 향.",
-      "context_ko": "핀란드 사우나의 솔 가지 비흐타(vihta), 소나무 벤치, 자연휴양림 숲길"
-    },
-    {
-      "id": "eu",
-      "symbol": "Eu",
-      "stage": "top",
-      "mark": "○",
-      "name_en": "Eucalyptus",
-      "name_ko": "유칼립투스",
-      "compound": "1,8-Cineole",
-      "source_ko": "유칼립투스(Eucalyptus globulus 등) 잎",
-      "compounds": ["1,8-Cineole (Eucalyptol)", "α-Pinene", "Limonene"],
-      "character_ko": "코끝이 시원하게 열리는 약초·청량한 향.",
-      "context_ko": "유칼립투스 잎을 물에 띄우거나 스팀에 올리는 스파 사우나, 온천 휴게실"
-    },
-    {
-      "id": "li",
-      "symbol": "Li",
-      "stage": "top",
-      "mark": "○",
-      "name_en": "Citrus",
-      "name_ko": "감귤",
-      "compound": "d-Limonene",
-      "source_ko": "감귤·레몬·오렌지의 껍질(외피)",
-      "compounds": ["d-Limonene", "γ-Terpinene", "β-Myrcene"],
-      "character_ko": "밝고 둥근 시트러스. 뜨거운 방 안에서 유일하게 반짝이는 향.",
-      "context_ko": "귤·레몬 껍질을 사우나 물에 넣거나, 겨울 온천 휴게실의 귤"
-    },
-    {
-      "id": "me",
-      "symbol": "Me",
-      "stage": "top",
-      "mark": "○",
-      "name_en": "Menthol",
-      "name_ko": "박하",
-      "compound": "l-Menthol",
-      "source_ko": "박하(Mentha arvensis)·페퍼민트 잎",
-      "compounds": ["l-Menthol", "Menthone", "Menthyl acetate"],
-      "character_ko": "차갑게 스치는 청량감. 냉수욕 직전의 공기를 닮았다.",
-      "context_ko": "여름 사우나·냉수욕, 민트 잎 목욕, 온천 후 얼음물"
-    },
-    {
-      "id": "ro",
-      "symbol": "Ro",
-      "stage": "top",
-      "mark": "○",
-      "name_en": "Rosemary",
-      "name_ko": "로즈마리",
-      "compound": "1,8-Cineole",
-      "source_ko": "로즈마리(Salvia rosmarinus) 잎과 꽃",
-      "compounds": ["1,8-Cineole", "Camphor", "α-Pinene", "Verbenone"],
-      "character_ko": "소나무와 허브 사이. 날카롭고 선명한 초록빛.",
-      "context_ko": "지중해 스파·허브 사우나, 온천 아로마 스팀"
-    },
-    {
-      "id": "oz",
-      "symbol": "Oz",
-      "stage": "top",
-      "mark": "○",
-      "name_en": "Sea / Ozone",
-      "name_ko": "바다 공기",
-      "compound": "Dimethyl sulfide",
-      "source_ko": "파도·해조·바다 바람, 해변의 습한 공기",
-      "compounds": ["Dimethyl sulfide (DMS)", "Ozone (O₃)", "Sea spray aerosols"],
-      "character_ko": "짜고 날카로운 공기. 따뜻한 방 밖으로 열린 찬 바다.",
-      "context_ko": "해변 사우나와 냉수욕 후 바다, 항구 도시의 사우나(헬싱키 뢰일리)"
-    },
-    {
-      "id": "hi",
-      "symbol": "Hi",
-      "stage": "heart",
-      "mark": "△",
-      "name_en": "Hinoki",
-      "name_ko": "편백",
-      "compound": "α-Pinene",
-      "source_ko": "편백나무(Chamaecyparis obtusa) 목재와 잎, 일본 히노키",
-      "compounds": ["α-Pinene", "Sabinene", "Camphor", "α-Terpineol"],
-      "character_ko": "맑은 목향에 시트러스와 장뇌가 스치는 깨끗한 수지향.",
-      "context_ko": "히노키(편백) 욕조·통나무 사우나, 일본 온천, 편백 치유의 숲"
-    },
-    {
-      "id": "ju",
-      "symbol": "Ju",
-      "stage": "heart",
-      "mark": "△",
-      "name_en": "Juniper",
-      "name_ko": "노간주",
-      "compound": "α-Pinene",
-      "source_ko": "노간주나무(Juniperus communis) 가지와 열매",
-      "compounds": ["α-Pinene", "Sabinene", "β-Myrcene", "Limonene"],
-      "character_ko": "솔보다 마르고 향신료 같은 푸른 수지. 북유럽 사우나의 구조 향.",
-      "context_ko": "핀란드 비흐타의 노간주 가지(kataja), 훈제·향신료 사우나"
-    },
-    {
-      "id": "la",
-      "symbol": "La",
-      "stage": "heart",
-      "mark": "△",
-      "name_en": "Lavender",
-      "name_ko": "라벤더",
-      "compound": "Linalool",
-      "source_ko": "라벤더(Lavandula angustifolia) 꽃과 잎",
-      "compounds": ["Linalool", "Linalyl acetate", "β-Caryophyllene", "Terpinen-4-ol"],
-      "character_ko": "꽃잎처럼 부드럽고 약간 달콤한 향. 열을 낮추며 감싸는 결.",
-      "context_ko": "허브 사우나·아로마 스파, 저온 사우나와 휴게 라운지"
-    },
-    {
-      "id": "mw",
-      "symbol": "Mw",
-      "stage": "heart",
-      "mark": "△",
-      "name_en": "Mugwort",
-      "name_ko": "쑥",
-      "compound": "1,8-Cineole",
-      "source_ko": "쑥(Artemisia princeps·Artemisia vulgaris) 잎과 줄기",
-      "compounds": ["1,8-Cineole", "Camphor", "Artemisia ketone", "Borneol"],
-      "character_ko": "쌉싸름한 풀향과 따뜻한 약초 향. 한국의 저녁 냄새.",
-      "context_ko": "한국 온천·쑥 사우나, 쑥뜸을 하던 한증 공간의 향"
-    },
-    {
-      "id": "ca",
-      "symbol": "Ca",
-      "stage": "heart",
-      "mark": "△",
-      "name_en": "Camphor",
-      "name_ko": "녹나무",
-      "compound": "Camphor",
-      "source_ko": "녹나무(Cinnamomum camphora) 잎과 목재, 장뇌",
-      "compounds": ["Camphor", "1,8-Cineole", "α-Terpineol", "Safrole (trace)"],
-      "character_ko": "날카롭고 시원한 나무·약 향. 오래된 일본 목욕탕의 냄새.",
-      "context_ko": "녹나무 욕조, 일본 전통 목욕탕·온천, 방충 목재 벤치"
-    },
-    {
-      "id": "te",
-      "symbol": "Te",
-      "stage": "heart",
-      "mark": "△",
-      "name_en": "Tea",
-      "name_ko": "녹차",
-      "compound": "Linalool",
-      "source_ko": "차나무(Camellia sinensis) 잎, 녹차",
-      "compounds": ["Linalool", "Geraniol", "Hexanal", "Indole (trace)"],
-      "character_ko": "풋풋한 찻잎과 따뜻한 김이 섞인 향.",
-      "context_ko": "차 잎을 넣은 일본 온천·차 사우나, 녹차 목욕"
-    },
-    {
-      "id": "ce",
-      "symbol": "Ce",
-      "stage": "base",
-      "mark": "□",
-      "name_en": "Cedarwood",
-      "name_ko": "삼나무 · 시더",
-      "compound": "α-Cedrene",
-      "source_ko": "삼나무(Cryptomeria japonica)·시더(Juniperus virginiana) 목재",
-      "compounds": ["α-Cedrene", "β-Cedrene", "Thujopsene", "Cedrol"],
-      "character_ko": "마른 나무, 연필, 따뜻한 수지. 사우나 벤치의 잔향.",
-      "context_ko": "삼나무 욕조·사우나 벽, 시더 버킷과 국자"
-    },
-    {
-      "id": "bi",
-      "symbol": "Bi",
-      "stage": "base",
-      "mark": "□",
-      "name_en": "Birch",
-      "name_ko": "자작나무",
-      "compound": "Methyl salicylate",
-      "source_ko": "자작나무(Betula pendula·Betula pubescens) 껍질·잎·타르",
-      "compounds": ["Methyl salicylate", "Guaiacol", "β-Caryophyllene", "Betulin"],
-      "character_ko": "녹차 같은 수액에 가죽과 연기의 무게가 얹힌 향.",
-      "context_ko": "자작나무 비흐타, 북유럽 사우나의 훈연과 껍질 타르"
-    },
-    {
-      "id": "sa",
-      "symbol": "Sa",
-      "stage": "base",
-      "mark": "□",
-      "name_en": "Sandalwood",
-      "name_ko": "백단",
-      "compound": "α-Santalol",
-      "source_ko": "백단(Santalum album) 심재",
-      "compounds": ["α-Santalol", "β-Santalol", "Santene"],
-      "character_ko": "부드럽고 크리미한 목향. 향 중에서 가장 천천히 가라앉는다.",
-      "context_ko": "스파·웰니스 라운지, 명상·휴게 공간의 향"
+      "compounds": [
+        "α-Pinene",
+        "β-Pinene",
+        "Camphene"
+      ],
+      "source_ko": "Pinus sylvestris 잎·침엽 (증기증류)",
+      "character_ko": "차갑고 선명한 솔잎과 수지향. 핀란드 사우나 비흐타(솔가지)의 공기를 닮았습니다.",
+      "top_note_ko": "눈을 찌르는 듯 맑은 솔잎과 레몬 껍질의 날카로움",
+      "dry_note_ko": "따뜻한 수지와 건조한 나무 껍질",
+      "moment_ko": "첫 세션 직후 또는 아침 첫 로일리 — 방 안을 차갑고 선명하게 깨웁니다.",
+      "caution_ko": "산화되면 향이 무거워집니다. 어린아이·임신부가 있는 공간에서는 소량만 쓰고, 호흡기 자극이 느껴지면 환기하세요.",
+      "context_ko": "첫 세션 직후 또는 아침 첫 로일리 — 방 안을 차갑고 선명하게 깨웁니다."
     },
     {
       "id": "fi",
       "symbol": "Fi",
+      "family": "needle",
+      "stage": "heart",
+      "mark": "▲",
+      "name_ko": "시베리아 전나무",
+      "name_en": "Siberian Fir",
+      "latin": "Abies sibirica",
+      "compound": "Bornyl acetate",
+      "compounds": [
+        "Bornyl acetate",
+        "α-Pinene",
+        "Camphene"
+      ],
+      "source_ko": "Abies sibirica 바늘·잔가지 (증기증류)",
+      "character_ko": "시베리아 침엽수림의 부드럽고 달콤한 수지향. 소나무보다 둥글고 포근합니다.",
+      "top_note_ko": "상쾌한 침엽 숲의 푸른 향",
+      "dry_note_ko": "발삼 같은 달콤한 수지",
+      "moment_ko": "저온 사우나·휴게실, 쿨다운 후 숨을 고를 때.",
+      "caution_ko": "일부 피부에 자극이 될 수 있어 원액 도포 금지. 로일리 물에 1~2방울이면 충분합니다.",
+      "context_ko": "저온 사우나·휴게실, 쿨다운 후 숨을 고를 때."
+    },
+    {
+      "id": "hi",
+      "symbol": "Hi",
+      "family": "needle",
+      "stage": "heart",
+      "mark": "▲",
+      "name_ko": "편백",
+      "name_en": "Hinoki",
+      "latin": "Chamaecyparis obtusa",
+      "compound": "α-Pinene",
+      "compounds": [
+        "α-Pinene",
+        "Limonene",
+        "Cadinene"
+      ],
+      "source_ko": "Chamaecyparis obtusa 잎·가지 (증기증류)",
+      "character_ko": "깨끗하고 마른 목향에 시트러스의 단맛. 일본 목욕탕의 나무 욕조를 닮았습니다.",
+      "top_note_ko": "새로 깎은 편백재의 맑은 목향",
+      "dry_note_ko": "따뜻한 건목과 약간의 수지",
+      "moment_ko": "첫 세션·비 오는 날의 사우나 — 벤치의 나무향을 겹쳐 올립니다.",
+      "caution_ko": "수지 성분이 있어 피부가 민감하면 희석 없이 접촉하지 않습니다. 원액 도포 금지.",
+      "context_ko": "첫 세션·비 오는 날의 사우나 — 벤치의 나무향을 겹쳐 올립니다."
+    },
+    {
+      "id": "sp",
+      "symbol": "Sp",
+      "family": "needle",
+      "stage": "heart",
+      "mark": "▲",
+      "name_ko": "블랙 스프루스",
+      "name_en": "Black Spruce",
+      "latin": "Picea mariana",
+      "compound": "Bornyl acetate",
+      "compounds": [
+        "Bornyl acetate",
+        "α-Pinene",
+        "Camphene"
+      ],
+      "source_ko": "Picea mariana 바늘·잔가지 (증기증류)",
+      "character_ko": "차고 짙은 침엽수림의 수지와 약간의 달콤한 발삼. 북방 소나무 숲의 냄새.",
+      "top_note_ko": "차가운 솔잎과 캠퍼 같은 청량감",
+      "dry_note_ko": "달콤한 수지와 젖은 나무",
+      "moment_ko": "냉수욕 직전·겨울 사우나 — 차가움을 강조합니다.",
+      "caution_ko": "농도가 높으면 숨이 답답할 수 있어 물 1L에 1~2방울을 넘기지 않습니다.",
+      "context_ko": "냉수욕 직전·겨울 사우나 — 차가움을 강조합니다."
+    },
+    {
+      "id": "ce",
+      "symbol": "Ce",
+      "family": "needle",
+      "stage": "base",
+      "mark": "▲",
+      "name_ko": "아틀라스 삼나무",
+      "name_en": "Cedarwood",
+      "latin": "Cedrus atlantica",
+      "compound": "α-Cedrene",
+      "compounds": [
+        "α-Cedrene",
+        "Cedrol",
+        "Himachalene"
+      ],
+      "source_ko": "Cedrus atlantica 목재 (증기증류)",
+      "character_ko": "마르고 건조한 목향에 약간의 스모키한 단맛. 오래 남는 바닥 향.",
+      "top_note_ko": "연필 깎은 듯 마른 목재 향",
+      "dry_note_ko": "따뜻한 수지와 스모키한 잔향",
+      "moment_ko": "마지막 세션·저녁 사우나 — 방에 나무 벤치 같은 잔향을 남깁니다.",
+      "caution_ko": "임신 중에는 사용 전 전문가에게 확인하세요. 원액 피부 도포 금지.",
+      "context_ko": "마지막 세션·저녁 사우나 — 방에 나무 벤치 같은 잔향을 남깁니다."
+    },
+    {
+      "id": "ju",
+      "symbol": "Ju",
+      "family": "needle",
+      "stage": "heart",
+      "mark": "▲",
+      "name_ko": "주니퍼 베리",
+      "name_en": "Juniper Berry",
+      "latin": "Juniperus communis",
+      "compound": "α-Pinene",
+      "compounds": [
+        "α-Pinene",
+        "Sabinene",
+        "Myrcene"
+      ],
+      "source_ko": "Juniperus communis 열매·가지 (증기증류)",
+      "character_ko": "푸른 베리와 노간주가지의 날카로운 수지향. 핀란드 사우나의 비흐타 가지를 닮았습니다.",
+      "top_note_ko": "으깬 주니퍼 베리의 청량한 수지",
+      "dry_note_ko": "마른 가지와 약간의 단맛",
+      "moment_ko": "사우나 첫 세션·비흐타를 쓰는 날 — 가지 향을 보강합니다.",
+      "caution_ko": "임신부·신장 질환이 있는 분은 사용 전 전문가에게 확인하세요. 원액 도포 금지.",
+      "context_ko": "사우나 첫 세션·비흐타를 쓰는 날 — 가지 향을 보강합니다."
+    },
+    {
+      "id": "cy",
+      "symbol": "Cy",
+      "family": "needle",
+      "stage": "heart",
+      "mark": "▲",
+      "name_ko": "사이프러스",
+      "name_en": "Cypress",
+      "latin": "Cupressus sempervirens",
+      "compound": "α-Pinene",
+      "compounds": [
+        "α-Pinene",
+        "Carene",
+        "Cedrol"
+      ],
+      "source_ko": "Cupressus sempervirens 잎·가지 (증기증류)",
+      "character_ko": "마른 침엽과 연기 낀 목향의 중간. 지중해 사이프러스 숲의 차분한 수지.",
+      "top_note_ko": "푸른 침엽과 약간의 스파이시함",
+      "dry_note_ko": "건조한 나무와 발삼",
+      "moment_ko": "쿨다운·저녁 사우나 — 공기를 가라앉히는 향.",
+      "caution_ko": "2세 미만 영유아가 있는 공간에서는 사용하지 않습니다. 호흡기 자극에 주의하세요.",
+      "context_ko": "쿨다운·저녁 사우나 — 공기를 가라앉히는 향."
+    },
+    {
+      "id": "le",
+      "symbol": "Le",
+      "family": "citrus",
+      "stage": "top",
+      "mark": "○",
+      "name_ko": "레몬",
+      "name_en": "Lemon",
+      "latin": "Citrus limon",
+      "compound": "d-Limonene",
+      "compounds": [
+        "d-Limonene",
+        "β-Pinene",
+        "Citral"
+      ],
+      "source_ko": "Citrus limon 과피 (냉압착)",
+      "character_ko": "껍질을 막 짠 듯 밝고 날카로운 시트러스. 기분을 환하게 깨우는 첫 향.",
+      "top_note_ko": "짠 레몬 껍질의 톡 쏘는 산미",
+      "dry_note_ko": "가볍게 사라지는 깨끗한 단맛",
+      "moment_ko": "아침 첫 로일리·냉수욕 전 — 사우나에 들어가기 직전에.",
+      "caution_ko": "냉압착 시트러스 오일은 피부에 바르고 햇빛에 노출되면 자극(광독성)이 생길 수 있습니다. 사우나 로일리·디퓨저 전용으로만 쓰고 원액 도포는 금지합니다.",
+      "context_ko": "아침 첫 로일리·냉수욕 전 — 사우나에 들어가기 직전에."
+    },
+    {
+      "id": "be",
+      "symbol": "Be",
+      "family": "citrus",
+      "stage": "top",
+      "mark": "○",
+      "name_ko": "베르가못",
+      "name_en": "Bergamot",
+      "latin": "Citrus bergamia",
+      "compound": "Limonene",
+      "compounds": [
+        "Limonene",
+        "Linalyl acetate",
+        "Linalool"
+      ],
+      "source_ko": "Citrus bergamia 과피 (냉압착)",
+      "character_ko": "레몬보다 둥글고 꽃 같은 단맛이 깃든 시트러스. 차분한 홍차의 향.",
+      "top_note_ko": "부드러운 감귤 껍질과 옅은 꽃향",
+      "dry_note_ko": "따뜻한 달콤함과 가벼운 목향",
+      "moment_ko": "저온 사우나·휴게실 — 들뜬 공기를 부드럽게 풀어 줍니다.",
+      "caution_ko": "냉압착 베르가못은 광독성(베르갑텐)이 있어 피부 도포 후 햇빛 노출 금지. 사우나 로일리·디퓨저에만 씁니다.",
+      "context_ko": "저온 사우나·휴게실 — 들뜬 공기를 부드럽게 풀어 줍니다."
+    },
+    {
+      "id": "gr",
+      "symbol": "Gr",
+      "family": "citrus",
+      "stage": "top",
+      "mark": "○",
+      "name_ko": "자몽",
+      "name_en": "Grapefruit",
+      "latin": "Citrus paradisi",
+      "compound": "Limonene",
+      "compounds": [
+        "Limonene",
+        "Myrcene",
+        "Nootkatone"
+      ],
+      "source_ko": "Citrus paradisi 과피 (냉압착)",
+      "character_ko": "쌉싸름한 감귤 껍질과 풋풋한 단맛. 가볍고 산뜻한 시트러스.",
+      "top_note_ko": "자몽 껍질의 쌉쌀한 분사",
+      "dry_note_ko": "옅게 남는 달콤한 과즙",
+      "moment_ko": "여름 사우나·쿨다운 전 — 땀을 씻고 나올 때.",
+      "caution_ko": "냉압착 시트러스 — 피부 광독성에 주의하고 원액 도포는 금지합니다.",
+      "context_ko": "여름 사우나·쿨다운 전 — 땀을 씻고 나올 때."
+    },
+    {
+      "id": "or",
+      "symbol": "Or",
+      "family": "citrus",
+      "stage": "top",
+      "mark": "○",
+      "name_ko": "스위트 오렌지",
+      "name_en": "Sweet Orange",
+      "latin": "Citrus sinensis",
+      "compound": "d-Limonene",
+      "compounds": [
+        "d-Limonene",
+        "Myrcene",
+        "α-Pinene"
+      ],
+      "source_ko": "Citrus sinensis 과피 (냉압착)",
+      "character_ko": "껍질의 달콤하고 포근한 감귤향. 누구에게나 익숙한 온화한 첫 향.",
+      "top_note_ko": "껍질을 벗긴 오렌지의 달콤한 분사",
+      "dry_note_ko": "옅은 단맛과 약간의 꽃잎",
+      "moment_ko": "아이와 함께하는 첫 사우나·저온 세션 — 부담 없는 밝은 향.",
+      "caution_ko": "냉압착 — 산화되기 쉬워 개봉 후 밀봉·냉장 보관하고, 피부 도포 시 광독성에 주의합니다.",
+      "context_ko": "아이와 함께하는 첫 사우나·저온 세션 — 부담 없는 밝은 향."
+    },
+    {
+      "id": "li",
+      "symbol": "Li",
+      "family": "citrus",
+      "stage": "top",
+      "mark": "○",
+      "name_ko": "라임",
+      "name_en": "Lime",
+      "latin": "Citrus aurantifolia",
+      "compound": "Limonene",
+      "compounds": [
+        "Limonene",
+        "β-Pinene",
+        "Citral"
+      ],
+      "source_ko": "Citrus aurantifolia 과피 (냉압착)",
+      "character_ko": "레몬보다 날카롭고 풋풋한 라임 껍질. 차가운 청량감이 돋보입니다.",
+      "top_note_ko": "짠 라임 껍질의 날카로운 산미",
+      "dry_note_ko": "옅은 풋잎과 단맛",
+      "moment_ko": "여름철 냉수욕 전·모닝 사우나.",
+      "caution_ko": "냉압착 시트러스 — 피부 광독성에 주의하고 원액 도포는 금지합니다.",
+      "context_ko": "여름철 냉수욕 전·모닝 사우나."
+    },
+    {
+      "id": "eu",
+      "symbol": "Eu",
+      "family": "herb",
+      "stage": "top",
+      "mark": "△",
+      "name_ko": "유칼립투스",
+      "name_en": "Eucalyptus",
+      "latin": "Eucalyptus globulus",
+      "compound": "1,8-Cineole",
+      "compounds": [
+        "1,8-Cineole",
+        "α-Pinene",
+        "Limonene"
+      ],
+      "source_ko": "Eucalyptus globulus 잎 (증기증류)",
+      "character_ko": "차갑고 시원한 약초 향. 사우나·스팀룸을 한 번에 뚫는 청량함.",
+      "top_note_ko": "코를 뚫는 시원한 유칼립투스 잎",
+      "dry_note_ko": "건조한 허브와 약간의 단맛",
+      "moment_ko": "첫 세션·흐린 아침 — 스팀에 올리면 방 전체가 시원해집니다.",
+      "caution_ko": "2세 미만 영유아 공간에서는 사용하지 않습니다. 고농도 흡입은 기침·호흡기 자극을 줄 수 있어 물 1L에 1~2방울만 씁니다.",
+      "context_ko": "첫 세션·흐린 아침 — 스팀에 올리면 방 전체가 시원해집니다."
+    },
+    {
+      "id": "me",
+      "symbol": "Me",
+      "family": "herb",
+      "stage": "top",
+      "mark": "△",
+      "name_ko": "페퍼민트",
+      "name_en": "Peppermint",
+      "latin": "Mentha × piperita",
+      "compound": "l-Menthol",
+      "compounds": [
+        "l-Menthol",
+        "Menthone",
+        "Eucalyptol"
+      ],
+      "source_ko": "Mentha × piperita 잎 (증기증류)",
+      "character_ko": "얼음 같은 박하의 차가운 첫 향. 사우나와 냉수욕 사이를 잇는 향.",
+      "top_note_ko": "날카롭고 차가운 박하 멘톨",
+      "dry_note_ko": "곧 사라지는 깨끗한 청량감",
+      "moment_ko": "쿨다운·냉수욕 직전 — 휴게실에서 공기를 차갑게.",
+      "caution_ko": "영유아·소아가 있는 공간에서는 사용하지 않습니다. 눈·점막에 닿지 않게 하고 고농도 흡입을 피하세요.",
+      "context_ko": "쿨다운·냉수욕 직전 — 휴게실에서 공기를 차갑게."
+    },
+    {
+      "id": "ro",
+      "symbol": "Ro",
+      "family": "herb",
+      "stage": "heart",
+      "mark": "△",
+      "name_ko": "로즈마리",
+      "name_en": "Rosemary",
+      "latin": "Salvia rosmarinus",
+      "compound": "1,8-Cineole",
+      "compounds": [
+        "1,8-Cineole",
+        "Camphor",
+        "α-Pinene"
+      ],
+      "source_ko": "Salvia rosmarinus 잎·꽃 (증기증류)",
+      "character_ko": "솔잎을 닮은 날카로운 허브 향. 초록빛의 날 선 청량감.",
+      "top_note_ko": "으깬 로즈마리 잎의 날카로운 허브",
+      "dry_note_ko": "마른 허브와 약간의 수지",
+      "moment_ko": "모닝 사우나·첫 세션 — 머리를 맑게.",
+      "caution_ko": "임신부·고혈압이 있는 분은 사용 전 전문가에게 확인하세요. 고농도 흡입에 주의합니다.",
+      "context_ko": "모닝 사우나·첫 세션 — 머리를 맑게."
+    },
+    {
+      "id": "la",
+      "symbol": "La",
+      "family": "herb",
+      "stage": "heart",
+      "mark": "△",
+      "name_ko": "라벤더",
+      "name_en": "Lavender",
+      "latin": "Lavandula angustifolia",
+      "compound": "Linalool",
+      "compounds": [
+        "Linalool",
+        "Linalyl acetate",
+        "Terpinen-4-ol"
+      ],
+      "source_ko": "Lavandula angustifolia 꽃 (증기증류)",
+      "character_ko": "달콤한 꽃과 허브가 섞인 보랏빛 향. 사우나의 긴장을 풀어 주는 부드러운 몸통 향.",
+      "top_note_ko": "갓 핀 라벤더 꽃의 옅은 달콤함",
+      "dry_note_ko": "마른 꽃과 부드러운 목향",
+      "moment_ko": "저온 사우나·야간 세션·쿨다운 — 잠자리로 이어지는 향.",
+      "caution_ko": "소량으로도 향이 강합니다. 원액 피부 도포 금지, 어린아이 공간에서는 소량만 씁니다.",
+      "context_ko": "저온 사우나·야간 세션·쿨다운 — 잠자리로 이어지는 향."
+    },
+    {
+      "id": "cl",
+      "symbol": "Cl",
+      "family": "herb",
+      "stage": "heart",
+      "mark": "△",
+      "name_ko": "클라리 세이지",
+      "name_en": "Clary Sage",
+      "latin": "Salvia sclarea",
+      "compound": "Linalyl acetate",
+      "compounds": [
+        "Linalyl acetate",
+        "Linalool",
+        "Germacrene D"
+      ],
+      "source_ko": "Salvia sclarea 꽃·잎 (증기증류)",
+      "character_ko": "허브에 젖은 흙과 달콤한 꽃의 결. 차분하고 서늘한 저녁 향.",
+      "top_note_ko": "넝쿨 허브와 옅은 꽃",
+      "dry_note_ko": "따뜻한 달콤함과 약간의 흙",
+      "moment_ko": "야간 사우나·쿨다운 후 휴게실.",
+      "caution_ko": "임신 중에는 사용하지 않습니다. 음주 후나 운전 전 흡입은 피하세요.",
+      "context_ko": "야간 사우나·쿨다운 후 휴게실."
+    },
+    {
+      "id": "te",
+      "symbol": "Te",
+      "family": "herb",
+      "stage": "top",
+      "mark": "△",
+      "name_ko": "티트리",
+      "name_en": "Tea Tree",
+      "latin": "Melaleuca alternifolia",
+      "compound": "Terpinen-4-ol",
+      "compounds": [
+        "Terpinen-4-ol",
+        "α-Terpinene",
+        "1,8-Cineole"
+      ],
+      "source_ko": "Melaleuca alternifolia 잎·가지 (증기증류)",
+      "character_ko": "약초와 소독약 같은 청결한 향. 뿌연 습기를 씻는 듯한 향.",
+      "top_note_ko": "날카로운 약초와 약간의 캠퍼",
+      "dry_note_ko": "마른 허브와 깨끗한 수지",
+      "moment_ko": "장마철 사우나·비 오는 날 — 습기를 씻는 첫 향.",
+      "caution_ko": "산화되면 피부 자극이 커집니다. 향료 등급만 쓰고 원액 피부 도포는 금지, 반려동물이 있는 공간에서는 주의하세요.",
+      "context_ko": "장마철 사우나·비 오는 날 — 습기를 씻는 첫 향."
+    },
+    {
+      "id": "lg",
+      "symbol": "Lg",
+      "family": "herb",
+      "stage": "top",
+      "mark": "△",
+      "name_ko": "레몬그라스",
+      "name_en": "Lemongrass",
+      "latin": "Cymbopogon citratus",
+      "compound": "Citral",
+      "compounds": [
+        "Citral",
+        "Geraniol",
+        "Myrcene"
+      ],
+      "source_ko": "Cymbopogon citratus 잎 (증기증류)",
+      "character_ko": "레몬과 풀잎이 섞인 달콤한 시트러스 허브. 열대 초원의 냄새.",
+      "top_note_ko": "짓이긴 레몬그라스 줄기의 달콤한 산미",
+      "dry_note_ko": "옅은 풀과 시트랄의 단맛",
+      "moment_ko": "여름 저온 사우나·모닝 로일리.",
+      "caution_ko": "피부에 닿으면 자극이 될 수 있어 원액 도포는 금지합니다. 2세 미만 공간에서는 사용하지 않습니다.",
+      "context_ko": "여름 저온 사우나·모닝 로일리."
+    },
+    {
+      "id": "th",
+      "symbol": "Th",
+      "family": "herb",
+      "stage": "top",
+      "mark": "△",
+      "name_ko": "타임",
+      "name_en": "Thyme",
+      "latin": "Thymus vulgaris",
+      "compound": "Thymol",
+      "compounds": [
+        "Thymol",
+        "p-Cymene",
+        "γ-Terpinene"
+      ],
+      "source_ko": "Thymus vulgaris 잎·꽃 (증기증류)",
+      "character_ko": "말린 허브와 약간의 페놀 같은 따뜻한 날카로움. 강하고 야성적인 허브 향.",
+      "top_note_ko": "날카롭고 따뜻한 허브의 첫 향",
+      "dry_note_ko": "약간의 스파이시함과 건조한 풀",
+      "moment_ko": "겨울 사우나·저녁 — 방을 따뜻하게 조이는 향.",
+      "caution_ko": "강한 오일 — 물 1L에 1방울 이내로 씁니다. 임신부·어린아이 공간에서는 사용하지 않습니다.",
+      "context_ko": "겨울 사우나·저녁 — 방을 따뜻하게 조이는 향."
+    },
+    {
+      "id": "fr",
+      "symbol": "Fr",
+      "family": "resin",
       "stage": "base",
       "mark": "□",
-      "name_en": "Fir",
-      "name_ko": "전나무(피흐타)",
-      "compound": "Bornyl acetate",
-      "source_ko": "전나무(Abies sibirica 등) 바늘과 발삼 수지",
-      "compounds": ["Bornyl acetate", "Camphene", "α-Pinene", "β-Pinene"],
-      "character_ko": "발삼처럼 달콤한 수지에 짙은 침엽 잔향.",
-      "context_ko": "러시아 방야(баня)의 피흐타 가지, 시베리아 전나무 오일"
+      "name_ko": "프랑킨센스",
+      "name_en": "Frankincense",
+      "latin": "Boswellia carterii",
+      "compound": "α-Pinene",
+      "compounds": [
+        "α-Pinene",
+        "Limonene",
+        "Incensole acetate"
+      ],
+      "source_ko": "Boswellia carterii 수지 (증기증류)",
+      "character_ko": "수지 덩어리를 태운 듯한 달콤하고 스모키한 향. 오래된 성당의 공기.",
+      "top_note_ko": "레몬과 후추를 닮은 수지의 첫 향",
+      "dry_note_ko": "따뜻한 발삼과 스모키한 잔향",
+      "moment_ko": "마지막 세션·저녁 사우나 — 연기 사우나 뒤의 방에.",
+      "caution_ko": "원액 피부 도포 금지. 임신부는 사용 전 전문가에게 확인하세요.",
+      "context_ko": "마지막 세션·저녁 사우나 — 연기 사우나 뒤의 방에."
     },
     {
-      "id": "ge",
-      "symbol": "Ge",
-      "stage": "earth",
-      "mark": "◇",
-      "name_en": "Geosmin",
-      "name_ko": "비 · 흙",
-      "compound": "Geosmin",
-      "source_ko": "토양 방선균(Streptomyces)과 흙, 비 온 뒤의 대지",
-      "compounds": ["Geosmin", "2-Methylisoborneol", "2-Ethyl-1-hexanol"],
-      "character_ko": "젖은 흙과 비 온 뒤 아스팔트. 적은 양으로도 공간의 기억을 정한다.",
-      "context_ko": "비 오는 날 온천 마을, 흙·황토방, 숲길에서 사우나로 돌아오는 길"
+      "id": "sa",
+      "symbol": "Sa",
+      "family": "resin",
+      "stage": "base",
+      "mark": "□",
+      "name_ko": "샌달우드",
+      "name_en": "Sandalwood",
+      "latin": "Santalum album",
+      "compound": "α-Santalol",
+      "compounds": [
+        "α-Santalol",
+        "β-Santalol",
+        "Santene"
+      ],
+      "source_ko": "Santalum album 목재 (증기증류)",
+      "character_ko": "크리미하고 부드러운 목향에 약간의 우유 같은 단맛. 오래 남는 잔향.",
+      "top_note_ko": "옅은 나무의 달콤함",
+      "dry_note_ko": "크리미한 목향과 부드러운 머스크",
+      "moment_ko": "마지막 세션·야간 사우나 — 벤치와 옷에 남는 잔향.",
+      "caution_ko": "원액 피부 도포 금지. 산림 파괴 우려가 큰 수종이라 지속가능·인증 원료인지 확인하세요.",
+      "context_ko": "마지막 세션·야간 사우나 — 벤치와 옷에 남는 잔향."
     },
     {
-      "id": "gu",
-      "symbol": "Gu",
+      "id": "bi",
+      "symbol": "Bi",
+      "family": "resin",
       "stage": "earth",
-      "mark": "◇",
-      "name_en": "Guaiacol",
-      "name_ko": "연기",
-      "compound": "Guaiacol",
-      "source_ko": "자작나무 껍질 타르, 참나무 훈연, 타닌이 탄 연기",
-      "compounds": ["Guaiacol", "4-Methylguaiacol", "Syringol", "Phenol"],
-      "character_ko": "스모키하고 약간 달콤한 탄 향. 불을 지핀 오래된 방의 냄새.",
-      "context_ko": "핀란드 연기 사우나(savusauna), 훈제·장작 사우나"
+      "mark": "□",
+      "name_ko": "자작나무(코이부)",
+      "name_en": "Birch · Koivu",
+      "latin": "Betula pendula",
+      "compound": "Methyl salicylate",
+      "compounds": [
+        "Methyl salicylate",
+        "Betulin",
+        "Guaiacol"
+      ],
+      "source_ko": "Betula pendula 잎·껍질(타르) — 핀란드 코이부",
+      "character_ko": "핀란드 자작나무 잎과 껍질 타르(톡퇴티)의 가죽 같은 수지·연기 향. 북유럽 사우나의 기억.",
+      "top_note_ko": "푸른 잎과 옅은 나무 껍질",
+      "dry_note_ko": "연기 낀 타르와 가죽 같은 잔향",
+      "moment_ko": "연기 사우나·저녁 — 핀란드식 비흐타와 함께.",
+      "caution_ko": "자작나무 타르 성분은 향이 아주 강해 미량만 씁니다. 수지 알레르기가 있으면 사용하지 말고 원액 피부 도포는 금지합니다.",
+      "context_ko": "연기 사우나·저녁 — 핀란드식 비흐타와 함께."
     },
     {
-      "id": "su",
-      "symbol": "Su",
-      "stage": "earth",
-      "mark": "◇",
-      "name_en": "Sulfur",
-      "name_ko": "온천 유황",
-      "compound": "Hydrogen sulfide",
-      "source_ko": "유황천, 화산 지열 온천의 광물수",
-      "compounds": ["Hydrogen sulfide (H₂S)", "Sulfur dioxide (SO₂, trace)", "Thioethers"],
-      "character_ko": "삶은 달걀처럼 날카로운 광물 향. 온천 마을에 도착했다는 신호.",
-      "context_ko": "일본 유황 온천(노보리베쓰·하코네 등), 아이슬란드 지열 온천"
-    },
-    {
-      "id": "mo",
-      "symbol": "Mo",
-      "stage": "earth",
-      "mark": "◇",
-      "name_en": "Moss",
-      "name_ko": "이끼",
-      "compound": "Geosmin",
-      "source_ko": "이끼, 습한 숲 바닥, 오래된 바위",
-      "compounds": ["Geosmin", "1-Octen-3-ol", "2-Ethyl-1-hexanol"],
-      "character_ko": "축축한 그늘의 초록빛 흙. 숲이 열을 식히는 냄새.",
-      "context_ko": "숲 치유의 길, 이끼 낀 바위 온천, 비 온 뒤 자연휴양림"
+      "id": "ve",
+      "symbol": "Ve",
+      "family": "resin",
+      "stage": "base",
+      "mark": "□",
+      "name_ko": "베티버",
+      "name_en": "Vetiver",
+      "latin": "Chrysopogon zizanioides",
+      "compound": "Khusimol",
+      "compounds": [
+        "Khusimol",
+        "Vetiselinenol",
+        "α-Vetivone"
+      ],
+      "source_ko": "Chrysopogon zizanioides 뿌리 (증기증류)",
+      "character_ko": "흙과 뿌리를 캔 듯한 마른 우디. 차갑고 묵직한 대지의 잔향.",
+      "top_note_ko": "마른 풀과 약간의 시트러스",
+      "dry_note_ko": "흙·뿌리·스모키한 우디",
+      "moment_ko": "저녁·겨울 사우나, 비 온 뒤의 대지 느낌.",
+      "caution_ko": "향이 묵직해 물 1L에 1방울 이하로 씁니다. 원액 피부 도포 금지.",
+      "context_ko": "저녁·겨울 사우나, 비 온 뒤의 대지 느낌."
     }
   ],
   "layout": {
     "columns": 8,
     "positions": {
-      "pi": [1, 1], "eu": [2, 1], "li": [5, 1], "me": [6, 1], "ro": [7, 1], "oz": [8, 1],
-      "hi": [1, 2], "ju": [2, 2], "la": [3, 2], "mw": [4, 2], "ca": [5, 2], "te": [6, 2],
-      "ce": [1, 3], "bi": [2, 3], "sa": [3, 3], "fi": [4, 3], "ge": [5, 3], "gu": [6, 3], "su": [7, 3], "mo": [8, 3]
+      "pi": [
+        1,
+        1
+      ],
+      "fi": [
+        2,
+        1
+      ],
+      "hi": [
+        3,
+        1
+      ],
+      "sp": [
+        1,
+        2
+      ],
+      "ce": [
+        2,
+        2
+      ],
+      "ju": [
+        3,
+        2
+      ],
+      "cy": [
+        1,
+        3
+      ],
+      "le": [
+        4,
+        1
+      ],
+      "be": [
+        5,
+        1
+      ],
+      "gr": [
+        4,
+        2
+      ],
+      "or": [
+        5,
+        2
+      ],
+      "li": [
+        4,
+        3
+      ],
+      "eu": [
+        6,
+        1
+      ],
+      "me": [
+        7,
+        1
+      ],
+      "ro": [
+        6,
+        2
+      ],
+      "la": [
+        7,
+        2
+      ],
+      "cl": [
+        6,
+        3
+      ],
+      "te": [
+        7,
+        3
+      ],
+      "lg": [
+        6,
+        4
+      ],
+      "th": [
+        7,
+        4
+      ],
+      "fr": [
+        8,
+        1
+      ],
+      "sa": [
+        8,
+        2
+      ],
+      "bi": [
+        8,
+        3
+      ],
+      "ve": [
+        8,
+        4
+      ]
     }
   }
 }

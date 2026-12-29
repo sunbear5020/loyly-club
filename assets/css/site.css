@@ -2241,3 +2241,120 @@ body { background: #fff; }
 /* 홈 향기 섹션: 흰 바탕에 묻힌 글자 */
 .scent-foot strong { color: #111; }
 .dict-head h3 span { color: #5A5A5A; }
+
+/* ==========================================================================
+   사우나 오일 원소표 v2 · 트레킹 · 캠핑 (2026-12-29, 커비)
+   ========================================================================== */
+/* 오일 계열 색상 — 타일·상세·사전·범례 */
+.el--f-needle, .dict-item--f-needle { --c: #3F7A2B; }
+.el--f-citrus, .dict-item--f-citrus { --c: #1E7D75; }
+.el--f-herb, .dict-item--f-herb { --c: #2E6E8E; }
+.el--f-resin, .dict-item--f-resin { --c: #94621B; }
+.scent-detail[data-family="needle"] { --c: #3F7A2B; }
+.scent-detail[data-family="citrus"] { --c: #1E7D75; }
+.scent-detail[data-family="herb"] { --c: #2E6E8E; }
+.scent-detail[data-family="resin"] { --c: #94621B; }
+.el[hidden], .dict-item[hidden] { display: none; }
+.el { border-top: 3px solid var(--c); }
+.el .el-mark { color: var(--c); }
+.el .el-sym { color: var(--c); }
+.el.is-on .el-mark, .el.is-on .el-sym { color: #fff; }
+.dict-item::before { background: var(--c); }
+.dict-mark { color: var(--c); }
+.scent-detail { border-top: 2px solid var(--c, #111); }
+.sd-mark { color: var(--c, #111); }
+.sd-stage { color: var(--c, #5A5A5A); }
+.sd-en i { font-style: italic; color: #5A5A5A; }
+.scent-intro .legend .lg--f-needle i { color: #3F7A2B; }
+.scent-intro .legend .lg--f-citrus i { color: #1E7D75; }
+.scent-intro .legend .lg--f-herb i { color: #2E6E8E; }
+.scent-intro .legend .lg--f-resin i { color: #94621B; }
+.scent-intro .legend .lg--f-needle { border-bottom: 2px solid #3F7A2B; padding-bottom: 3px; }
+.scent-intro .legend .lg--f-citrus { border-bottom: 2px solid #1E7D75; padding-bottom: 3px; }
+.scent-intro .legend .lg--f-herb { border-bottom: 2px solid #2E6E8E; padding-bottom: 3px; }
+.scent-intro .legend .lg--f-resin { border-bottom: 2px solid #94621B; padding-bottom: 3px; }
+.scent-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.sf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip--scent { border: 1px solid var(--line); background: #fff; padding: 7px 12px; font-size: 12.5px; font-weight: 700; color: #111; border-radius: 0; cursor: pointer; }
+.chip--scent .n { font-family: var(--mono); font-size: 10px; color: #8A8A8A; margin-left: 3px; }
+.chip--scent:hover { border-color: #111; }
+.chip--scent.is-on { background: #111; border-color: #111; color: #fff; }
+.chip--scent.is-on .n { color: #bbb; }
+.sf-search { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; min-width: 220px; }
+.sf-search input { flex: 1 1 auto; min-width: 0; border: 1px solid var(--line); background: #fff; padding: 8px 11px; font: inherit; font-size: 13px; color: #111; border-radius: 0; }
+.sf-search input:focus { outline: 2px solid #111; outline-offset: -2px; }
+.sf-clear { padding: 7px 10px; white-space: nowrap; }
+.sf-status { flex: 1 1 100%; margin: 0; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: #5A5A5A; }
+.scent-safety-line { display: block; margin-top: 4px; }
+
+/* 지도 — 트레킹·캠핑 마커와 범례 */
+.lg-trek { background: #2E6E8E; clip-path: polygon(50% 4%, 100% 96%, 0 96%); }
+.lg-camp { background: #C98A1E; clip-path: polygon(50% 0, 100% 38%, 84% 100%, 16% 100%, 0 38%); }
+.kpin--trek .kpin-dot { fill: #2E6E8E; }
+.kpin--trek .kpin-halo { fill: #2E6E8E; }
+.kpin--camp .kpin-dot { fill: #C98A1E; }
+.kpin--camp .kpin-halo { fill: #C98A1E; }
+.pin--trek .dot { fill: #2E6E8E; }
+.pin--trek .halo { fill: #2E6E8E; }
+.pin--camp .dot { fill: #C98A1E; }
+.pin--camp .halo { fill: #C98A1E; }
+.map-breakdown { flex: 1 1 100%; margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+.spot-near { margin: 12px 0 0; font-size: 12.5px; line-height: 1.7; color: #333; }
+.spot-near b { font-weight: 700; color: #111; margin-right: 4px; }
+.near-link { border: 1px solid var(--line2, #ccc); background: #fff; padding: 2px 7px; font: inherit; font-size: 12px; color: #111; cursor: pointer; border-radius: 0; }
+.near-link:hover { background: #111; color: #fff; }
+.near-link small { font-family: var(--mono); font-size: 10px; opacity: .7; }
+.tk-tag { display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; padding: 3px 6px; background: #111; color: #fff; }
+.tk-tag--easy { background: #3F7A2B; }
+.tk-tag--mid { background: #94621B; }
+.tk-tag--hard { background: #A94E12; }
+.cp-own { display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; padding: 3px 6px; color: #fff; background: #2E6E8E; }
+.cp-own--nat { background: #3F7A2B; }
+.cp-own--pub { background: #2E6E8E; }
+.cp-own--pri { background: #94621B; }
+.dir-list .tag--trek { background: #2E6E8E; color: #fff; }
+.dir-list .tag--camp { background: #C98A1E; color: #fff; }
+
+/* 트레킹 · 캠핑 안내 페이지 */
+.tk-sec { padding: clamp(44px, 5vw, 76px) 0 clamp(60px, 6vw, 96px); }
+.tk-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding-bottom: 22px; border-bottom: 2px solid #111; }
+.tk-filters .chip { border: 1px solid var(--line); background: #fff; color: #111; padding: 7px 12px; font-size: 12.5px; font-weight: 700; }
+.tk-filters .chip.is-on { background: #111; color: #fff; border-color: #111; }
+.tk-filters .chip.is-on .n { color: #bbb; }
+.tk-status { flex: 1 1 100%; margin: 0; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: #5A5A5A; }
+.tk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-left: 1px solid var(--line); margin-top: 0; }
+.tk-card { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 26px 24px 22px; background: #fff; display: flex; flex-direction: column; min-width: 0; }
+.tk-card[hidden] { display: none; }
+.tk-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tk-no { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: #8A8A8A; }
+.tk-region { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; color: #5A5A5A; }
+.tk-name { margin: 14px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -.025em; line-height: 1.35; color: #111; }
+.tk-hl { margin: 10px 0 0; font-size: 14.5px; line-height: 1.72; color: #333; }
+.cp-type { margin: 6px 0 0; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: #5A5A5A; }
+.tk-facts { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.tk-facts > div { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; }
+.tk-facts dt { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: #8A8A8A; padding-top: 2px; }
+.tk-facts dd { margin: 0; font-size: 13.5px; line-height: 1.6; color: #222; }
+.tk-near { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center; font-size: 11.5px; color: #5A5A5A; }
+.tk-near > span { font-family: var(--mono); letter-spacing: .06em; }
+.tk-near a { color: #111; border-bottom: 1px solid #111; text-decoration: none; }
+.tk-near small { font-family: var(--mono); color: #8A8A8A; }
+.tk-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.tk-acts .goto { border: 1px solid #111; background: #fff; color: #111; padding: 7px 11px; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.tk-acts .goto:hover { background: #111; color: #fff; }
+.tk-acts .goto--book { background: #111; color: #fff; }
+.tk-acts .goto--book:hover { background: #333; }
+.tk-src { margin: 10px 0 0; font-size: 11.5px; color: #8A8A8A; line-height: 1.6; }
+.tk-note { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.8; color: #5A5A5A; }
+.tk-note a { color: #111; border-bottom: 1px solid #111; }
+@media (max-width: 1000px) {
+  .tk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .tk-grid { grid-template-columns: 1fr; }
+  .tk-card { padding: 22px 4px 20px; border-right: 0; }
+  .tk-grid { border-left: 0; }
+  .sf-search { flex: 1 1 100%; }
+  .scent-filter { gap: 10px; }
+  .tk-filters { gap: 10px; }
+}

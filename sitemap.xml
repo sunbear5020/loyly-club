@@ -20,6 +20,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://theloyly.kr/trekking/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://theloyly.kr/camping/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://theloyly.kr/guide/private-sauna/</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>

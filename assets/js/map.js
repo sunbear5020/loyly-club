@@ -19,8 +19,9 @@
   var WHO = { solo: '혼자', couple: '커플', family: '가족·단체' };
   var DRESS = { swim: '수영복 필수', gown: '사우나복·가운', nude: '전통탕(나체)', check: '복장 안내 확인 전' };
   var CONF = { ok: '확인', guide: '안내', none: '확인 전', demo: '예시' };
-  var KIND_LABEL = { sauna: '사우나', forest: '휴양림', onsen: '온천', hotel: '스파 호텔', spring: '온천' };
-  var GROUP_LABEL = { all: '전체', sauna: '프라이빗 사우나', forest: '자연휴양림', onsen: '온천', hotel: '스파 호텔' };
+  var KIND_LABEL = { sauna: '사우나', forest: '휴양림', onsen: '온천', hotel: '스파 호텔', spring: '온천', trek: '트레킹', camp: '캠핑' };
+  var OWN_CLS = { '국립': 'nat', '공립': 'pub', '사립': 'pri' };
+  var GROUP_LABEL = { all: '전체', sauna: '프라이빗 사우나', forest: '자연휴양림', onsen: '온천', hotel: '스파 호텔', trek: '트레킹', camp: '캠핑' };
   var OV_KIND = { onsen: '온천', sauna: '사우나', spa: '스파호텔' };
   var CCNAME = { kr: '한국', jp: '일본', cn: '중국', tw: '대만', isl: '아이슬란드', nz: '뉴질랜드' };
 
@@ -28,7 +29,7 @@
   function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); }
   function qTokens() { return state.q ? state.q.split(' ').filter(Boolean) : []; }
   function searchText(o) {
-    var parts = [o.name, o.local, o.area, o.region, o.feature, o.water, o.hours, o.fee, o.note, o.address, o.why, o.src, o.caption, o.catLabel];
+    var parts = [o.name, o.local, o.area, o.region, o.feature, o.water, o.hours, o.fee, o.note, o.address, o.why, o.src, o.caption, o.catLabel, o.ownership, o.camp_type, o.difficulty, o.duration, o.season, o.booking_info, o.highlight, o.official_label];
     if (o.kind) parts.push(KIND_LABEL[o.kind] || OV_KIND[o.kind] || '');
     if (o.type === 'spring') parts.push('온천지구 온천');
     (o.specs || []).forEach(function (s) { parts.push(s.k, s.v); });
@@ -117,7 +118,7 @@
   }
 
   /* ---------------- state ---------------- */
-  var state = { region: 'kr', kf: 'all', jp: 'all', krRegion: 'all', sel: null, q: '', bookOnly: false, garea: false };
+  var state = { region: 'kr', kf: 'all', jp: 'all', camp: '전체', krRegion: 'all', sel: null, q: '', bookOnly: false, garea: false };
   var KR_REGION_NAME = { seoul: '서울', gyeonggi: '경기', gangwon: '강원', jeju: '제주', busan: '부산', incheon: '인천', chungnam: '충남', chungbuk: '충북', gyeongnam: '경남', gyeongbuk: '경북', jeonnam: '전남', jeonbuk: '전북', daejeon: '대전', daegu: '대구', gwangju: '광주', ulsan: '울산', sejong: '세종' };
   function krRegionOf(e) { return String(e.area || '').split(' ')[0]; }
   function syncKrPicker() {
@@ -196,13 +197,27 @@
       e.kind = 'spring'; e.group = 'onsen'; e.type = 'spring';
       out.push(e);
     });
+    (D.trekking || []).forEach(function (t) {
+      var e = {};
+      for (var k in t) e[k] = t[k];
+      e.kind = 'trek'; e.group = 'trek'; e.type = 'trek'; e.catLabel = '트레킹 코스';
+      out.push(e);
+    });
+    (D.camping || []).forEach(function (c) {
+      var e = {};
+      for (var k in c) e[k] = c[k];
+      e.kind = 'camp'; e.group = 'camp'; e.type = 'camp'; e.catLabel = '캠핑 · ' + c.ownership;
+      out.push(e);
+    });
     return out;
   }
   var KALL = kAll();
   function kFiltered() {
     return KALL.filter(function (e) {
       return (state.krRegion === 'all' || krRegionOf(e) === KR_REGION_NAME[state.krRegion])
-        && (state.kf === 'all' || e.group === state.kf) && matchesQ(e) && (!state.bookOnly || hasBooking(e));
+        && (state.kf === 'all' || e.group === state.kf)
+        && (state.kf !== 'camp' || state.camp === '전체' || e.ownership === state.camp)
+        && matchesQ(e) && (!state.bookOnly || hasBooking(e));
     });
   }
   function kSpots() {
@@ -342,6 +357,8 @@
     if (kind === 'sauna') return '<rect class="kpin-dot" x="-4.6" y="-4.6" width="9.2" height="9.2" rx="1.7"/>';
     if (kind === 'forest') return '<path class="kpin-dot" d="M0 -5.9 L5.2 4 L-5.2 4 Z"/>';
     if (kind === 'hotel') return '<rect class="kpin-dot" x="-3.9" y="-3.9" width="7.8" height="7.8" transform="rotate(45)"/>';
+    if (kind === 'trek') return '<path class="kpin-dot" d="M0 -6 L5.6 3.6 L-5.6 3.6 Z"/>';
+    if (kind === 'camp') return '<path class="kpin-dot" d="M0 -5.6 L5.2 -1.4 L3.6 4.8 L-3.6 4.8 L-5.2 -1.4 Z"/>';
     return '<circle class="kpin-dot" r="4.4"/>';
   }
   function kpinHTML(e, on) {
@@ -505,6 +522,8 @@
     if (kind === 'sauna') return '<rect class="dot" x="-2.9" y="-2.9" width="5.8" height="5.8" rx="1.1"/>';
     if (kind === 'forest') return '<path class="dot" d="M0 -3.9 L3.4 2.7 L-3.4 2.7 Z"/>';
     if (kind === 'hotel') return '<rect class="dot" x="-2.5" y="-2.5" width="5" height="5" transform="rotate(45)"/>';
+    if (kind === 'trek') return '<path class="dot" d="M0 -4 L3.7 2.4 L-3.7 2.4 Z"/>';
+    if (kind === 'camp') return '<path class="dot" d="M0 -3.8 L3.4 -0.9 L2.4 3.2 L-2.4 3.2 L-3.4 -0.9 Z"/>';
     return '<circle class="dot" r="2.9"/>';
   }
   function pinHTML(e, x, y, right) {
@@ -589,6 +608,57 @@
       + '</div>';
   }
 
+  function nearHtml(e) {
+    var arr = e.nearby_sauna || [];
+    if (!arr.length) return '';
+    return '<p class="spot-near"><b>가까운 사우나·온천</b> ' + arr.map(function (n) {
+      return '<button type="button" class="near-link" data-goto="' + esc(n.id) + '">' + esc(n.name) + ' <small>' + n.km + 'km</small></button>';
+    }).join(' ') + '</p>';
+  }
+
+  function trekCard(e) {
+    return '<div class="spot-body">'
+      + '<div class="spot-k">' + esc(e.region) + ' · 트레킹 코스</div>'
+      + '<h3 class="spot-name">' + esc(e.name) + '<span class="spot-badges"><span class="tk-tag tk-tag--' + ({ '쉬움': 'easy', '보통': 'mid', '어려움': 'hard' }[e.difficulty] || 'mid') + '">' + esc(e.difficulty) + '</span></span></h3>'
+      + '<div class="spot-area">' + esc(e.area) + '</div>'
+      + '<dl class="spot-dl">'
+      + '<dt>거리</dt><dd>' + e.distance_km + 'km</dd>'
+      + '<dt>시간</dt><dd>' + esc(e.duration) + '</dd>'
+      + '<dt>계절</dt><dd>' + esc(e.season) + '</dd>'
+      + '<dt>특징</dt><dd>' + esc(e.highlight) + '</dd>'
+      + '</dl>'
+      + nearHtml(e)
+      + '<div class="spot-acts">'
+      + '<a class="linkout linkout--main linkout--book" href="' + esc(e.official_url) + '" target="_blank" rel="noopener">공식 안내 ↗</a>'
+      + '<a class="linkout" href="' + kakaoTo(e) + '" target="_blank" rel="noopener">카카오맵 길찾기 ↗</a>'
+      + '<a class="linkout" href="' + kakaoMap(e) + '" target="_blank" rel="noopener">카카오맵에서 보기 ↗</a>'
+      + '</div>'
+      + (e.official_label ? '<p class="spot-cap">' + esc(e.official_label) + '</p>' : '')
+      + '</div>';
+  }
+
+  function campCard(e) {
+    var oc = OWN_CLS[e.ownership] || 'pub';
+    return '<div class="spot-body">'
+      + '<div class="spot-k">' + esc(e.region) + ' · 캠핑지</div>'
+      + '<h3 class="spot-name">' + esc(e.name) + '<span class="spot-badges"><span class="cp-own cp-own--' + oc + '">' + esc(e.ownership) + '</span></span></h3>'
+      + '<div class="spot-area">' + esc(e.area) + '</div>'
+      + '<dl class="spot-dl">'
+      + '<dt>구분</dt><dd>' + esc(e.ownership) + ' 캠핑지</dd>'
+      + '<dt>유형</dt><dd>' + esc(e.camp_type) + '</dd>'
+      + '<dt>특징</dt><dd>' + esc(e.highlight) + '</dd>'
+      + '<dt>예약처</dt><dd>' + esc(e.booking_info) + '</dd>'
+      + '</dl>'
+      + nearHtml(e)
+      + '<div class="spot-acts">'
+      + '<a class="linkout linkout--main linkout--book" href="' + esc(e.official_url) + '" target="_blank" rel="noopener">공식·예약 페이지 ↗</a>'
+      + '<a class="linkout" href="' + kakaoTo(e) + '" target="_blank" rel="noopener">카카오맵 길찾기 ↗</a>'
+      + '<a class="linkout" href="' + kakaoMap(e) + '" target="_blank" rel="noopener">카카오맵에서 보기 ↗</a>'
+      + '</div>'
+      + (e.official_label ? '<p class="spot-cap">' + esc(e.official_label) + '</p>' : '')
+      + '</div>';
+  }
+
   /* ---------------- Korea render ---------------- */
   function renderKorea() {
     var g = kSpots();
@@ -605,18 +675,18 @@
     var ins = $('#insetKr');
     if (ins) ins.hidden = (g.metro.length === 0);
     var kmap = $('#kmap');
-    if (kmap) kmap.setAttribute('aria-label', '대한민국 사우나·온천 지도 — ' + (GROUP_LABEL[state.kf] || '전체') + ' ' + pts.length + '곳');
+    if (kmap) kmap.setAttribute('aria-label', '대한민국 사우나·온천·트레킹·캠핑 지도 — ' + (GROUP_LABEL[state.kf] || '전체') + ' ' + pts.length + '곳');
 
     var sel = listEntries.filter(function (e) { return e.id === state.sel; })[0] || null;
     if (sel) {
-      $('#spotCard').innerHTML = sel.type === 'spring' ? springCard(sel) : placeCard(sel);
+      $('#spotCard').innerHTML = sel.type === 'spring' ? springCard(sel) : sel.type === 'trek' ? trekCard(sel) : sel.type === 'camp' ? campCard(sel) : placeCard(sel);
     } else {
       $('#spotCard').innerHTML = emptyCard();
     }
     renderList(listEntries);
     syncKakao(listEntries, state.sel);
     var title = $('#listTitle');
-    if (title) title.innerHTML = '한국' + (state.krRegion !== 'all' ? ' · ' + KR_REGION_NAME[state.krRegion] : '') + ' · ' + (GROUP_LABEL[state.kf] || '전체') + (state.bookOnly ? ' · 예약 가능' : '') + (state.q ? ' · “' + esc(state.q) + '”' : '') + ' <span>' + listEntries.length + '곳</span>';
+    if (title) title.innerHTML = '한국' + (state.krRegion !== 'all' ? ' · ' + KR_REGION_NAME[state.krRegion] : '') + ' · ' + (GROUP_LABEL[state.kf] || '전체') + (state.kf === 'camp' && state.camp !== '전체' ? ' · ' + esc(state.camp) : '') + (state.bookOnly ? ' · 예약 가능' : '') + (state.q ? ' · “' + esc(state.q) + '”' : '') + ' <span>' + listEntries.length + '곳</span>';
     setStatus('한국', listEntries.length);
     var note = $('#mapNote');
     if (note) {
@@ -656,8 +726,12 @@
       return;
     }
     list.innerHTML = entries.map(function (e, i) {
-      var sub = e.type === 'spring' ? '온천 · ' + e.region : (KIND_LABEL[e.kind] || '') + ' · ' + e.region;
-      var bk = hasBooking(e) ? '<span class="bk-tag" title="예약 가능">예약</span>' : '';
+      var sub = e.type === 'spring' ? '온천 · ' + e.region
+        : e.type === 'trek' ? '트레킹 · ' + e.region
+        : e.type === 'camp' ? '캠핑 ' + e.ownership + ' · ' + e.region
+        : (KIND_LABEL[e.kind] || '') + ' · ' + e.region;
+      var bk = hasBooking(e) && e.type !== 'trek' && e.type !== 'camp' ? '<span class="bk-tag" title="예약 가능">예약</span>' : '';
+      if (e.type === 'camp') bk = '<span class="cp-own cp-own--' + (OWN_CLS[e.ownership] || 'pub') + '">' + esc(e.ownership) + '</span>';
       return '<button type="button" class="spot-item' + (e.id === state.sel ? ' is-on' : '') + '" data-id="' + esc(e.id) + '">'
         + '<span class="no">' + pad(i + 1) + '</span>'
         + '<span class="nm">' + esc(e.name) + bk + badgesHTML(e) + '</span>'
@@ -786,7 +860,7 @@
     $('#kNoteLegend') && ($('#kNoteLegend').hidden = !kr);
     state.sel = null;
     state.garea = false;
-    if (kr) { state.kf = 'all'; state.jp = 'all'; state.krRegion = 'all'; syncChips(); syncKrPicker(); renderKorea(); activateKakao(); if (kakaoReady()) fitKakao(); }
+    if (kr) { state.kf = 'all'; state.camp = '전체'; state.jp = 'all'; state.krRegion = 'all'; syncChips(); syncKrPicker(); renderKorea(); activateKakao(); if (kakaoReady()) fitKakao(); }
     else {
       if (r === 'jp') state.jp = 'all';
       syncChips();
@@ -798,6 +872,8 @@
   function syncChips() {
     $$('#kFilters .chip').forEach(function (c) { c.classList.toggle('is-on', c.getAttribute('data-kf') === state.kf); });
     $$('#jpFilters .chip').forEach(function (c) { c.classList.toggle('is-on', c.getAttribute('data-jp') === state.jp); });
+    $$('#campFilters .chip').forEach(function (c) { c.classList.toggle('is-on', c.getAttribute('data-camp') === state.camp); });
+    var cf = $('#campFilters'); if (cf) cf.hidden = !(state.region === 'kr' && state.kf === 'camp');
     syncBookOnly();
   }
 
@@ -828,7 +904,7 @@
     state.bookOnly = false;
     var k = KALL.filter(function (e) { return e.id === id; })[0];
     if (k) {
-      state.kf = 'all'; state.krRegion = 'all'; state.region = 'kr'; syncKrPicker();
+      state.kf = 'all'; state.camp = '전체'; state.krRegion = 'all'; state.region = 'kr'; syncKrPicker();
       // 탭·칩 UI 갱신을 위해 applyRegionUI 를 거치되 선택은 유지
       applyRegionUI('kr');
       state.sel = id; syncChips(); renderKorea();
@@ -859,6 +935,7 @@
     $('#ovMapWrap').hidden = kr;
     $('#kFilters').hidden = !kr;
     var picker2 = $('#krRegionPicker'); if (picker2) picker2.hidden = !kr;
+    var cf2 = $('#campFilters'); if (cf2) cf2.hidden = !(kr && state.kf === 'camp');
     $('#jpFilters').hidden = r !== 'jp';
     $('#legendKr').hidden = !kr;
     $('#legendOv').hidden = kr;
@@ -920,6 +997,16 @@
     var b = e.target.closest('.chip');
     if (!b) return;
     state.kf = b.getAttribute('data-kf');
+    state.camp = '전체';
+    state.sel = null;
+    syncChips(); renderKorea();
+    if (kakaoReady()) fitKakao();
+  });
+  var cfEl = $('#campFilters');
+  if (cfEl) cfEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    state.camp = b.getAttribute('data-camp');
     state.sel = null;
     syncChips(); renderKorea();
     if (kakaoReady()) fitKakao();

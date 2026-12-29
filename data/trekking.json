@@ -1,0 +1,448 @@
+{
+  "id": "loyly-trekking",
+  "name": "LÖYLY TREKKING GUIDE",
+  "name_ko": "사우나와 함께 걷는 국내 트레킹 코스",
+  "version": "1.0",
+  "datePublished": "2026-12-29",
+  "url": "https://theloyly.kr/trekking/",
+  "description": "국립공원공단·산림청·지자체 공식 안내를 바탕으로 고른 국내 유명 트레킹 코스와 사우나·온천이 가까운 걷기 여행 안내.",
+  "note": "코스 거리·소요 시간·난이도는 국립공원공단과 지자체 공식 안내를 기준으로 정리했으며, 탐방로 통제·기상·계절 운영에 따라 달라질 수 있습니다. 출발 전 공식 안내에서 통제 여부와 입산 시간을 확인하세요.",
+  "courses": [
+    {
+      "id": "ulsanbawi",
+      "name": "설악산 울산바위 코스",
+      "region": "강원",
+      "area": "강원 속초 설악산",
+      "distance_km": 7.6,
+      "duration": "왕복 4시간(편도 3.8km·2시간)",
+      "difficulty": "보통",
+      "highlight": "신흥사 계곡을 지나 흔들바위와 철제 계단을 오르면 속초 시가지와 동해가 한눈에 펼쳐지는 설악의 대표 암봉 코스",
+      "official_url": "https://www.knps.or.kr/front/portal/visit/visitCourseGuide.do?parkId=120400&vcursId=120400V003",
+      "official_label": "국립공원공단 — 설악산 울산바위코스 안내",
+      "season": "10~11월 단풍 · 5월",
+      "lat": 38.17296,
+      "lng": 128.49251,
+      "nearby_sauna": [
+        {
+          "id": "waterpia",
+          "name": "설악 워터피아",
+          "km": 5.0
+        },
+        {
+          "id": "cheoksan",
+          "name": "척산온천",
+          "km": 7.1
+        }
+      ]
+    },
+    {
+      "id": "biseondae",
+      "name": "설악산 비선대·금강굴 코스",
+      "region": "강원",
+      "area": "강원 속초 설악산",
+      "distance_km": 6.4,
+      "duration": "왕복 약 3시간",
+      "difficulty": "쉬움",
+      "highlight": "울산바위 기암 사이로 흐르는 계곡을 따라 걷다 화강암 광장 비선대에 닿는, 설악에서 가장 완만한 계곡 산책로",
+      "official_url": "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=120400&menuNo=7020093",
+      "official_label": "국립공원공단 — 설악산국립공원 탐방코스",
+      "season": "봄·가을",
+      "lat": 38.11955,
+      "lng": 128.46556,
+      "nearby_sauna": [
+        {
+          "id": "lastella",
+          "name": "라스텔라",
+          "km": 10.9
+        },
+        {
+          "id": "cheoksan",
+          "name": "척산온천",
+          "km": 10.9
+        }
+      ]
+    },
+    {
+      "id": "baegundae",
+      "name": "북한산 백운대 코스(북한산성)",
+      "region": "서울",
+      "area": "경기 고양 북한산",
+      "distance_km": 7.6,
+      "duration": "왕복 약 5시간(편도 3.8km)",
+      "difficulty": "어려움",
+      "highlight": "북한산성 계곡과 중성문·대동문을 지나 서울 도심을 내려다보는 백운대에 오르는 북한산 대표 코스",
+      "official_url": "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121500&menuNo=7020092",
+      "official_label": "국립공원공단 — 북한산국립공원 탐방코스",
+      "season": "4~5월 · 10~11월",
+      "lat": 37.65866,
+      "lng": 126.97807,
+      "nearby_sauna": [
+        {
+          "id": "raku_jae",
+          "name": "라쿠재 (북촌 한옥 스테이)",
+          "km": 8.2
+        },
+        {
+          "id": "fourseasons_seoul",
+          "name": "포시즌스 호텔 서울 사우나",
+          "km": 9.8
+        }
+      ]
+    },
+    {
+      "id": "bukhansan_dulle",
+      "name": "북한산 둘레길 1구간 소나무숲길",
+      "region": "서울",
+      "area": "서울 강북 북한산",
+      "distance_km": 4.7,
+      "duration": "약 2시간 30분",
+      "difficulty": "쉬움",
+      "highlight": "솔밭근린공원에서 탕춘대성 암문까지 이어지는 소나무 숲 중심의 저지대 수평 산책로",
+      "official_url": "https://www.knps.or.kr/portal/dulegil/bukhansan/index.do",
+      "official_label": "국립공원공단 — 북한산 둘레길 안내",
+      "season": "사계절",
+      "lat": 37.65296,
+      "lng": 127.01224,
+      "nearby_sauna": [
+        {
+          "id": "raku_jae",
+          "name": "라쿠재 (북촌 한옥 스테이)",
+          "km": 7.9
+        },
+        {
+          "id": "fourseasons_seoul",
+          "name": "포시즌스 호텔 서울 사우나",
+          "km": 9.7
+        }
+      ]
+    },
+    {
+      "id": "odaesan_seonjae",
+      "name": "오대산 선재길(월정사~상원사)",
+      "region": "강원",
+      "area": "강원 평창 오대산",
+      "distance_km": 9.0,
+      "duration": "약 3시간 30분",
+      "difficulty": "쉬움",
+      "highlight": "월정사 전나무숲길에서 상원사까지 오대천 계곡과 아름드리나무 숲이 이어지는 평지 중심의 옛길",
+      "official_url": "https://www.knps.or.kr/front/portal/visit/visitCourseGuide.do?parkId=120900&vcursId=120900V006",
+      "official_label": "국립공원공단 — 오대산 선재길코스 안내",
+      "season": "5월 · 7~8월 여름 숲 · 10월 단풍",
+      "lat": 37.73194,
+      "lng": 128.59289,
+      "nearby_sauna": [
+        {
+          "id": "chwihoga",
+          "name": "취호가",
+          "km": 10.4
+        },
+        {
+          "id": "everstay",
+          "name": "에버스테이",
+          "km": 11.6
+        }
+      ]
+    },
+    {
+      "id": "jirisan_dulle",
+      "name": "지리산 둘레길(산동~주천 구간)",
+      "region": "전남",
+      "area": "전남 구례 지리산",
+      "distance_km": 15.9,
+      "duration": "약 6시간",
+      "difficulty": "보통",
+      "highlight": "구례 산동과 남원 주천을 잇는 지리산 자락의 마을길·숲길 — 천천히 걸으며 마을과 계곡을 만나는 장거리 숲길",
+      "official_url": "https://www.foresttrip.go.kr/pot/frtrl/ar/selectAroundRoadNtn1.do?hmpgId=FRTRL&menuId=002001009",
+      "official_label": "숲나들e — 지리산둘레길 안내",
+      "season": "4~5월 · 10~11월",
+      "lat": 35.21691,
+      "lng": 127.46818,
+      "nearby_sauna": [
+        {
+          "id": "jirisan",
+          "name": "지리산온천",
+          "km": 11.1
+        },
+        {
+          "id": "stay_meomeo",
+          "name": "스테이 머머",
+          "km": 13.4
+        }
+      ]
+    },
+    {
+      "id": "jirisan_nogodan",
+      "name": "지리산 노고단~화엄사 코스",
+      "region": "전남",
+      "area": "전남 구례 지리산",
+      "distance_km": 11.6,
+      "duration": "약 5시간 30분(하산 포함)",
+      "difficulty": "어려움",
+      "highlight": "노고단 정상의 너른 능선을 지나 화엄사 계곡으로 내려오는 지리산 남서부의 대표 하산길",
+      "official_url": "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=120100&menuNo=7020100",
+      "official_label": "국립공원공단 — 지리산국립공원 탐방코스",
+      "season": "5~6월 철쭉 · 10~11월",
+      "lat": 35.29382,
+      "lng": 127.53137,
+      "nearby_sauna": [
+        {
+          "id": "jirisan",
+          "name": "지리산온천",
+          "km": 6.4
+        },
+        {
+          "id": "stay_meomeo",
+          "name": "스테이 머머",
+          "km": 6.5
+        }
+      ]
+    },
+    {
+      "id": "hallasan_eorimok",
+      "name": "한라산 어리목 탐방로",
+      "region": "제주",
+      "area": "제주 제주시 한라산",
+      "distance_km": 6.8,
+      "duration": "편도 3시간(윗세오름 2시간)",
+      "difficulty": "보통",
+      "highlight": "어리목계곡에서 만세동산을 거쳐 윗세오름 대피소와 남벽분기점까지, 한라산 남벽을 바라보는 고산평원",
+      "official_url": "https://visithalla.jeju.go.kr/contents/contents.do?id=7&language=ko_KR",
+      "official_label": "한라산탐방 예약시스템 — 어리목탐방로 안내",
+      "season": "4~6월 · 9~10월",
+      "lat": 33.3928,
+      "lng": 126.4953,
+      "nearby_sauna": [
+        {
+          "id": "roily_jeju",
+          "name": "로일리 제주",
+          "km": 9.8
+        },
+        {
+          "id": "omatila",
+          "name": "오마틸라",
+          "km": 13.2
+        }
+      ]
+    },
+    {
+      "id": "hallasan_yeongsil",
+      "name": "한라산 영실 탐방로",
+      "region": "제주",
+      "area": "제주 서귀포 한라산",
+      "distance_km": 5.8,
+      "duration": "편도 2시간 30분(영실휴게소 출발)",
+      "difficulty": "보통",
+      "highlight": "영실기암 병풍바위와 선작지왓 고산 습원, 한라산 노루를 가까이에서 만나는 아고산 숲길",
+      "official_url": "https://visithalla.jeju.go.kr/contents/contents.do?id=60&language=ko_KR",
+      "official_label": "한라산탐방 예약시스템 — 영실탐방로 안내",
+      "season": "5~6월 진달래 · 10월 단풍",
+      "lat": 33.3492,
+      "lng": 126.4971,
+      "nearby_sauna": [
+        {
+          "id": "we",
+          "name": "WE호텔 제주",
+          "km": 13.8
+        },
+        {
+          "id": "roily_jeju",
+          "name": "로일리 제주",
+          "km": 14.3
+        }
+      ]
+    },
+    {
+      "id": "hallasan_seongpanak",
+      "name": "한라산 성판악 탐방로(백록담)",
+      "region": "제주",
+      "area": "제주 제주시 한라산",
+      "distance_km": 9.6,
+      "duration": "편도 4시간 30분(왕복 9시간)",
+      "difficulty": "어려움",
+      "highlight": "구상나무 숲과 진달래밭을 지나 백록담 정상에 오르는 한라산 최장·대표 등반 코스",
+      "official_url": "https://visithalla.jeju.go.kr/contents/contents.do?id=61&language=ko_KR",
+      "official_label": "한라산탐방 예약시스템 — 성판악탐방로 안내",
+      "season": "6월 진달래 · 9~10월",
+      "lat": 33.3849,
+      "lng": 126.6192,
+      "nearby_sauna": [
+        {
+          "id": "jeolmul",
+          "name": "절물자연휴양림",
+          "km": 9.4
+        },
+        {
+          "id": "heulae",
+          "name": "흐레",
+          "km": 11.3
+        }
+      ]
+    },
+    {
+      "id": "jeju_saryeoni",
+      "name": "제주 사려니숲길",
+      "region": "제주",
+      "area": "제주 제주시 사려니숲길",
+      "distance_km": 4.8,
+      "duration": "약 2시간(입구~시험림길 삼거리)",
+      "difficulty": "쉬움",
+      "highlight": "비자림로에서 시작해 졸참나무·서어나무가 이어지는 제주 자연림과 인공림이 어우러진 한라산둘레길 7구간",
+      "official_url": "http://hallatrail.or.kr/",
+      "official_label": "한라산둘레길 공식 홈페이지 — 사려니숲길",
+      "season": "사계절 · 10~11월 단풍",
+      "lat": 33.4273,
+      "lng": 126.66166,
+      "nearby_sauna": [
+        {
+          "id": "heulae",
+          "name": "흐레",
+          "km": 5.2
+        },
+        {
+          "id": "jeolmul",
+          "name": "절물자연휴양림",
+          "km": 6.1
+        }
+      ]
+    },
+    {
+      "id": "jeju_olle7",
+      "name": "제주 올레길 7코스(외돌개~월평)",
+      "region": "제주",
+      "area": "제주 서귀포 올레길",
+      "distance_km": 15.6,
+      "duration": "약 5~6시간",
+      "difficulty": "보통",
+      "highlight": "외돌개에서 출발해 서귀포 바다와 칠십리 해안, 오름과 마을 길을 지나 월평까지 이어지는 올레 대표 코스",
+      "official_url": "https://camino.jejuolle.org/jejuolle?lang=ko",
+      "official_label": "제주올레 공식 홈페이지",
+      "season": "사계절",
+      "lat": 33.23911,
+      "lng": 126.54483,
+      "nearby_sauna": [
+        {
+          "id": "we",
+          "name": "WE호텔 제주",
+          "km": 12.4
+        },
+        {
+          "id": "sanbang",
+          "name": "산방산 탄산온천",
+          "km": 22.9
+        }
+      ]
+    },
+    {
+      "id": "naejang_baekyangsa",
+      "name": "내장산 백양사 종주 코스",
+      "region": "전남",
+      "area": "전남 장성 내장산",
+      "distance_km": 8.1,
+      "duration": "약 5시간 30분",
+      "difficulty": "보통",
+      "highlight": "백양사에서 백학봉·상왕봉·사자봉 능선을 지나 가인마을로 내려오는 내장산 서쪽의 단풍 명소 코스",
+      "official_url": "https://www.knps.or.kr/front/portal/visit/visitCourseGuide.do?parkId=120600&vcursId=120600V003",
+      "official_label": "국립공원공단 — 내장산 백양사종주코스 안내",
+      "season": "10~11월 단풍",
+      "lat": 35.4395,
+      "lng": 126.88336,
+      "nearby_sauna": []
+    },
+    {
+      "id": "sobaeksan_huibangsa",
+      "name": "소백산 희방사~연화봉 코스",
+      "region": "경북",
+      "area": "경북 영주 소백산",
+      "distance_km": 9.2,
+      "duration": "왕복 4시간 30분",
+      "difficulty": "보통",
+      "highlight": "희방폭포와 희방사를 지나 능선에 오르면 주목 군락과 고산 초원이 펼쳐지는 소백산 대표 코스",
+      "official_url": "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121600&menuNo=7020094",
+      "official_label": "국립공원공단 — 소백산국립공원 탐방코스",
+      "season": "5월 철쭉 · 10월",
+      "lat": 36.91998,
+      "lng": 128.45703,
+      "nearby_sauna": []
+    },
+    {
+      "id": "taebaeksan_cheonjedan",
+      "name": "태백산 천제단 탐방로(유일사 코스)",
+      "region": "강원",
+      "area": "강원 태백 태백산",
+      "distance_km": 7.6,
+      "duration": "왕복 3시간 30분",
+      "difficulty": "보통",
+      "highlight": "당골집에서 유일사를 지나 천제단에 이르는 소나무 숲과 너른 고원 능선의 길",
+      "official_url": "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=122200&menuNo=8000275",
+      "official_label": "국립공원공단 — 태백산국립공원 탐방코스",
+      "season": "10~11월",
+      "lat": 37.09638,
+      "lng": 128.9164,
+      "nearby_sauna": []
+    },
+    {
+      "id": "deogyusan_hyangjeokbong",
+      "name": "덕유산 향적봉 코스(구천동)",
+      "region": "전북",
+      "area": "전북 무주 덕유산",
+      "distance_km": 10.4,
+      "duration": "왕복 4시간 30분",
+      "difficulty": "보통",
+      "highlight": "구천동 33경 계곡을 따라 오르면 눈꽃과 고산 능선이 펼쳐지는 덕유산의 가장 긴 대표 등산길",
+      "official_url": "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=120800&menuNo=7020089",
+      "official_label": "국립공원공단 — 덕유산국립공원 탐방코스",
+      "season": "12~2월 상고대 · 10월 단풍",
+      "lat": 35.87302,
+      "lng": 127.77619,
+      "nearby_sauna": []
+    },
+    {
+      "id": "juwangsan_jusanji",
+      "name": "주왕산 주산지~용추폭포 코스",
+      "region": "경북",
+      "area": "경북 청송 주왕산",
+      "distance_km": 5.0,
+      "duration": "약 2시간 30분",
+      "difficulty": "쉬움",
+      "highlight": "아침 물안개로 유명한 주산지에서 기암 계곡과 용추폭포로 이어지는 짧고 굵은 주왕산 산책로",
+      "official_url": "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121000&menuNo=7020099",
+      "official_label": "국립공원공단 — 주왕산국립공원 탐방코스",
+      "season": "봄·가을 · 새벽 물안개",
+      "lat": 36.36265,
+      "lng": 129.18949,
+      "nearby_sauna": []
+    },
+    {
+      "id": "byeonsanbando_naesosa",
+      "name": "변산반도 내소사 코스",
+      "region": "전북",
+      "area": "전북 부안 변산반도",
+      "distance_km": 5.2,
+      "duration": "약 3시간",
+      "difficulty": "어려움",
+      "highlight": "내소사 전나무숲길에서 관음봉·세봉 능선을 돌아오는 변산반도 내변산의 대표 암릉 코스",
+      "official_url": "https://www.knps.or.kr/front/portal/visit/visitCourseGuide.do?parkId=121800&vcursId=121800V004",
+      "official_label": "국립공원공단 — 변산반도 내소사코스 안내",
+      "season": "5월 · 10~11월",
+      "lat": 35.61083,
+      "lng": 126.58842,
+      "nearby_sauna": []
+    },
+    {
+      "id": "damyang_metasequoia",
+      "name": "담양 메타세쿼이아길",
+      "region": "전남",
+      "area": "전남 담양 메타세쿼이아길",
+      "distance_km": 5.0,
+      "duration": "약 1시간~1시간 30분",
+      "difficulty": "쉬움",
+      "highlight": "1972년 조성된 5km 가로수길 — 높이 뻗은 메타세쿼이아 터널과 옆으로 나란한 벚나무길을 함께 걷는 남도 산책로",
+      "official_url": "https://www.damyang.go.kr/",
+      "official_label": "담양군청 공식 홈페이지",
+      "season": "5월 신록 · 7~8월 그늘 · 11월",
+      "lat": 35.32443,
+      "lng": 127.00654,
+      "nearby_sauna": []
+    }
+  ]
+}

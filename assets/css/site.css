@@ -2370,3 +2370,5 @@ body { background: #fff; }
 .sd-stage { background: transparent; color: var(--c, #111); font-weight: 700; padding-left: 0; }
 .sd-en span { color: var(--c, #5F5F5F); }
 .dir-list .tag--camp { background: #7E5210; }
+
+.sg-go { color: #A94E12; }

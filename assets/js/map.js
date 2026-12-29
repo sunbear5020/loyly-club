@@ -131,6 +131,16 @@
       var n = KALL.filter(function (e) { return state.krRegion === 'all' || krRegionOf(e) === KR_REGION_NAME[state.krRegion]; }).length;
       st.textContent = (state.krRegion === 'all' ? '전국' : KR_REGION_NAME[state.krRegion]) + ' ' + n + '곳을 표시하고 있습니다.';
     }
+    var link = $('#krRegionPageLink'), picker = $('#krRegionPicker');
+    if (link && picker) {
+      var pages = (picker.getAttribute('data-page-slugs') || '').split(',');
+      if (state.krRegion !== 'all' && pages.indexOf(state.krRegion) >= 0) {
+        link.href = '../guide/' + state.krRegion + '-sauna/';
+        link.textContent = KR_REGION_NAME[state.krRegion] + ' 추천 페이지 ↗';
+        link.setAttribute('aria-label', KR_REGION_NAME[state.krRegion] + ' 지역 사우나 추천 페이지');
+        link.hidden = false;
+      } else { link.hidden = true; }
+    }
   }
 
   /* ---------------- Korea geometry ---------------- */

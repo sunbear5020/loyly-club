@@ -2644,10 +2644,6 @@ def kr_region_picker_html() -> str:
     counts = kr_region_counts()
     page_slugs = {slug for slug, _n, _e, _i in region_pages()}
     tiles = []
-    chips = [
-        f'<button type="button" class="kr-chip is-on" data-kr-region="all" aria-pressed="true">'
-        f'전국 <span class="n">{KR_TOTAL}곳</span></button>'
-    ]
     for slug, name, x, y, w, h in KR_REGION_TILES:
         n = counts.get(name, 0)
         tiles.append(
@@ -2657,29 +2653,19 @@ def kr_region_picker_html() -> str:
             f'<text class="kr-tile-name" x="{x + w / 2:g}" y="{y + h / 2 - 2:g}">{name}</text>'
             f'<text class="kr-tile-n" x="{x + w / 2:g}" y="{y + h / 2 + 15:g}">{n}곳</text></g>'
         )
-        page_link = (
-            f'<a class="kr-chip-page" href="../guide/{slug}-sauna/" '
-            f'aria-label="{name} 지역 사우나 추천 페이지">{name} 추천 페이지 ↗</a>'
-            if slug in page_slugs else ""
-        )
-        chips.append(
-            f'<span class="kr-chip-wrap"><button type="button" class="kr-chip" '
-            f'data-kr-region="{slug}" aria-pressed="false">{name} '
-            f'<span class="n">{n}곳</span></button>{page_link}</span>'
-        )
     return f"""
-      <div class="kr-picker" id="krRegionPicker">
+      <div class="kr-picker" id="krRegionPicker" data-page-slugs="{','.join(sorted(page_slugs))}">
         <div class="kr-picker-map">
           <p class="kr-picker-k">REGION · 지역으로 고르기</p>
           <svg class="kr-tilemap" viewBox="0 0 320 360" role="group" aria-label="한국 지역 지도 — 지역을 눌러 해당 지역 시설만 보기">
             {''.join(tiles)}
           </svg>
+          <div class="kr-picker-bar">
+            <p class="kr-picker-note" id="krRegionStatus" role="status" aria-live="polite">전국 {KR_TOTAL}곳을 표시하고 있습니다.</p>
+            <a class="kr-region-page" id="krRegionPageLink" href="#" hidden></a>
+            <button type="button" class="kr-reset is-on" data-kr-region="all" aria-pressed="true">전국으로 돌아가기</button>
+          </div>
           <p class="kr-picker-note">지역을 누르면 아래 지도와 목록이 그 지역 시설만으로 바뀝니다. 같은 지역을 다시 누르면 전국으로 돌아갑니다.</p>
-        </div>
-        <div class="kr-picker-side">
-          <p class="kr-picker-k">전국 {KR_TOTAL}곳 · 시·도별</p>
-          <div class="kr-chips" role="group" aria-label="지역 선택 버튼">{''.join(chips)}</div>
-          <p class="kr-picker-note" id="krRegionStatus" role="status" aria-live="polite">전국 {KR_TOTAL}곳을 표시하고 있습니다.</p>
         </div>
       </div>
 """

@@ -2366,3 +2366,7 @@ body { background: #fff; }
 .tk-filters .chip .n, .dict-stage, .dict-mark, .dict-dl dt, .sd-dl dt, .sd-en, .sd-stage, .sd-idx,
 .tk-note, .foot-label, .foot-base, .p-map-foot { color: #636363; }
 .chip.is-on .n, .rtab.is-on .n, .tk-filters .chip.is-on .n, .chip--scent.is-on .n { color: #D8D8D8; }
+/* 사우나 오일 상세 배지·아이콘 대비 보정 (2026-12-29, 커비) */
+.sd-stage { background: transparent; color: var(--c, #111); font-weight: 700; padding-left: 0; }
+.sd-en span { color: var(--c, #5F5F5F); }
+.dir-list .tag--camp { background: #7E5210; }

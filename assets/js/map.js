@@ -117,7 +117,21 @@
   }
 
   /* ---------------- state ---------------- */
-  var state = { region: 'kr', kf: 'all', jp: 'all', sel: null, q: '', bookOnly: false, garea: false };
+  var state = { region: 'kr', kf: 'all', jp: 'all', krRegion: 'all', sel: null, q: '', bookOnly: false, garea: false };
+  var KR_REGION_NAME = { seoul: '서울', gyeonggi: '경기', gangwon: '강원', jeju: '제주', busan: '부산', incheon: '인천', chungnam: '충남', chungbuk: '충북', gyeongnam: '경남', gyeongbuk: '경북', jeonnam: '전남', jeonbuk: '전북', daejeon: '대전', daegu: '대구', gwangju: '광주', ulsan: '울산', sejong: '세종' };
+  function krRegionOf(e) { return String(e.area || '').split(' ')[0]; }
+  function syncKrPicker() {
+    $$('#krRegionPicker [data-kr-region]').forEach(function (el) {
+      var on = el.getAttribute('data-kr-region') === state.krRegion;
+      el.classList.toggle('is-on', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var st = $('#krRegionStatus');
+    if (st) {
+      var n = KALL.filter(function (e) { return state.krRegion === 'all' || krRegionOf(e) === KR_REGION_NAME[state.krRegion]; }).length;
+      st.textContent = (state.krRegion === 'all' ? '전국' : KR_REGION_NAME[state.krRegion]) + ' ' + n + '곳을 표시하고 있습니다.';
+    }
+  }
 
   /* ---------------- Korea geometry ---------------- */
   var KM = D.korea.map, SEO = D.korea.seo;
@@ -177,7 +191,8 @@
   var KALL = kAll();
   function kFiltered() {
     return KALL.filter(function (e) {
-      return (state.kf === 'all' || e.group === state.kf) && matchesQ(e) && (!state.bookOnly || hasBooking(e));
+      return (state.krRegion === 'all' || krRegionOf(e) === KR_REGION_NAME[state.krRegion])
+        && (state.kf === 'all' || e.group === state.kf) && matchesQ(e) && (!state.bookOnly || hasBooking(e));
     });
   }
   function kSpots() {
@@ -591,7 +606,7 @@
     renderList(listEntries);
     syncKakao(listEntries, state.sel);
     var title = $('#listTitle');
-    if (title) title.innerHTML = '한국 · ' + (GROUP_LABEL[state.kf] || '전체') + (state.bookOnly ? ' · 예약 가능' : '') + (state.q ? ' · “' + esc(state.q) + '”' : '') + ' <span>' + listEntries.length + '곳</span>';
+    if (title) title.innerHTML = '한국' + (state.krRegion !== 'all' ? ' · ' + KR_REGION_NAME[state.krRegion] : '') + ' · ' + (GROUP_LABEL[state.kf] || '전체') + (state.bookOnly ? ' · 예약 가능' : '') + (state.q ? ' · “' + esc(state.q) + '”' : '') + ' <span>' + listEntries.length + '곳</span>';
     setStatus('한국', listEntries.length);
     var note = $('#mapNote');
     if (note) {
@@ -754,13 +769,14 @@
     $('#insetKr').hidden = kr ? $('#insetKr').hidden : true;
     if (kr) { $('#insetOv').hidden = true; }
     $('#kFilters').hidden = !kr;
+    var picker = $('#krRegionPicker'); if (picker) picker.hidden = !kr;
     $('#jpFilters').hidden = r !== 'jp';
     $('#legendKr').hidden = !kr;
     $('#legendOv').hidden = kr;
     $('#kNoteLegend') && ($('#kNoteLegend').hidden = !kr);
     state.sel = null;
     state.garea = false;
-    if (kr) { state.kf = 'all'; state.jp = 'all'; syncChips(); renderKorea(); activateKakao(); if (kakaoReady()) fitKakao(); }
+    if (kr) { state.kf = 'all'; state.jp = 'all'; state.krRegion = 'all'; syncChips(); syncKrPicker(); renderKorea(); activateKakao(); if (kakaoReady()) fitKakao(); }
     else {
       if (r === 'jp') state.jp = 'all';
       syncChips();
@@ -802,7 +818,7 @@
     state.bookOnly = false;
     var k = KALL.filter(function (e) { return e.id === id; })[0];
     if (k) {
-      state.kf = 'all'; state.region = 'kr';
+      state.kf = 'all'; state.krRegion = 'all'; state.region = 'kr'; syncKrPicker();
       // 탭·칩 UI 갱신을 위해 applyRegionUI 를 거치되 선택은 유지
       applyRegionUI('kr');
       state.sel = id; syncChips(); renderKorea();
@@ -832,6 +848,7 @@
     $('#kmapWrap').hidden = !kr;
     $('#ovMapWrap').hidden = kr;
     $('#kFilters').hidden = !kr;
+    var picker2 = $('#krRegionPicker'); if (picker2) picker2.hidden = !kr;
     $('#jpFilters').hidden = r !== 'jp';
     $('#legendKr').hidden = !kr;
     $('#legendOv').hidden = kr;
@@ -970,12 +987,38 @@
     renderOverseas();
   });
 
+  /* ---------------- Korea region picker ---------------- */
+  var krPicker = $('#krRegionPicker');
+  function pickKrRegion(slug) {
+    state.krRegion = (state.krRegion === slug || slug === 'all') ? 'all' : slug;
+    state.sel = null;
+    syncKrPicker();
+    renderKorea();
+    if (kakaoReady()) fitKakao();
+  }
+  if (krPicker) {
+    krPicker.addEventListener('click', function (e) {
+      var el = e.target.closest('[data-kr-region]');
+      if (el) pickKrRegion(el.getAttribute('data-kr-region'));
+    });
+    krPicker.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var el = e.target.closest ? e.target.closest('.kr-tile') : null;
+      if (el) { e.preventDefault(); pickKrRegion(el.getAttribute('data-kr-region')); }
+    });
+  }
+
   /* ---------------- boot ---------------- */
   var params = new URLSearchParams(location.search);
   var startRegion = params.get('region');
   var startId = params.get('place');
+  var startKr = params.get('kr');
   if (startId) {
     goTo(startId, { scroll: false });
+  } else if (startKr && KR_REGION_NAME[startKr]) {
+    setRegion('kr');
+    state.krRegion = startKr; state.sel = null; syncKrPicker(); renderKorea();
+    if (kakaoReady()) fitKakao();
   } else if (startRegion && (startRegion === 'kr' || D.overseasMaps[startRegion])) {
     setRegion(startRegion);
   } else {

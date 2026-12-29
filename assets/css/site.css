@@ -2358,3 +2358,11 @@ body { background: #fff; }
   .scent-filter { gap: 10px; }
   .tk-filters { gap: 10px; }
 }
+
+/* 저대비 보완 — 작은 회색 메타 글자 대비 4.5:1 이상 (2026-12-29, 커비) */
+.chip .n, .rtab .n, .ms-hint, .jcard-country, .jcard-foot, .jcard-no, .tile-meta, .spot-cap,
+.tk-card .tk-no, .tk-card .tk-region, .tk-card .tk-facts dt, .tk-card .tk-src, .tk-near small,
+.tk-near > span, .tk-src, .tk-status, .sf-status, .sf-chips .n, .chip--scent .n,
+.tk-filters .chip .n, .dict-stage, .dict-mark, .dict-dl dt, .sd-dl dt, .sd-en, .sd-stage, .sd-idx,
+.tk-note, .foot-label, .foot-base, .p-map-foot { color: #636363; }
+.chip.is-on .n, .rtab.is-on .n, .tk-filters .chip.is-on .n, .chip--scent.is-on .n { color: #D8D8D8; }

@@ -964,7 +964,7 @@ def pillars_section() -> str:
     items = [
         ("01", "SAUNA MAP", "사우나 지도", f"6개국 {ALL_TOTAL}곳. 자리와 예약 길, 한 지도에.", "map/"),
         ("02", "JOURNAL", "저널", "09:00 국내. 14:00 일본. 17:00 국내. 하루 세 편.", "#journal"),
-        ("03", "SCENT TABLE", "향기 연구", f"솔잎, 편백, 젖은 흙, 연기. 향 {len(SCENT_ELEMENTS)}종, 이름과 성분.", "#scent-table"),
+        ("03", "SCENT TABLE", "향기 연구", f"솔잎, 편백, 유칼립투스, 프랑킨센스. 사우나 오일 {len(SCENT_ELEMENTS)}종, 이름과 향.", "#scent-table"),
         ("04", "GUIDES", "가이드", "사우나를 고르는 법. 향을 섞는 법. 안내서 두 편.", "#guides"),
     ]
     rows = "".join(
@@ -998,7 +998,7 @@ def build_home():
     canonical = f"{BASE}/"
     keywords = (
         "더 로일리 사우나 가이드, 더 뢰일리 사우나 가이드, 로일리 클럽, 뢰일리 클럽, 로일리클럽, 뢰일리클럽, 뢰일리, 로일리, LÖYLY, LÖYLY CLUB, 사우나 추천, 사우나 추천소, 사우나, 개인 사우나, 프라이빗 사우나, 핀란드식 사우나, 온천, 사우나 저널, 사우나 지도, "
-        "향, 향 조합, 향수 만들기, 향기 원소표, LÖYLY SCENT TABLE, 사우나 향, 숲 향기, 피톤치드, α-Pinene, Geosmin, Guaiacol, 향기 화학, 헬싱키, 솜파사우나"
+        "향, 향 조합, 향수 만들기, 사우나 오일 원소표, LÖYLY SAUNA OIL TABLE, 사우나 향, 에센셜 오일, 핀란드 사우나, 로일리, 아우프구스, α-Pinene, Linalool, 1,8-Cineole, 향기 화학, 헬싱키, 솜파사우나"
     )
     website = {
         "@context": "https://schema.org",
@@ -1106,7 +1106,7 @@ def build_home():
     </div>
 
     <div class="scent-layout">
-      <div class="scent-grid" role="listbox" aria-label="사우나 · 숲 향기 원소표 — 타일을 눌러 원소를 살펴보세요">
+      <div class="scent-grid" role="listbox" aria-label="사우나 오일 원소표 — 타일을 눌러 오일을 살펴보세요">
         {scent_tiles()}
       </div>
       <aside class="scent-detail" id="scentDetail" data-stage="{SCENT_ELEMENTS[0]['stage']}" data-family="{SCENT_ELEMENTS[0]['family']}" aria-label="사우나 오일 상세">
@@ -1286,7 +1286,7 @@ def build_home():
     <p class="p-quote-by">뜨거운 돌 위로 물이 닿으면, 방 안에 향이 번집니다. 우리는 그 순간을 적습니다.</p>
     <div class="p-cols">
       <article><span class="p-col-no">01 —</span><h3>공간과 열의 물리학</h3><p>같은 온도라도 방마다 열은 다르게 앉습니다. 그 차이를 먼저 봅니다.</p></article>
-      <article><span class="p-col-no">02 —</span><h3>사우나 · 숲 향기 화학</h3><p>α-pinene. geosmin. guaiacol. 코가 아는 것을 성분의 이름으로. <strong>LÖYLY SCENT TABLE</strong>.</p></article>
+      <article><span class="p-col-no">02 —</span><h3>사우나 오일의 향</h3><p>α-pinene. 1,8-cineole. linalool. 코가 아는 것을 향의 이름으로. <strong>LÖYLY SAUNA OIL TABLE</strong>.</p></article>
       <article><span class="p-col-no">03 —</span><h3>하루 세 편, 열어 둔 데이터</h3><p>하루 세 편. 향기 데이터는 CC BY 4.0, 열어 두었습니다.</p></article>
     </div>
   </div>

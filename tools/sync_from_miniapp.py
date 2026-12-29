@@ -46,6 +46,7 @@ PUBLISHED = {
     "sompasauna": "2026-12-24",
     "rajaportti": "2026-12-25",
     "waterpia": "2026-12-29",
+    "seokmodo": "2026-12-29",
 }
 
 
@@ -448,6 +449,25 @@ def sync_journals(html: str, inline: dict):
         entry = apply_override(entry)
         result.append(entry)
         print(f"  journal {idx:02d} {jid}: photos={1 + sum(1 for b in blocks if b.get('t') == 'img')}")
+    # 미니앱 JOURNAL 에 없는 웹 전용 저널(뮤즈가 data/journals.json 에 직접 올린 글)은
+    # 기존 호 번호 자리에 그대로 남겨, --journals 동기화가 그 글을 지우지 않게 한다.
+    mini_ids = {e["id"] for e in result}
+    extra = [e for e in old.values() if e.get("id") not in mini_ids]
+    if extra:
+        max_no = max([e.get("no") or 0 for e in old.values()] or [0])
+        keyed = []
+        for pos, e in enumerate(result):
+            k = old.get(e["id"], {}).get("no")
+            if k is None:
+                k = max_no + 1 + pos / 1000.0
+            keyed.append((k, e))
+        for e in extra:
+            keyed.append((e.get("no") or max_no + 0.5, e))
+        keyed.sort(key=lambda t: t[0])
+        for i, (_, e) in enumerate(keyed, 1):
+            e["no"] = i
+        result = [e for _, e in keyed]
+        print(f"  kept web-only journals: {[e['id'] for e in extra]}")
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / "journals.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     return result

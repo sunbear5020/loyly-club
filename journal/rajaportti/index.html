@@ -216,18 +216,44 @@
     audio.volume = 0.38;
     try {
       var p = audio.play();
-      if (p && typeof p.catch === 'function') {
-        return p.then(function(){ setUI(true); }).catch(function(){ setUI(false); });
+      if (p && typeof p.then === 'function') {
+        return p.then(function(){ setUI(true); return true; }).catch(function(){ setUI(false); return false; });
       }
-    } catch (e) {}
+    } catch (e) { setUI(false); return null; }
     setUI(!audio.paused);
     return null;
   }
+  var gestureArmed = false;
+  var gestures = ['pointerdown', 'touchstart', 'keydown', 'click'];
+  function disarmGesture() {
+    if (!gestureArmed) return;
+    gestureArmed = false;
+    gestures.forEach(function(ev){ document.removeEventListener(ev, onFirstGesture, true); });
+  }
+  function onFirstGesture(e) {
+    if (pref === 'off') { disarmGesture(); return; }
+    if (btn.contains(e.target)) return;  /* 버튼 클릭은 버튼 핸들러가 처리 */
+    disarmGesture();
+    start();
+  }
+  function armGesture() {
+    if (gestureArmed || pref === 'off') return;
+    gestureArmed = true;
+    gestures.forEach(function(ev){ document.addEventListener(ev, onFirstGesture, true); });
+  }
   setUI(false);
-  if (pref === 'on') start();  /* 재방문: 자동 재생 시도 — 막히면 조용히 대기(OFF) 표시 */
+  if (pref !== 'off') {
+    var first = start();  /* 첫 방문·미설정: 바로 자동 재생 시도, 브라우저가 막으면 첫 제스처 때 재시도 */
+    if (first && typeof first.then === 'function') {
+      first.then(function(ok){ if (!ok && pref !== 'off') armGesture(); });
+    } else if (audio.paused) {
+      armGesture();
+    }
+  }
   btn.addEventListener('click', function(){
-    if (audio.paused) { save('on'); start(); }
-    else { audio.pause(); save('off'); setUI(false); }
+    disarmGesture();
+    if (audio.paused) { pref = 'on'; save('on'); start(); }
+    else { pref = 'off'; audio.pause(); save('off'); setUI(false); }
   });
   audio.addEventListener('play', function(){ setUI(true); });
   audio.addEventListener('pause', function(){ setUI(false); });

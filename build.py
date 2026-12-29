@@ -312,8 +312,8 @@ KR_SAUNAS = [p for p in PLACES if p["cat"] == "sauna"]
 KR_FORESTS = [p for p in PLACES if p["cat"] == "forest"]
 KR_ONSEN_PLACES = [p for p in PLACES if p["cat"] == "onsen"]
 KR_HOTELS = [p for p in PLACES if p["cat"] == "hotel"]
-KR_ONSEN_ALL = KR_ONSEN_PLACES + SPRINGS  # 2 + 12 = 14
-KR_TOTAL = len(PLACES) + len(SPRINGS)      # 92 (위크엔더스 바쓰 폐업 제외)
+KR_ONSEN_ALL = KR_ONSEN_PLACES + SPRINGS  # 3 + 12 = 15 (12-29 설악 워터피아 추가)
+KR_TOTAL = len(PLACES) + len(SPRINGS)      # 93 (위크엔더스 바쓰 폐업 제외, 12-29 설악 워터피아 추가)
 
 
 def _has_geo(e) -> bool:
@@ -324,7 +324,7 @@ def _has_geo(e) -> bool:
         return False
 
 
-# 카카오맵에 찍히는 국내 좌표 보유 항목 수 (92곳 중 좌표 미공개 7곳 제외)
+# 카카오맵에 찍히는 국내 좌표 보유 항목 수 (93곳 중 좌표 미공개 7곳 제외)
 KR_GEO_COUNT = sum(1 for e in list(PLACES) + list(SPRINGS) if _has_geo(e))
 OV_BY_CC = {cc: [o for o in OVERSEAS if o["country"] == cc] for cc in CCNAME if cc != "kr"}
 OV_TOTAL = len(OVERSEAS)
@@ -333,8 +333,8 @@ CC_ORDER = ["kr", "jp", "cn", "tw", "isl", "nz"]
 CC_COUNT = {"kr": KR_TOTAL}
 CC_COUNT.update({cc: len(v) for cc, v in OV_BY_CC.items()})
 
-assert KR_TOTAL == 92 and len(KR_SAUNAS) == 55 and len(KR_FORESTS) == 15 and len(KR_ONSEN_ALL) == 14 and len(KR_HOTELS) == 8
-assert OV_TOTAL == 61 and ALL_TOTAL == 153
+assert KR_TOTAL == 93 and len(KR_SAUNAS) == 55 and len(KR_FORESTS) == 15 and len(KR_ONSEN_ALL) == 15 and len(KR_HOTELS) == 8
+assert OV_TOTAL == 61 and ALL_TOTAL == 154
 
 
 # ------------------------------------------------------------------ asset version & og

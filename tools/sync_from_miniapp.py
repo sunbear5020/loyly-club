@@ -45,6 +45,7 @@ PUBLISHED = {
     "bluelagoon": "2026-12-21",
     "sompasauna": "2026-12-24",
     "rajaportti": "2026-12-25",
+    "waterpia": "2026-12-29",
 }
 
 

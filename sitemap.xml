@@ -177,6 +177,13 @@
     <image:image><image:loc>https://theloyly.kr/assets/images/journal/mirinae/hero.jpg</image:loc><image:title>양평, 유리 지붕 아래 숲을 들인 집 — 미리내힐빙클럽 — 더 로일리 사우나 가이드</image:title></image:image>
   </url>
   <url>
+    <loc>https://theloyly.kr/journal/kiwispa/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://theloyly.kr/assets/images/journal/kiwispa/hero.jpg</image:loc><image:title>인천, 층 한가운데 하늘을 낸 집 — 키위스파랜드 — 더 로일리 사우나 가이드</image:title></image:image>
+  </url>
+  <url>
     <loc>https://theloyly.kr/privacy/</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>yearly</changefreq>

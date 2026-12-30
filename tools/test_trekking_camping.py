@@ -144,7 +144,7 @@ class BuiltPagesTest(unittest.TestCase):
         self.assertIn('data-camp="국립"', self.map_html)
         self.assertIn("lg-trek", self.map_html)
         self.assertIn("lg-camp", self.map_html)
-        self.assertIn("사우나·온천·스파·휴양림 95곳", self.map_html)
+        self.assertIn("사우나·온천·스파·휴양림 96곳", self.map_html)
         self.assertIn("kpin--trek", build.KPIN_CSS_CHECK) if hasattr(build, "KPIN_CSS_CHECK") else None
         self.assertIn("trek", self.mapjs)
         self.assertIn("trekCard", self.mapjs)

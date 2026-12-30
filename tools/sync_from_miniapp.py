@@ -47,6 +47,7 @@ PUBLISHED = {
     "rajaportti": "2026-12-25",
     "waterpia": "2026-12-29",
     "seokmodo": "2026-12-29",
+    "kiwispa": "2026-12-30",
 }
 
 

@@ -211,6 +211,13 @@
     <image:image><image:loc>https://theloyly.kr/assets/images/journal/kimsooja/hero.jpg</image:loc><image:title>보성, 한 사람 몫의 대야를 늘어놓은 방 — 김수자 녹차족욕카페 — 더 로일리 사우나 가이드</image:title></image:image>
   </url>
   <url>
+    <loc>https://theloyly.kr/journal/kusatsu/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Yubatake_%28Kusatsu_Onsen%29.jpg/960px-Yubatake_%28Kusatsu_Onsen%29.jpg</image:loc><image:title>군마 구사쓰, 마을 한가운데서 물이 식는 밭 — 구사쓰 온천 — 더 로일리 사우나 가이드</image:title></image:image>
+  </url>
+  <url>
     <loc>https://theloyly.kr/privacy/</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>yearly</changefreq>

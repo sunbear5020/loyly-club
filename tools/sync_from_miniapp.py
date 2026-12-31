@@ -50,6 +50,7 @@ PUBLISHED = {
     "kiwispa": "2026-12-30",
     "devbarotea": "2026-12-31",
     "kimsooja": "2026-12-31",
+    "seogwipo": "2027-01-01",
 }
 
 

@@ -346,7 +346,7 @@ def _has_geo(e) -> bool:
         return False
 
 
-# 카카오맵에 찍히는 국내 좌표 보유 항목 수 (98곳 중 좌표 미공개 7곳 제외)
+# 카카오맵에 찍히는 국내 좌표 보유 항목 수 (98곳 중 좌표 미공개 6곳 제외 — 2027-01-01 서귀포 치유의 숲 좌표 반영)
 KR_GEO_COUNT = sum(1 for e in list(PLACES) + list(SPRINGS) if _has_geo(e))
 OV_BY_CC = {cc: [o for o in OVERSEAS if o["country"] == cc] for cc in CCNAME if cc != "kr"}
 OV_TOTAL = len(OVERSEAS)

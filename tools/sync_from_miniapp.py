@@ -49,6 +49,7 @@ PUBLISHED = {
     "seokmodo": "2026-12-29",
     "kiwispa": "2026-12-30",
     "devbarotea": "2026-12-31",
+    "kimsooja": "2026-12-31",
 }
 
 

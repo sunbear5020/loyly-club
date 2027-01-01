@@ -334,8 +334,8 @@ KR_SAUNAS = [p for p in PLACES if p["cat"] == "sauna"]
 KR_FORESTS = [p for p in PLACES if p["cat"] == "forest"]
 KR_ONSEN_PLACES = [p for p in PLACES if p["cat"] == "onsen"]
 KR_HOTELS = [p for p in PLACES if p["cat"] == "hotel"]
-KR_ONSEN_ALL = KR_ONSEN_PLACES + SPRINGS  # 8 + 12 = 20 (12-31 드바로티·김수자 녹차족욕카페 추가)
-KR_TOTAL = len(PLACES) + len(SPRINGS)      # 98 (위크엔더스 바쓰 폐업 제외, 12-29 설악 워터피아·석모도 미네랄 온천, 12-30 미리내힐빙클럽·키위스파랜드, 12-31 드바로티·김수자 녹차족욕카페 추가)
+KR_ONSEN_ALL = KR_ONSEN_PLACES + SPRINGS  # 9 + 12 = 21 (2027-01-01 요가컬처타운 추가)
+KR_TOTAL = len(PLACES) + len(SPRINGS)      # 99 (위크엔더스 바쓰 폐업 제외, 12-31 드바로티·김수자 녹차족욕카페, 2027-01-01 요가컬처타운 추가)
 
 
 def _has_geo(e) -> bool:
@@ -346,7 +346,7 @@ def _has_geo(e) -> bool:
         return False
 
 
-# 카카오맵에 찍히는 국내 좌표 보유 항목 수 (98곳 중 좌표 미공개 6곳 제외 — 2027-01-01 서귀포 치유의 숲 좌표 반영)
+# 카카오맵에 찍히는 국내 좌표 보유 항목 수 (99곳 중 좌표 미공개 6곳 제외 — 2027-01-01 서귀포 치유의 숲·요가컬처타운 좌표 반영)
 KR_GEO_COUNT = sum(1 for e in list(PLACES) + list(SPRINGS) if _has_geo(e))
 OV_BY_CC = {cc: [o for o in OVERSEAS if o["country"] == cc] for cc in CCNAME if cc != "kr"}
 OV_TOTAL = len(OVERSEAS)
@@ -355,8 +355,8 @@ CC_ORDER = ["kr", "jp", "cn", "tw", "isl", "nz"]
 CC_COUNT = {"kr": KR_TOTAL}
 CC_COUNT.update({cc: len(v) for cc, v in OV_BY_CC.items()})
 
-assert KR_TOTAL == 98 and len(KR_SAUNAS) == 55 and len(KR_FORESTS) == 15 and len(KR_ONSEN_ALL) == 20 and len(KR_HOTELS) == 8
-assert OV_TOTAL == 61 and ALL_TOTAL == 159
+assert KR_TOTAL == 99 and len(KR_SAUNAS) == 55 and len(KR_FORESTS) == 15 and len(KR_ONSEN_ALL) == 21 and len(KR_HOTELS) == 8
+assert OV_TOTAL == 61 and ALL_TOTAL == 160
 
 
 # ------------------------------------------------------------------ asset version & og

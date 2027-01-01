@@ -225,6 +225,13 @@
     <image:image><image:loc>https://theloyly.kr/assets/images/journal/seogwipo/hero.jpg</image:loc><image:title>서귀포, 창을 숲으로 낸 나무 방 — 서귀포 치유의 숲 — 더 로일리 사우나 가이드</image:title></image:image>
   </url>
   <url>
+    <loc>https://theloyly.kr/journal/ginzan/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Ginzan_Onsen_in_blue_hour.jpg/960px-Ginzan_Onsen_in_blue_hour.jpg</image:loc><image:title>야마가타 긴잔, 은을 캐던 골짜기에 가스등이 켜진다 — 긴잔 온천 — 더 로일리 사우나 가이드</image:title></image:image>
+  </url>
+  <url>
     <loc>https://theloyly.kr/privacy/</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>yearly</changefreq>

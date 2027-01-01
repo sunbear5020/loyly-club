@@ -86,6 +86,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://theloyly.kr/guide/gyeongnam-sauna/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://theloyly.kr/guide/jeonnam-sauna/</loc>
     <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
@@ -230,6 +236,13 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image><image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Ginzan_Onsen_in_blue_hour.jpg/960px-Ginzan_Onsen_in_blue_hour.jpg</image:loc><image:title>야마가타 긴잔, 은을 캐던 골짜기에 가스등이 켜진다 — 긴잔 온천 — 더 로일리 사우나 가이드</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://theloyly.kr/journal/yogaculture/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://theloyly.kr/assets/images/journal/yogaculture/hero.jpg</image:loc><image:title>밀양, 산을 향한 유리 벽과 아치를 낸 벽 — 요가컬처타운 — 더 로일리 사우나 가이드</image:title></image:image>
   </url>
   <url>
     <loc>https://theloyly.kr/privacy/</loc>

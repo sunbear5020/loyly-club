@@ -1,0 +1,224 @@
+{
+  "version": "1.0",
+  "name": "TEA · 차 저널",
+  "description": "「더 로일리 사우나 가이드」의 차(茶) 저널. 한 잎에서 여섯 차류로 갈라지는 차의 지도, 제다, 물과 다구, 블렌딩, 그리고 사우나 뒤의 한 잔을 월·수·금 연재한다.",
+  "note": "차 저널은 매주 월·수·금 낮 12시에 한 편씩 올라갑니다.",
+  "author": "Formula for Environmental Intelligence (FEI) · 썬베어",
+  "issues": [
+    {
+      "num": 1,
+      "slug": "six-teas",
+      "title": "6대 차류 지도 — 같은 잎(Camellia sinensis)이 녹차에서 흑차까지 갈라지는 시간",
+      "subtitle": "한 그루의 차나무, 여섯 갈래 길. 잎 속 효소를 언제 멈추느냐가 차의 이름을 정한다.",
+      "dek": "찻잔 앞에서 우리는 잎이 아니라 이름을 마신다. 녹차, 백차, 황차, 우롱, 홍차, 흑차. 모두 한 그루 카멜리아 시넨시스의 잎에서 나온 여섯 갈래를, 세포 속 효소와 실크로드의 돛배를 오가며 따라간다.",
+      "category": "기초 이론 · 서막",
+      "date": "2027-01-02",
+      "datePublished": "2027-01-02",
+      "dateLabel": "2027.01",
+      "read_min": 8,
+      "author": "Formula for Environmental Intelligence (FEI) · 썬베어",
+      "hero": "images/tea/hero.jpg",
+      "heroCap": "전남 보성 차밭의 등고선. 차나무는 낮은 관목으로 다듬어져 산비탈을 따라 계단을 이룬다. 사진 · lumoplank / 위키미디어 공용 (CC0)",
+      "keywords": [
+        "차 저널",
+        "6대 차류",
+        "녹차",
+        "백차",
+        "황차",
+        "우롱차",
+        "청차",
+        "홍차",
+        "흑차",
+        "카멜리아 시넨시스",
+        "제다",
+        "하동 차",
+        "보성 차밭",
+        "사우나 차"
+      ],
+      "blocks": [
+        {
+          "t": "p",
+          "lead": true,
+          "v": "찻잔 앞에 앉으면 우리는 대개 잎이 아니라 이름을 마신다. 녹차, 백차, 황차, 우롱, 홍차, 흑차. 여섯 개의 이름은 여섯 그루의 나무처럼 들린다. 그런데 아니다. 모두 한 그루, 카멜리아 시넨시스(Camellia sinensis) 한 종의 잎에서 나온다. 안개 낀 산기슭의 키 작은 상록수 하나가 어떻게 여섯 가지 색의 물이 되는지, 그 지도를 펼쳐 보자."
+        },
+        {
+          "t": "p",
+          "v": "잎을 꺾어 손끝으로 문질러 보자. 금세 풀 냄새가 돌고, 조금 뒤 손톱 밑이 갈색으로 물든다. 잎 속에서 따로 살던 두 가족이 처음 만났기 때문이다. 한쪽은 폴리페놀, 다른 쪽은 폴리페놀 산화효소(polyphenol oxidase)다."
+        },
+        {
+          "t": "p",
+          "v": "살아 있는 잎에서 이 둘은 방을 나눠 쓴다. 폴리페놀은 액포에, 산화효소는 세포질에 있다. 벽이 멀쩡할 때는 서로 모른다. 그런데 잎을 비비거나 밟아 세포가 상하면 벽이 허물어지고, 산소가 스며들고, 효소가 일을 시작한다. 카테킨 같은 폴리페놀이 다른 분자로 이어 붙는다. 차밭의 언어로는 '발효', 화학의 언어로는 효소적 산화다."
+        },
+        {
+          "t": "img",
+          "src": "images/tea/shoot.jpg",
+          "cap": "차나무의 어린순. 끝의 봉오리와 두세 장의 잎이 차의 원료가 된다. 사진 · Quang Nguyen Vinh / Pexels (Pexels License)"
+        },
+        {
+          "t": "memo",
+          "title": "백과사전 메모 · 발효라는 이름",
+          "v": "제다에서 '발효'라 부르는 단계는 미생물이 아니라 잎 속 효소가 산소를 만나 일으키는 산화다. 카테킨이 산화하면 오렌지빛 테아플라빈과 붉은 갈색 테아루빈이 생긴다. 미생물이 실제로 참여하는 것은 흑차의 후발효 쪽이다."
+        },
+        {
+          "t": "p",
+          "v": "카멜리아 속에는 수백 종의 동백나무가 있지만, 우리가 차라 부르는 것은 이 한 종과 두 변종뿐이다. 중국 변종은 잎이 작고 추위에 강하며, 아삼 변종은 잎이 크고 열대의 비를 좋아한다. 어느 쪽이든 여섯 갈래는 품종의 차이가 아니라 시간을 다루는 방식의 차이다. 같은 잎을 얼마나 산화시킬지, 언제 열로 효소를 멈출지. 질문은 하나, 답은 여섯이다."
+        },
+        {
+          "t": "img",
+          "src": "images/tea/six-grades.jpg",
+          "cap": "발효(산화) 정도를 달리한 차 네 가지의 잎과 우린 물. 왼쪽부터 녹차(일본 반차), 황차, 우롱차, 홍차(인도 아삼). 사진 · Haneburger / 위키미디어 공용 (퍼블릭 도메인)"
+        },
+        {
+          "t": "h",
+          "v": "여섯 개의 정거장"
+        },
+        {
+          "t": "p",
+          "v": "첫 정거장은 열이다. 솥이 달궈지고 잎이 들어간다. 지글거리는 소리와 함께 효소가 멈춘다. 살청(殺靑)이다. 잎은 초록을 그대로 안고 마른다. 항저우의 룽징은 솥에서 손으로 잎을 눌러 납작하게 만들고, 일본의 센차는 증기로 순간을 끊는다. 하동과 보성의 차밭도 원리는 같다. 덖는 냄새는 차밭에서 가장 먼저 나는 봄의 신호다."
+        },
+        {
+          "t": "img",
+          "src": "images/tea/pan-firing.jpg",
+          "cap": "솥에 손을 넣고 잎을 덖는다. 열로 효소를 멈추는 살청의 순간. 사진 · Jessie csz / 위키미디어 공용 (CC BY-SA 4.0)"
+        },
+        {
+          "t": "p",
+          "v": "두 번째는 아무것도 하지 않는 쪽이다. 잎을 꺾어 대나무 채반에 펼치고 햇볕과 바람에 시들린다. 살청도, 유념도 없다. 효소는 죽지 않은 채 아주 느리게, 조금씩만 산화한다. 복젠 푸딩과 정허에서는 이른 봄의 봉오리를 그대로 말린다. 털이 하얗게 덮인 봉오리만 고르면 백호은침, 잎을 함께 쓰면 백모단이다. 가장 적게 손댄 차가 가장 오래 잎 모양을 남긴다."
+        },
+        {
+          "t": "img",
+          "src": "images/tea/white-withering.jpg",
+          "cap": "대나무 채반에 펼친 백차의 잎을 햇볕에 시들린다. 사진 · KZZZ01 / 위키미디어 공용 (CC BY-SA 4.0)"
+        },
+        {
+          "t": "p",
+          "v": "세 번째는 한 번 더 참는 것이다. 살청한 잎을 따뜻하고 축축한 상태로 뭉쳐 두면 잎이 천천히 노래진다. 문황(悶黃)이다. 하루, 이틀, 길게는 사흘. 군산은침(君山銀針), 멍딩황아(蒙頂黃芽), 훠산황아(霍山黃芽) 같은 이름이 남아 있다. 여섯 가운데 가장 식구가 적고, 한때 황차로 만들던 차를 오늘은 녹차로 만드는 곳도 있다."
+        },
+        {
+          "t": "p",
+          "v": "네 번째는 중간에서 멈추는 차다. 잎을 채반에 놓고 흔들어 가장자리를 살짝 상하게 했다가 다시 가만히 둔다. 요청(搖靑)이다. 상처 난 가장자리만 붉어지고 안쪽은 녹색으로 남는다. 녹엽홍양엽(綠葉紅鑲邊), 초록 잎에 붉은 테두리다. 산화는 10에서 70퍼센트 사이, 어디에서 멈추느냐에 따라 꽃향과 꿀향, 구운 향이 달라진다. 우이산의 바위차, 안시의 철관음, 대만의 고산 우롱이 모두 이 눈금 위에 서 있다. 우롱차는 그래서 산화의 눈금을 가진 차다."
+        },
+        {
+          "t": "p",
+          "v": "다섯 번째는 끝까지 간다. 잎을 충분히 비비고 실온에서 산화를 끝까지 끌고 간 뒤에야 말린다. 잎은 검어지고 물은 붉어진다. 여기서 이름의 역설이 생긴다. 중국·한국·일본은 물빛을 보고 홍차(紅茶)라 부르고, 유럽은 잎빛을 보고 black tea라 부른다. 같은 차를 두고 한쪽은 붉다 하고, 한쪽은 검다 하는 것이다."
+        },
+        {
+          "t": "img",
+          "src": "images/tea/black-leaves.jpg",
+          "cap": "산화를 끝낸 홍차의 마른 잎. 사진 · Patrick Kolencherry / 위키미디어 공용 (CC BY-SA 3.0)"
+        },
+        {
+          "t": "p",
+          "v": "여섯 번째는 효소를 멈춘 뒤에 다시 시작한다. 촉촉한 잎을 더미로 쌓아 두면 미생물이 자라며 천천히 발효한다. 오퇴(渥堆)다. 윈난의 익힌 푸얼이 대표이고, 판으로 누르면 둥근 차병이나 네모난 차전이 된다. 호남의 부차, 광시의 육보도 같은 쪽이다. 여기서는 사람이 시간을 재촉하지 않는다. 시간이 사람 대신 제다를 한다."
+        },
+        {
+          "t": "img",
+          "src": "images/tea/dark-cakes.jpg",
+          "cap": "둥근 차병(빙차)과 차전(차 벽돌), 그리고 덩어리로 압착된 흑차. 사진 · 静葉 / 위키미디어 공용 (CC BY-SA 3.0)"
+        },
+        {
+          "t": "memo",
+          "title": "백과사전 메모 · 여섯 이름의 산화 눈금",
+          "v": "녹차는 산화를 거의 막고, 백차와 황차는 아주 조금 허용한다. 우롱은 10~70퍼센트, 홍차는 끝까지 산화시킨다. 흑차는 여기에 미생물의 후발효를 더한다. 이름표는 여섯 장이지만 눈금은 하나의 긴 줄이다."
+        },
+        {
+          "t": "h",
+          "v": "바다를 건너간 잎"
+        },
+        {
+          "t": "p",
+          "v": "차는 오래 약이었다. 당나라에는 덩어리로 눌러 팔았고, 송나라에는 가루로 갈아 휘저어 마셨고, 명나라에 이르러 잎을 그대로 우리는 지금의 방식이 퍼졌다. 17세기 초 네덜란드 상인이 찻잎을 암스테르담으로 보냈고, 1657년 런던의 커피하우스가 잎차를 팔기 시작했다. 1658년 런던 신문 광고는 이 낯선 음료를 '중국 사람들은 차(tcha), 다른 나라들은 테이(tay)라 부르는 것'이라 소개했다. 1706년 스트랜드에 문을 연 토머스 트와이닝의 가게는 지금도 그 자리에 있다."
+        },
+        {
+          "t": "img",
+          "src": "images/tea/twinings.jpg",
+          "cap": "런던 스트랜드의 트와이닝 매장 안. 1706년 토머스 트와이닝이 문을 연 가게에서 시작한 브랜드다. 사진 · Вера1988 / 위키미디어 공용 (CC BY-SA 3.0)"
+        },
+        {
+          "t": "p",
+          "v": "1866년 5월, 푸저우를 같은 조수에 빠져나온 범선 세 척은 99일 뒤 런던에 닿았다. 1만 4천 마일이 넘는 항해 끝에 태핑호가 아리엘호보다 28분 먼저 부두에 들어왔다. 99일과 28분. 그해가 차 경주에 상금이 걸린 마지막 해였다. 찻잎은 이렇게 세포 하나의 화학 반응에서 제국과 돛배의 속도로 번졌다."
+        },
+        {
+          "t": "h",
+          "v": "사우나 뒤의 한 잔"
+        },
+        {
+          "t": "p",
+          "v": "돌에 물을 붓고 열기를 견디고 찬물을 뒤집어쓴 뒤, 우리는 다시 따뜻한 것을 찾는다. 그때의 차는 온도가 다르다. 녹차는 70~80도, 우롱은 90도 안팎, 홍차와 흑차는 더 뜨겁게. 물 분자가 잎의 세포벽을 뚫고 들어가며 아미노산과 카페인, 카테킨을 끌어낸다. 온도가 낮으면 단맛의 아미노산이 먼저, 높으면 떫음의 카테킨과 카페인이 더 빠르게 나온다. 그래서 녹차는 낮은 온도로 떫음을 눕히고, 홍차는 높은 온도로 진하게 우린다. 이백 도의 솥에서 효소를 멈춘 잎을, 우리는 여든 도의 물로 천천히 풀어 마신다."
+        },
+        {
+          "t": "quote",
+          "v": "열로 멈춘 잎은 초록으로 남고, 시간을 견딘 잎은 붉게 익는다. 여섯 갈래 길의 끝은 결국 같은 한 잔이다."
+        },
+        {
+          "t": "p",
+          "v": "찻잔을 다 비우면 잎이 남는다. 우린 뒤에도 잎은 제 모양을 하고 있다. 다음 편에서는 덖지 않고 해와 바람에 맡긴 하동의 잎, 햇볕잭살로 만든 차를 따라간다."
+        }
+      ],
+      "sources": [
+        {
+          "group": "사진",
+          "items": [
+            {
+              "label": "Boseong - Boseong3018.jpg — lumoplank (CC0, 퍼블릭 도메인 기증) · Flickr 원본 / 위키미디어 공용",
+              "url": "https://commons.wikimedia.org/wiki/File:Boseong_-_Boseong3018.jpg"
+            },
+            {
+              "label": "Green Leaf Plant in Close Up Shot (6876724) — Quang Nguyen Vinh / Pexels (Pexels License)",
+              "url": "https://www.pexels.com/photo/green-leaf-plant-in-close-up-shot-6876724/"
+            },
+            {
+              "label": "Tea in different grade of fermentation.jpg — Haneburger / 위키미디어 공용 (퍼블릭 도메인)",
+              "url": "https://commons.wikimedia.org/wiki/File:Tea_in_different_grade_of_fermentation.jpg"
+            },
+            {
+              "label": "White Tea Withering.jpg — KZZZ01 / 위키미디어 공용 (CC BY-SA 4.0)",
+              "url": "https://commons.wikimedia.org/wiki/File:White_Tea_Withering.jpg"
+            },
+            {
+              "label": "A man who is frying tea.jpg — Jessie csz / 위키미디어 공용 (CC BY-SA 4.0)",
+              "url": "https://commons.wikimedia.org/wiki/File:A_man_who_is_frying_tea.jpg"
+            },
+            {
+              "label": "Ceylon black tea leaves.jpg — Patrick Kolencherry (CC BY-SA 3.0) · Flickr 원본 / 위키미디어 공용",
+              "url": "https://commons.wikimedia.org/wiki/File:Ceylon_black_tea_leaves.jpg"
+            },
+            {
+              "label": "110601 204646.jpg — 静葉 / 위키미디어 공용 (CC BY-SA 3.0)",
+              "url": "https://commons.wikimedia.org/wiki/File:110601_204646.jpg"
+            },
+            {
+              "label": "Twinings store inside.JPG — Вера1988 / 위키미디어 공용 (CC BY-SA 3.0)",
+              "url": "https://commons.wikimedia.org/wiki/File:Twinings_store_inside.JPG"
+            }
+          ]
+        },
+        {
+          "group": "참고 자료",
+          "items": [
+            {
+              "label": "Cha.fyi, The six categories and how they are made (GB/T 30766-2014 六大茶類 기준 정리)",
+              "url": "https://cha.fyi/learn/the-six-categories/"
+            },
+            {
+              "label": "Abudureheman et al., Enzymatic Oxidation of Tea Catechins and Its Mechanism, Molecules 27(3), 2022",
+              "url": "https://www.mdpi.com/1420-3049/27/3/942"
+            },
+            {
+              "label": "Wikipedia, Great Tea Race of 1866",
+              "url": "https://en.wikipedia.org/wiki/Great_Tea_Race_of_1866"
+            },
+            {
+              "label": "Wikipedia, Tea in the United Kingdom (1657~1658 런던 커피하우스·신문 광고)",
+              "url": "https://en.wikipedia.org/wiki/Tea_in_the_United_Kingdom"
+            },
+            {
+              "label": "Twinings, The History of Twinings — 1706 Tom's Coffee House",
+              "url": "https://twinings.co.uk/blogs/news/history-of-twinings"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

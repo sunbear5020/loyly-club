@@ -53,6 +53,7 @@ PUBLISHED = {
     "seogwipo": "2027-01-01",
     "yogaculture": "2027-01-01",
     "vitro": "2027-01-02",
+    "cimer": "2027-01-02",
 }
 
 

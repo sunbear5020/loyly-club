@@ -266,6 +266,13 @@
     <image:image><image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Baden-Baden-Friedrichsbad-01-Suedost-gje.jpg/960px-Baden-Baden-Friedrichsbad-01-Suedost-gje.jpg</image:loc><image:title>바덴바덴, 열일곱 개의 방을 순서대로 건너는 목욕 — 프리드리히스바트 — 더 로일리 사우나 가이드</image:title></image:image>
   </url>
   <url>
+    <loc>https://theloyly.kr/journal/cimer/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://theloyly.kr/assets/images/journal/cimer/hero.jpg</image:loc><image:title>인천, 지붕 아래 광장을 물로 채운 집 — 씨메르 — 더 로일리 사우나 가이드</image:title></image:image>
+  </url>
+  <url>
     <loc>https://theloyly.kr/privacy/</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>yearly</changefreq>

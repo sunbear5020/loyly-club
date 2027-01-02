@@ -32,6 +32,19 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://theloyly.kr/tea/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://theloyly.kr/tea/six-teas/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://theloyly.kr/assets/images/tea/hero.jpg</image:loc><image:title>6대 차류 지도 — 같은 잎(Camellia sinensis)이 녹차에서 흑차까지 갈라지는 시간 — 더 로일리 사우나 가이드</image:title></image:image>
+  </url>
+  <url>
     <loc>https://theloyly.kr/guide/private-sauna/</loc>
     <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>

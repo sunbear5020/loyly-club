@@ -92,6 +92,12 @@ TREK_TOTAL = len(TREK_COURSES)
 CAMP_TOTAL = len(CAMP_SITES)
 assert TREK_TOTAL == 19 and CAMP_TOTAL == 24 and all(CAMP_COUNT[o] == 8 for o in OWNERSHIPS)
 
+# 차(TEA) 저널 (2027-01-02 신설) — /tea/ 목록·/tea/{slug}/ 상세
+TEA = json.loads((DATA / "tea.json").read_text(encoding="utf-8"))
+TEA_ISSUES = sorted(TEA["issues"], key=lambda t: t["num"])
+TEA_TOTAL = len(TEA_ISSUES)
+TEA_AUTHOR = str(TEA.get("author") or "Formula for Environmental Intelligence (FEI) · 썬베어")
+
 JOURNALS.sort(key=lambda j: j["no"])
 LATEST = JOURNALS[-1]
 
@@ -400,6 +406,12 @@ def build_og_images():
     default_og = og_dir / "og-default.jpg"
     if latest_og.exists():
         shutil.copyfile(latest_og, default_og)
+    # TEA 차 저널 — 목록·호별 OG (og-default 는 사우나 저널 최신호를 유지한다)
+    if TEA_ISSUES:
+        make_og(WEB / "assets" / TEA_ISSUES[-1]["hero"], og_dir / "tea.jpg")
+        for t in TEA_ISSUES:
+            if not t["hero"].startswith(("http://", "https://")):
+                make_og(WEB / "assets" / t["hero"], og_dir / f"tea-{t['slug']}.jpg")
 
 
 # ------------------------------------------------------------------ head / chrome
@@ -577,6 +589,7 @@ def header(prefix: str, active: str = "") -> str:
       <nav class="site-nav" aria-label="주요 메뉴">
         <a class="{cls('map').strip()}" href="{prefix}map/"><span class="en">MAP</span><span class="ko">사우나 지도</span></a>
         <a class="{cls('journal').strip()}" href="{home}#journal"><span class="en">JOURNAL</span><span class="ko">사우나 저널</span></a>
+        <a class="{cls('tea').strip()}" href="{prefix}tea/"><span class="en">TEA</span><span class="ko">차 저널</span></a>
         <a class="{cls('guide').strip()}" href="{home}#guides"><span class="en">GUIDE</span><span class="ko">가이드</span></a>
         <a class="{cls('about').strip()}" href="{prefix}about/"><span class="en">ABOUT</span><span class="ko">소개</span></a>
         <a class="{cls('scent').strip()}" href="{home}#scent-table"><span class="en">SCENT TABLE</span><span class="ko">향기 원소표</span></a>
@@ -602,6 +615,7 @@ def footer(prefix: str) -> str:
         <span class="foot-label">Explore</span>
         <a href="{prefix}map/">사우나 지도</a>
         <a href="{home}#journal">사우나 저널</a>
+        <a href="{prefix}tea/">TEA · 차 저널</a>
         <a href="{prefix}guide/private-sauna/">사우나 추천 · 프라이빗 사우나 가이드</a>
         <a href="{prefix}guide/scent-blending/">향 조합 · 향수 만들기 가이드</a>
         <a href="{prefix}trekking/">국내 트레킹 코스 {TREK_TOTAL}선</a>
@@ -615,6 +629,7 @@ def footer(prefix: str) -> str:
         <a href="{prefix}data/scent_elements.json">사우나 오일 원소표 JSON</a>
         <a href="{prefix}data/trekking.json">트레킹 코스 JSON</a>
         <a href="{prefix}data/camping.json">캠핑지 JSON</a>
+        <a href="{prefix}data/tea.json">차 저널 JSON</a>
         <a href="{prefix}rss.xml">RSS 피드</a>
         <a href="{prefix}sitemap.xml">사이트맵</a>
         <a href="{prefix}robots.txt">robots.txt</a>
@@ -4189,6 +4204,265 @@ def build_camping():
     (d / "index.html").write_text(out, encoding="utf-8")
 
 
+# ------------------------------------------------------------------ TEA 차 저널 (2027-01-02 신설)
+def tea_reading_time(t) -> int:
+    if t.get("read_min"):
+        return int(t["read_min"])
+    chars = sum(len(b.get("v", "")) for b in t["blocks"] if b["t"] in ("p", "h", "quote", "memo"))
+    return max(2, round(chars / 480))
+
+
+def tea_alt(cap: str, fallback: str) -> str:
+    if not cap:
+        return fallback
+    a = cap.split(" 사진 · ")[0].strip()
+    return a or fallback
+
+
+def tea_sources_html(t) -> str:
+    groups = t.get("sources") or []
+    if not groups:
+        return ""
+    out = [
+        '<section class="tea-sources" id="sources" aria-labelledby="teaSourcesTitle">',
+        '<h2 class="tea-sources-title" id="teaSourcesTitle">사진 출처 · 참고 자료</h2>',
+        '<p class="tea-sources-note">사진은 자유 라이선스와 공공 도메인 자료만 사용했고, 각 사진 아래 캡션에도 작가와 라이선스를 적었습니다. 본문의 역사·제다·화학 수치는 아래 자료로 확인했습니다.</p>',
+    ]
+    for g in groups:
+        out.append(f'<h3 class="tea-src-h">{esc(g.get("group", ""))}</h3><ul class="tea-src-list">')
+        for it in g.get("items", []):
+            label = esc(it.get("label", ""))
+            if it.get("url"):
+                out.append(f'<li><a href="{attr(it["url"])}" target="_blank" rel="noopener">{label}</a></li>')
+            else:
+                out.append(f'<li>{label}</li>')
+        out.append("</ul>")
+    out.append("</section>")
+    return "".join(out)
+
+
+def tea_card_html(t) -> str:
+    url = f'{t["slug"]}/'
+    return (
+        f'<a class="tea-card" href="{attr(url)}">'
+        f'<div class="tea-card-media"><img src="{img_src(t["hero"], "../")}" alt="{attr(tea_alt(t.get("heroCap", ""), t["title"]))}" loading="lazy" decoding="async" width="1600" height="1067"></div>'
+        f'<div class="tea-card-body">'
+        f'<div class="tea-card-top"><span class="tea-no">ISSUE {t["num"]:02d}</span><span class="tea-cat">{esc(t.get("category", ""))}</span></div>'
+        f'<h2 class="tea-card-title">{esc(t["title"])}</h2>'
+        f'<p class="tea-card-sub">{esc(t.get("subtitle", ""))}</p>'
+        f'<p class="tea-card-dek">{esc(t.get("dek", ""))}</p>'
+        f'<div class="tea-card-foot"><span>{esc(t.get("dateLabel") or t.get("date", ""))} · {esc(iso_date(t.get("datePublished") or t.get("date")))}</span>'
+        f'<span>읽는 데 {tea_reading_time(t)}분</span><span class="tea-go">읽기 <span aria-hidden="true">→</span></span></div>'
+        f'</div></a>'
+    )
+
+
+def build_tea_index():
+    url = absurl("tea/")
+    title = f'TEA · 차 저널 | {NAME_KO}'
+    desc = TEA.get("description") or "차나무 한 잎에서 여섯 차류로 갈라지는 차의 지도와 제다, 물과 다구, 사우나 뒤의 한 잔을 연재하는 차 저널입니다."
+    keywords = "차 저널, 차, 6대 차류, 녹차, 백차, 황차, 우롱차, 홍차, 흑차, 제다, 차밭, 사우나 차, 더 로일리 사우나 가이드"
+    cards = "".join(tea_card_html(t) for t in reversed(TEA_ISSUES))
+    webpage = {
+        "@context": "https://schema.org", "@type": "CollectionPage", "@id": url, "url": url, "name": title, "description": desc,
+        "inLanguage": "ko-KR", "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{BASE}/"},
+        "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{BASE}/"},
+            {"@type": "ListItem", "position": 2, "name": "TEA · 차 저널", "item": url}]},
+    }
+    blog = {
+        "@context": "https://schema.org", "@type": "Blog", "@id": url, "url": url, "name": f"TEA · 차 저널 | {NAME_KO}", "description": desc,
+        "inLanguage": "ko-KR", "publisher": {"@type": "Organization", "name": SITE_NAME, "url": f"{BASE}/"},
+        "blogPost": [
+            {"@type": "BlogPosting", "headline": t["title"], "url": absurl(f'tea/{t["slug"]}/'),
+             "datePublished": iso_date(t.get("datePublished") or t.get("date")), "image": img_abs(t["hero"]),
+             "articleSection": t.get("category", ""), "description": t.get("dek") or t.get("subtitle", "")}
+            for t in TEA_ISSUES
+        ],
+    }
+    h = head(title=title, desc=desc, canonical=url, prefix="../", og_image="assets/images/og/tea.jpg",
+             jsonld=[webpage, blog], keywords=keywords)
+    body = f"""
+<section class="page-head">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="kicker kicker--light"><span class="rule"></span>TEA · 차 저널</p>
+    <h1 class="page-mega"><span class="heavy">TEA JOURNAL</span><span class="thin">ONE LEAF, SIX ROADS</span></h1>
+    <p class="page-ko">차 저널 — 같은 잎이 여섯 갈래로 갈라지는 시간</p>
+    <p class="lede">차나무 한 그루, 카멜리아 시넨시스의 잎에서 나오는 여섯 차류(녹차·백차·황차·청차(우롱)·홍차·흑차)를 에세이로 풀어내는 차 저널입니다.
+      찻잎 세포 속 효소와 물 분자, 그리고 실크로드와 런던 찻집을 오가며 차의 지도를 그리고, 사우나·온천 뒤의 한 잔으로 돌아옵니다.
+      <strong>매주 월·수·금 낮 12시</strong>에 새 편이 올라갑니다. 사우나 저널은 <a href="../#journal">홈 저널</a>에서 이어집니다.</p>
+  </div>
+</section>
+
+<section class="tk-sec tea-sec" aria-label="차 저널 목록">
+  <div class="wrap">
+    <div class="tea-list" id="teaList">{cards}</div>
+    <p class="tk-note">{esc(TEA.get("note", ""))} 함께 보기 · <a href="../#journal">사우나 저널</a> · <a href="../map/">전국 사우나 지도</a> · <a href="../#scent-table">사우나 오일 원소표</a> · <a href="../trekking/">국내 트레킹 코스</a></p>
+  </div>
+</section>
+"""
+    out = page_shell(prefix="../", active="tea", head_html=h, body=body, body_attrs='data-page="tea"')
+    d = WEB / "tea"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(out, encoding="utf-8")
+
+
+def build_tea_issue(t):
+    slug = t["slug"]
+    prefix = "../../"
+    url = absurl(f"tea/{slug}/")
+    title = f'{t["title"]} | TEA · 차 저널 | {NAME_KO}'
+    desc = t.get("dek") or t.get("subtitle") or ""
+    hero_abs = img_abs(t["hero"])
+    date_pub = iso_date(t.get("datePublished") or t.get("date"))
+    date_mod = iso_date(t.get("dateModified") or date_pub)
+    date_iso = f"{date_pub}T12:00:00+09:00"
+    date_mod_iso = f"{date_mod}T12:00:00+09:00"
+    author = t.get("author") or TEA_AUTHOR
+
+    article = {
+        "@context": "https://schema.org", "@type": "Article",
+        "headline": t["title"], "description": desc, "image": [hero_abs], "url": url,
+        "mainEntityOfPage": {"@type": "WebPage", "@id": url},
+        "datePublished": date_iso, "dateModified": date_mod_iso, "inLanguage": "ko-KR",
+        "articleSection": f'TEA · 차 저널', "genre": "차 에세이",
+        "keywords": ["차 저널", "6대 차류", "차", "제다", t.get("category", ""), t["title"]] + list(t.get("keywords") or []),
+        "author": {"@type": "Organization", "name": author, "url": absurl("about/")},
+        "publisher": {"@type": "Organization", "name": SITE_NAME, "url": f"{BASE}/", "logo": {"@type": "ImageObject", "url": absurl("assets/brand/favicon.png")}},
+        "isPartOf": {"@type": "Blog", "name": f"TEA · 차 저널 | {NAME_KO}", "url": absurl("tea/")},
+    }
+    breadcrumb = {
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{BASE}/"},
+            {"@type": "ListItem", "position": 2, "name": "TEA · 차 저널", "item": absurl("tea/")},
+            {"@type": "ListItem", "position": 3, "name": t["title"], "item": url},
+        ],
+    }
+    h = head(
+        title=title, desc=desc, canonical=url, prefix=prefix, og_image=f"assets/images/og/tea-{slug}.jpg", og_type="article",
+        jsonld=[article, breadcrumb],
+        keywords=f'{t["title"]}, ' + ", ".join(list(t.get("keywords") or [])[:8]),
+        article_meta={"article:published_time": date_iso, "article:modified_time": date_mod_iso,
+                      "article:section": "TEA · 차 저널", "article:author": author},
+    )
+
+    parts = []
+    for b in t["blocks"]:
+        bt = b.get("t")
+        if bt == "p":
+            cls = ' class="lead"' if b.get("lead") else ""
+            parts.append(f"<p{cls}>{esc(b.get('v', ''))}</p>")
+        elif bt == "h":
+            parts.append(f'<h2 class="art-h">{esc(b.get("v", ""))}</h2>')
+        elif bt == "quote":
+            parts.append(f'<blockquote class="art-quote"><p>{esc(b.get("v", ""))}</p></blockquote>')
+        elif bt == "memo":
+            parts.append(
+                f'<aside class="tea-memo" role="note"><span class="tea-memo-k">{esc(b.get("title", "백과사전 메모"))}</span>'
+                f'<p>{esc(b.get("v", ""))}</p></aside>'
+            )
+        elif bt == "img":
+            cap = b.get("cap", "")
+            parts.append(
+                f'<figure class="art-fig wide"><img src="{img_src(b["src"], prefix)}" alt="{attr(tea_alt(cap, t["title"]))}" loading="lazy" decoding="async">'
+                f"<figcaption>{esc(cap)}</figcaption></figure>"
+            )
+
+    idx = [x["slug"] for x in TEA_ISSUES].index(slug)
+    pager_html = ""
+    if TEA_TOTAL > 1:
+        prev_t = TEA_ISSUES[idx - 1] if idx > 0 else TEA_ISSUES[-1]
+        next_t = TEA_ISSUES[idx + 1] if idx < TEA_TOTAL - 1 else TEA_ISSUES[0]
+
+        def pg(x, direction):
+            return (
+                f'<a class="{direction}" href="{prefix}tea/{x["slug"]}/">'
+                f'<span class="pg-img"><img src="{img_src(x["hero"], prefix)}" alt="" loading="lazy" decoding="async"></span>'
+                f'<span><span class="pg-k">{"← 이전 차 저널" if direction == "prev" else "다음 차 저널 →"} · {x["num"]:02d}</span>'
+                f'<span class="pg-t" style="display:block">{esc(x["title"])}</span></span></a>'
+            )
+        pager_html = f'<nav class="pager" aria-label="다른 차 저널">{pg(prev_t, "prev")}{pg(next_t, "next")}</nav>'
+
+    body = f"""
+<div class="read-bar" id="readBar" aria-hidden="true"></div>
+<article class="art tea-art" itemscope itemtype="https://schema.org/Article">
+  <header class="art-head">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <span class="reg reg--tl" aria-hidden="true"></span>
+    <span class="reg reg--tr" aria-hidden="true"></span>
+    <div class="wrap">
+      <div class="art-head-in">
+        <nav class="crumbs" aria-label="현재 위치">
+          <a href="{prefix}">홈</a><span class="sep">/</span>
+          <a href="{prefix}tea/">TEA · 차 저널</a><span class="sep">/</span>
+          <span class="now">Issue {t["num"]:02d}</span>
+        </nav>
+        <p class="kicker kicker--light art-eyebrow"><span class="rule"></span>TEA JOURNAL {t["num"]:02d} · {esc(t.get("category", ""))}</p>
+        <h1 class="art-title" itemprop="headline">{esc(t["title"])}</h1>
+        <p class="art-dek" itemprop="description">{esc(desc)}</p>
+        <div class="art-meta">
+          <b itemprop="author">{esc(author)}</b><span class="sep"></span>
+          <time datetime="{date_pub}" itemprop="datePublished">{esc(t.get("dateLabel") or date_pub)} <span lang="en">({date_pub})</span></time><span class="sep"></span>
+          <span>읽는 데 {tea_reading_time(t)}분</span><span class="sep"></span>
+          <span>차 저널 {t["num"]:02d}</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="art-hero">
+    <figure>
+      <img src="{img_src(t["hero"], prefix)}" alt="{attr(tea_alt(t.get("heroCap", ""), t["title"]))}" fetchpriority="high" decoding="async" itemprop="image">
+      <figcaption>{esc(t.get("heroCap", ""))}</figcaption>
+    </figure>
+  </div>
+
+  <div class="art-body">
+    <div class="wrap">
+      <div class="art-body-in tea-body" itemprop="articleBody">
+        {''.join(parts)}
+        {tea_sources_html(t)}
+      </div>
+    </div>
+  </div>
+
+  <footer class="art-foot">
+    <div class="wrap">
+      <div class="art-foot-in">
+        <div class="author-box">
+          {MARK}
+          <div>
+            <div class="ab-k">Written by</div>
+            <div class="ab-n">{esc(author)}</div>
+            <div class="ab-d">자연환경과 사람의 회복을 연구하는 FEI · HEL과 썬베어가 차와 사우나의 문화를 기록합니다.</div>
+          </div>
+          <a class="textlink" href="{prefix}about/">소개 보기 <span aria-hidden="true">→</span></a>
+        </div>
+        {pager_html}
+        <div class="pager-cta">
+          <a class="btn btn--ghost btn--sm" href="{prefix}tea/">차 저널 전체 보기</a>
+          <a class="btn btn--ghost btn--sm" href="{prefix}#journal">사우나 저널 보기 <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost btn--sm" href="{prefix}map/">사우나 지도에서 보기 <span class="arr" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</article>
+{comments_section(prefix, f"tea/{slug}", t["title"])}
+"""
+    script = """<script>
+(function(){var bar=document.getElementById('readBar');if(!bar)return;var body=document.querySelector('.art-body-in');
+function upd(){var r=body.getBoundingClientRect(),h=r.height-window.innerHeight+320,top=-r.top+120;var p=h>0?Math.max(0,Math.min(1,top/h)):0;bar.style.width=(p*100).toFixed(1)+'%';}
+window.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();})();
+</script>""" + comments_script(prefix)
+    out = page_shell(prefix=prefix, active="tea", head_html=h, body=body, extra_scripts=script, body_attrs='data-page="tea-issue"')
+    d = WEB / "tea" / slug
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(out, encoding="utf-8")
+
+
 def build_sitemap():
     def _mod(j):
         return iso_date(j.get("dateModified") or j.get("datePublished"))
@@ -4219,6 +4493,22 @@ def build_sitemap():
     <lastmod>{iso_date("2026-12-29")}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>{tpri}</priority>
+  </url>""")
+    if TEA_ISSUES:
+        tea_latest = max(iso_date(t.get("datePublished") or t.get("date")) for t in TEA_ISSUES)
+        rows.append(f"""  <url>
+    <loc>{absurl('tea/')}</loc>
+    <lastmod>{tea_latest}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>""")
+        for t in TEA_ISSUES:
+            rows.append(f"""  <url>
+    <loc>{absurl('tea/' + t["slug"] + '/')}</loc>
+    <lastmod>{iso_date(t.get("datePublished") or t.get("date"))}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>{img_abs(t["hero"])}</image:loc><image:title>{saxutils.escape(t["title"])} — {saxutils.escape(NAME_KO)}</image:title></image:image>
   </url>""")
     for gslug, gpri in (("private-sauna", "0.9"), ("scent-blending", "0.9")):
         rows.append(f"""  <url>
@@ -4275,8 +4565,38 @@ def rss_description_html(j) -> str:
     return "\n".join(out)
 
 
+def tea_rss_html(t) -> str:
+    out = [f"<p><strong>{esc(t.get('subtitle', ''))}</strong></p>"]
+    out.append(f'<p><img src="{img_abs(t["hero"])}" alt="{attr(tea_alt(t.get("heroCap", ""), t["title"]))}" /></p>')
+    out.append(f"<p>{esc(t.get('heroCap', ''))}</p>")
+    for b in t["blocks"]:
+        bt = b.get("t")
+        if bt in ("p", "memo"):
+            out.append(f"<p>{esc(b.get('v', ''))}</p>")
+        elif bt == "h":
+            out.append(f"<h3>{esc(b.get('v', ''))}</h3>")
+        elif bt == "quote":
+            out.append(f"<blockquote><p>{esc(b.get('v', ''))}</p></blockquote>")
+    out.append(f"<p>글 · {esc(t.get('author') or TEA_AUTHOR)} | {absurl('tea/' + t['slug'] + '/')}</p>")
+    return "\n".join(out)
+
+
 def build_rss():
     items = []
+    for t in reversed(TEA_ISSUES):  # 차 저널 최신순
+        link = absurl(f'tea/{t["slug"]}/')
+        d = iso_date(t.get("datePublished") or t.get("date"))
+        desc_html = tea_rss_html(t).replace("]]>", "]]&gt;")
+        items.append(f"""  <item>
+    <title>{saxutils.escape(t["title"])}</title>
+    <link>{link}</link>
+    <guid isPermaLink="true">{link}</guid>
+    <pubDate>{rfc822(d, 12, 0)}</pubDate>
+    <dc:creator>{saxutils.escape(t.get("author") or TEA_AUTHOR)}</dc:creator>
+    <category>차 저널</category>
+    <category>{saxutils.escape(t.get("category", ""))}</category>
+    <description><![CDATA[{desc_html}]]></description>
+  </item>""")
     for j in reversed(JOURNALS):  # 최신순
         link = absurl(f'journal/{j["id"]}/')
         d = iso_date(j.get("datePublished"))
@@ -4292,14 +4612,14 @@ def build_rss():
     <category>{saxutils.escape(j["place"])}</category>
     <description><![CDATA[{desc_html}]]></description>
   </item>""")
-    latest = max(iso_date(j.get("datePublished")) for j in JOURNALS)
+    latest = max([iso_date(j.get("datePublished")) for j in JOURNALS] + [iso_date(t.get("datePublished") or t.get("date")) for t in TEA_ISSUES])
     rss = f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
 <channel>
-  <title>{saxutils.escape(NAME_KO)} | {NAME_EN} — 사우나 저널</title>
+  <title>{saxutils.escape(NAME_KO)} | {NAME_EN} — 사우나 저널 · TEA 차 저널</title>
   <link>{BASE}/</link>
   <atom:link href="{absurl('rss.xml')}" rel="self" type="application/rss+xml" />
-  <description>{saxutils.escape(desc_rss := "프라이빗 사우나와 핀란드식 사우나, 온천을 기록하는 사우나 저널. 헬싱키 뢰일리·솜파사우나 등 세계의 사우나와 온천 에세이를 매일 오전 9시·오후 5시 하루 2편 연재합니다.")}</description>
+  <description>{saxutils.escape(desc_rss := "프라이빗 사우나와 핀란드식 사우나, 온천을 기록하는 사우나 저널과 차(茶) 저널. 사우나·온천 에세이와 월·수·금 연재하는 TEA 차 저널을 함께 싣습니다.")}</description>
   <language>ko-KR</language>
   <lastBuildDate>{rfc822(latest)}</lastBuildDate>
   <generator>THE LÖYLY SAUNA GUIDE static builder</generator>
@@ -4401,6 +4721,9 @@ def main():
     build_region_pages()
     build_trekking()
     build_camping()
+    build_tea_index()
+    for t in TEA_ISSUES:
+        build_tea_issue(t)
     build_privacy()
     build_terms()
     build_sitemap()
@@ -4410,7 +4733,7 @@ def main():
     build_font()
     (WEB / ".nojekyll").write_text("", encoding="utf-8")
     # 요약
-    pages = ["index.html", "map/index.html", "about/index.html", "privacy/index.html", "terms/index.html", "guide/private-sauna/index.html", "guide/scent-blending/index.html", "trekking/index.html", "camping/index.html"] + [f"guide/{s}-sauna/index.html" for s, _n, _e, _i in region_pages()] + [f"journal/{j['id']}/index.html" for j in JOURNALS]
+    pages = ["index.html", "map/index.html", "about/index.html", "privacy/index.html", "terms/index.html", "guide/private-sauna/index.html", "guide/scent-blending/index.html", "trekking/index.html", "camping/index.html", "tea/index.html"] + [f"guide/{s}-sauna/index.html" for s, _n, _e, _i in region_pages()] + [f"journal/{j['id']}/index.html" for j in JOURNALS] + [f"tea/{t['slug']}/index.html" for t in TEA_ISSUES]
     total = 0
     for p in pages:
         fp = WEB / p

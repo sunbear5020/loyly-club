@@ -2372,3 +2372,87 @@ body { background: #fff; }
 .dir-list .tag--camp { background: #7E5210; }
 
 .sg-go { color: #A94E12; }
+
+/* ==========================================================================
+   TEA · 차 저널 — /tea/ 목록 · /tea/{slug}/ 상세 (2027-01-02 신설)
+   ========================================================================== */
+.tea-sec { padding-top: clamp(40px, 5vw, 72px); }
+.tea-list { display: grid; grid-template-columns: 1fr; border-top: 2px solid #111; }
+.tea-card { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(20px, 3.4vw, 52px); align-items: center; padding: clamp(24px, 3vw, 40px) 0; border-bottom: 1px solid var(--line); color: #111; }
+.tea-card-media { overflow: hidden; background: #eee; aspect-ratio: 16 / 10; }
+.tea-card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+.tea-card:hover .tea-card-media img { transform: scale(1.04); }
+.tea-card-body { min-width: 0; }
+.tea-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.tea-no { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ember-deep); }
+.tea-cat { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #5A5A5A; }
+.tea-card-title { margin-top: 14px; font-family: var(--sans); font-size: clamp(23px, 2.3vw, 34px); font-weight: 800; line-height: 1.24; letter-spacing: -.035em; color: #111; word-break: keep-all; }
+.tea-card:hover .tea-card-title { color: var(--ember-deep); }
+.tea-card-sub { margin-top: 12px; font-family: var(--serif); font-size: clamp(16.5px, 1.3vw, 19.5px); line-height: 1.62; letter-spacing: -.02em; color: #34322E; }
+.tea-card-dek { margin-top: 12px; font-size: 15px; line-height: 1.75; color: #444; max-width: 62ch; }
+.tea-card-foot { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: #5A5A5A; text-transform: uppercase; }
+.tea-go { margin-left: auto; color: #111; font-weight: 600; }
+@media (max-width: 760px) {
+  .tea-card { grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  .tea-card-title { font-size: 22px; }
+  .tea-card-foot { font-size: 10.5px; }
+}
+
+/* 본문 — 백과사전 메모 · 출처 */
+.tea-body .tea-memo { margin: 2.4em 0; padding: 18px 20px 18px 22px; border-left: 3px solid var(--ember); background: #ECE9E1; }
+.tea-memo-k { display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #7A3A10; }
+.tea-body .tea-memo p { margin: 8px 0 0; font-family: var(--serif); font-size: 17px; line-height: 1.86; letter-spacing: -.012em; color: #23211D; }
+.tea-sources { margin-top: 2.8em; padding-top: 22px; border-top: 2px solid #111; }
+.tea-sources-title { font-family: var(--sans); font-size: 18px; font-weight: 800; letter-spacing: -.02em; color: #111; }
+.tea-sources-note { margin-top: 8px; font-family: var(--sans); font-size: 13px; line-height: 1.7; color: #4A4844; }
+.tea-src-h { margin: 18px 0 8px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #5A5A5A; }
+.tea-src-list { display: grid; gap: 6px; }
+.tea-src-list li { position: relative; padding-left: 14px; font-family: var(--sans); font-size: 12.5px; line-height: 1.65; color: #34322E; word-break: break-word; }
+.tea-src-list li::before { content: ""; position: absolute; left: 0; top: .74em; width: 6px; height: 1px; background: var(--ember); }
+.tea-src-list a { color: #111; border-bottom: 1px solid var(--line2); }
+.tea-src-list a:hover { border-color: #111; }
+@media (max-width: 640px) {
+  .tea-body .tea-memo { padding: 16px 14px 16px 16px; }
+  .tea-body .tea-memo p { font-size: 16px; }
+}
+
+/* 헤더 반응형 (2027-01-02, TEA 메뉴 추가): 1500px 이하 간격 압축 · 1280px 이하 2행 헤더 · 720px 이하 메뉴 한 줄 */
+@media (max-width: 1500px) and (min-width: 1281px) {
+  .site-head .brand-ko { display: none; }
+  .site-head .head-in { gap: 16px; }
+  .site-head .head-r { gap: 14px; }
+  .site-head .site-nav { gap: clamp(12px, 1.6vw, 30px); }
+}
+@media (max-width: 1280px) {
+  .site-head .head-in { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "brand brand sound" "nav nav nav"; align-items: center; column-gap: 12px; row-gap: 2px; min-height: 0; height: auto; padding-top: 10px; padding-bottom: 0; }
+  .site-head .head-r { display: contents; }
+  .site-head .brand { grid-area: brand; }
+  .site-head .brand-ko { display: none; }
+  .site-head .sound-toggle { grid-area: sound; justify-self: end; width: auto; height: 32px; padding: 0 11px; font-size: 9.5px; }
+  .site-head .sound-toggle .st-txt { display: inline; }
+  .site-head .site-nav { grid-area: nav; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 6px 0 4px; }
+  .site-head .site-nav a { padding: 5px 0; gap: 0; }
+  .site-head .site-nav .en { font-size: 12.5px; letter-spacing: .02em; }
+  .site-head .site-nav .ko { display: none; }
+  html { scroll-padding-top: 100px; }
+}
+@media (max-width: 720px) {
+  .site-head .head-in { column-gap: 10px; padding-top: 8px; }
+  .site-head .brand-main { font-size: 22px; }
+  .site-head .brand-lab { font-size: 9px; }
+  .site-head .site-nav { gap: 6px; }
+  .site-head .site-nav .en { font-size: 11.5px; letter-spacing: .01em; }
+}
+@media (max-width: 400px) {
+  .site-head .site-nav { gap: 3px; }
+  .site-head .site-nav .en { font-size: 10.5px; letter-spacing: 0; }
+}
+@media (max-width: 360px) {
+  .site-head .site-nav { gap: 2px; }
+  .site-head .site-nav .en { font-size: 9.5px; letter-spacing: -.01em; }
+}
+
+/* 푸터 바닥글 — 검정 바탕 대비 4.5:1 이상으로 보정 (2027-01-02) */
+.site-foot .foot-base { color: #A9A69E; }
+.site-foot .foot-base a { color: #D6D3CB; }
+.site-foot .foot-legal .sep { color: #A9A69E; }

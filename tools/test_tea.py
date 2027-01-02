@@ -37,14 +37,14 @@ class TeaDataTest(unittest.TestCase):
 
     def test_issue_required_fields(self):
         for t in self.issues:
-            for k in ("num", "slug", "title", "subtitle", "category", "date", "read_min", "author", "hero", "blocks", "sources"):
+            for k in ("num", "slug", "title", "subtitle", "category", "date", "read_min", "author", "hero", "body", "sources"):
                 self.assertIn(k, t, f"{t.get('slug')} missing {k}")
             self.assertRegex(t["slug"], r"^[a-z0-9-]+$")
             self.assertRegex(t["date"], r"^\d{4}-\d{2}-\d{2}$")
             self.assertIsInstance(t["read_min"], int)
             self.assertTrue(3 <= t["read_min"] <= 20)
             self.assertEqual(t["author"], TEA_AUTHOR)
-            self.assertTrue(t["blocks"], "blocks empty")
+            self.assertTrue(t["body"], "body empty")
 
     def test_issue_one_topic(self):
         t = self.first
@@ -61,13 +61,13 @@ class TeaDataTest(unittest.TestCase):
             self.assertNotIn(w, raw, f"banned expression present: {w}")
 
     def test_body_length_2500_3200(self):
-        text = "\n".join(b.get("v", "") for b in self.first["blocks"] if b["t"] in ("p", "h", "quote", "memo"))
+        text = "\n".join(b.get("v", "") for b in self.first["body"] if b["t"] in ("p", "h", "quote", "memo"))
         n = len(text)
         self.assertGreaterEqual(n, 2500, f"too short: {n}")
         self.assertLessEqual(n, 3200, f"too long: {n}")
 
     def test_images_and_credits(self):
-        imgs = [b for b in self.first["blocks"] if b["t"] == "img"]
+        imgs = [b for b in self.first["body"] if b["t"] == "img"]
         self.assertGreaterEqual(len(imgs), 5, "본문 사진 최소 5장")
         hero = self.first["hero"]
         self.assertTrue((ROOT / "assets" / hero).exists(), hero)
@@ -130,7 +130,7 @@ class TeaBuildTest(unittest.TestCase):
         self.assertIn('id="sources"', self.page)
         self.assertIn("참고 자료", self.page)
         imgs = re.findall(r'<figure class="art-fig wide"><img ', self.page)
-        self.assertEqual(len(imgs), sum(1 for b in self.first["blocks"] if b["t"] == "img"))
+        self.assertEqual(len(imgs), sum(1 for b in self.first["body"] if b["t"] == "img"))
         self.assertIn('class="tea-memo"', self.page)
 
     def test_issue_jsonld_and_meta(self):

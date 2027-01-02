@@ -4208,7 +4208,7 @@ def build_camping():
 def tea_reading_time(t) -> int:
     if t.get("read_min"):
         return int(t["read_min"])
-    chars = sum(len(b.get("v", "")) for b in t["blocks"] if b["t"] in ("p", "h", "quote", "memo"))
+    chars = sum(len(b.get("v", "")) for b in (t.get("body") or t.get("blocks") or []) if b["t"] in ("p", "h", "quote", "memo"))
     return max(2, round(chars / 480))
 
 
@@ -4349,7 +4349,7 @@ def build_tea_issue(t):
     )
 
     parts = []
-    for b in t["blocks"]:
+    for b in (t.get("body") or t.get("blocks") or []):
         bt = b.get("t")
         if bt == "p":
             cls = ' class="lead"' if b.get("lead") else ""
@@ -4569,7 +4569,7 @@ def tea_rss_html(t) -> str:
     out = [f"<p><strong>{esc(t.get('subtitle', ''))}</strong></p>"]
     out.append(f'<p><img src="{img_abs(t["hero"])}" alt="{attr(tea_alt(t.get("heroCap", ""), t["title"]))}" /></p>')
     out.append(f"<p>{esc(t.get('heroCap', ''))}</p>")
-    for b in t["blocks"]:
+    for b in (t.get("body") or t.get("blocks") or []):
         bt = b.get("t")
         if bt in ("p", "memo"):
             out.append(f"<p>{esc(b.get('v', ''))}</p>")

@@ -52,6 +52,7 @@ PUBLISHED = {
     "kimsooja": "2026-12-31",
     "seogwipo": "2027-01-01",
     "yogaculture": "2027-01-01",
+    "vitro": "2027-01-02",
 }
 
 
